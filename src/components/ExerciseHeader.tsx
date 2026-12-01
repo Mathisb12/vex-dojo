@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useLang } from '../i18n/LanguageContext'
 import type { UIKey } from '../i18n/ui'
 import { KIND_BADGE_STYLE, type StepKind } from './KindBadge'
+import { Icon } from './Icon'
 
 type ExerciseHeaderKind = Exclude<StepKind, 'learn'>
 
@@ -33,7 +34,7 @@ export function ExerciseHeader({ kind, icon, children }: Props) {
   return (
     <div className="bg-vex-surface border border-vex-border rounded-2xl p-5 flex items-start gap-3">
       <span className={`w-9 h-9 rounded-xl border flex items-center justify-center text-base flex-shrink-0 ${swatch}`}>
-        {icon}
+        <Icon name={icon} size={17} />
       </span>
       <div className="flex-1 min-w-0">
         <div className={`text-xs font-mono uppercase tracking-widest mb-2 ${text}`}>{t(EYEBROW_KEY[kind])}</div>

@@ -3,21 +3,43 @@ import { useLang } from '../i18n/LanguageContext'
 import type { Lesson, Module } from '../exercises/types'
 import { getAllExercises } from '../exercises/curriculum'
 import { isLessonComplete, isModuleLocked, isLessonLocked } from '../exercises/locks'
-import { LessonTimeline, type TimelineItem } from './LessonTimeline'
-import type { StepKind } from './KindBadge'
+import { LessonTile, type TileState } from './LessonTile'
 import { Icon } from './Icon'
 
-// Badge reflects what the lesson is mostly testing, not whether it opens with
-// a theory card — nearly every lesson has at least one, so that would make
-// every badge read "Lecture" and hide the actual lesson type.
-function dominantKind(lesson: Lesson): StepKind {
-  return (lesson.exercises[0]?.kind ?? 'code') as StepKind
+interface TileData {
+  key: string
+  icon: string
+  title: string
+  done: number
+  total: number
+  xp: number
+  state: TileState
+  seed: number
+  onStart: () => void
 }
 
-// Home-screen main panel — replaces the old WelcomeScreen/TierSection/LessonCard
-// grid with a single connected vertical path (see LessonTimeline). Two divider
-// levels (tier, then module) keep module boundaries visible in the timeline,
-// matching the grouping the sidebar already shows.
+interface ModuleBlock {
+  id: string
+  icon: string
+  title: string
+  done: number
+  total: number
+  locked: boolean
+  tiles: TileData[]
+}
+
+interface ChapterBlock {
+  tier: 1 | 2
+  done: number
+  total: number
+  modules: ModuleBlock[]
+}
+
+/**
+ * The path, as grids of tiles rather than one long timeline. Each lesson shows
+ * what it produces before you open it, which a row of titles cannot do, and
+ * the chapter is the only heading big enough to be a landmark.
+ */
 export function LessonPath({
   modules,
   completedIds,
@@ -43,158 +65,144 @@ export function LessonPath({
     return Math.round((all.filter(e => completedIds.has(e.id)).length / all.length) * 100)
   }, [completedIds])
 
-  const chapterCount = useMemo(() => new Set(modules.map(m => m.tier)).size, [modules])
-
-  const items = useMemo(() => {
-    const result: TimelineItem[] = []
+  const chapters = useMemo<ChapterBlock[]>(() => {
+    let seed = 0
+    const out: ChapterBlock[] = []
     for (const tier of [1, 2] as const) {
       const tierModules = modules.filter(m => m.tier === tier)
       if (tierModules.length === 0) continue
-      result.push({ type: 'tier-divider', key: `tier-${tier}`, tierKey: tier === 1 ? 'tier.1' : 'tier.2' })
-      tierModules.forEach((mod, modIdxInTier) => {
-        const moduleLocked = isModuleLocked(tierModules, modIdxInTier, completedIds)
-        result.push({
-          type: 'module-divider',
-          key: `mod-${mod.id}`,
-          icon: mod.icon,
-          title: mod.title,
-          accent: tier === 1 ? 'orange' : 'purple',
-        })
-        mod.lessons.forEach((lesson, lessonIdx) => {
-          const lessonLocked = moduleLocked || isLessonLocked(mod, lessonIdx, completedIds)
+
+      const blocks: ModuleBlock[] = tierModules.map((mod, modIdx) => {
+        const moduleLocked = isModuleLocked(tierModules, modIdx, completedIds)
+        const tiles = mod.lessons.map((lesson, lessonIdx) => {
+          const locked = moduleLocked || isLessonLocked(mod, lessonIdx, completedIds)
           const done = lesson.exercises.filter(e => completedIds.has(e.id)).length
-          const total = lesson.exercises.length
           const complete = isLessonComplete(lesson, completedIds)
-          result.push({
-            type: 'lesson',
+          seed += 1
+          return {
             key: lesson.id,
             icon: lesson.icon,
             title: lesson.title,
-            kind: dominantKind(lesson),
-            xp: lesson.exercises.reduce((s, e) => s + e.xp, 0),
             done,
-            total,
-            state: lessonLocked ? 'locked' : complete ? 'done' : 'current',
+            total: lesson.exercises.length,
+            xp: lesson.exercises.reduce((s, e) => s + e.xp, 0),
+            state: (locked ? 'locked' : complete ? 'done' : 'current') as TileState,
+            seed,
             onStart: () => onSelectLesson(lesson, mod.id),
-          })
+          }
         })
+        return {
+          id: mod.id,
+          icon: mod.icon,
+          title: mod.title,
+          done: tiles.reduce((s, x) => s + x.done, 0),
+          total: tiles.reduce((s, x) => s + x.total, 0),
+          locked: moduleLocked,
+          tiles,
+        }
+      })
+
+      out.push({
+        tier,
+        done: blocks.reduce((s, b) => s + b.done, 0),
+        total: blocks.reduce((s, b) => s + b.total, 0),
+        modules: blocks,
       })
     }
-    return result
+    return out
   }, [modules, completedIds, onSelectLesson])
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 py-8 sm:px-10 sm:py-[46px]">
-      <div className="max-w-[780px] mx-auto">
-        <div className="flex items-start justify-between mb-8 gap-4">
-          <div>
-            {/* No tracked kicker above the heading: the heading carries its own
-                weight, and the chapter count belongs with the progress figure. */}
-            <h1 className="text-3xl font-extrabold text-vex-text mb-2 tracking-tight">{t('path.title')}</h1>
-            <p className="text-vex-muted text-base max-w-md text-pretty">{t('path.subtitle')}</p>
-          </div>
-          <div className="text-right flex-shrink-0">
-            <div className="text-3xl font-bold text-vex-text font-mono">{donePct}%</div>
-            <div className="text-vex-muted text-xs">{t('path.completed')}</div>
-            <div className="text-vex-muted-3 text-xs mt-1">{chapterCount} {t('path.chapters')}</div>
-          </div>
-        </div>
-
-        {/* Spaced repetition. Shown even at zero, because the explanation of why
-            items come back is itself part of the teaching. */}
-        {dueCount > 0 ? (
+    <div className="flex-1 overflow-y-auto">
+      {/* Review sits on one line. The dialog on arrival has already made the
+          ask, so repeating it as a banner spends a third of the first screen
+          saying the same thing twice. */}
+      {dueCount > 0 && (
+        <div className="flex flex-wrap items-center gap-3 px-5 sm:px-8 py-2.5 bg-[#1d1512] border-b border-vex-border">
+          <Icon name="🔁" size={16} className="text-vex-orange-light flex-shrink-0" />
+          <span className="text-sm text-vex-text">
+            <strong className="font-semibold">{dueCount}</strong> {dueCount === 1 ? t('review.dueOne') : t('review.due')}
+          </span>
+          <div className="flex-grow" />
           <button
             onClick={onStartReview}
-            className="w-full text-left mb-4 group rounded-2xl border border-vex-orange/40 bg-vex-orange/[0.07] p-4 sm:p-5 hover:border-vex-orange/70 transition-colors"
+            className="inline-flex items-center justify-center min-h-[44px] px-5 rounded bg-vex-orange text-black text-xs font-semibold tracking-[0.06em] uppercase hover:bg-vex-orange-dark transition-colors"
           >
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="w-10 h-10 rounded-xl bg-vex-orange/15 border border-vex-orange/30 flex items-center justify-center flex-shrink-0 text-lg">
-                <Icon name="🔁" size={19} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-vex-orange text-[11px] font-mono font-semibold uppercase tracking-widest mb-1">
-                  {t('review.eyebrow')}
-                </div>
-                <h2 className="text-vex-text font-bold text-base sm:text-lg leading-tight">
-                  {t('review.ctaTitle')} — {dueCount} {dueCount === 1 ? t('review.dueOne') : t('review.due')}
-                </h2>
-              </div>
-              <span className="flex-shrink-0 px-4 py-2 bg-vex-orange text-black font-bold rounded-xl text-sm">
-                {t('review.start')}
-              </span>
-            </div>
+            {t('review.start')}
           </button>
-        ) : (
-          <div className="w-full mb-4 rounded-2xl border border-vex-border bg-vex-surface/40 p-4 sm:p-5">
-            <div className="flex items-start gap-3 sm:gap-4">
-              <div className="w-10 h-10 rounded-xl bg-vex-surface border border-vex-border flex items-center justify-center flex-shrink-0 text-lg opacity-60">
-                <Icon name="🔁" size={19} />
+        </div>
+      )}
+
+      <div className="px-5 sm:px-8 py-6 pb-16 max-w-[1240px]">
+        <div className="flex flex-wrap items-baseline gap-3 mb-6">
+          <h1 className="text-xl font-semibold text-vex-text tracking-tight">{t('path.title')}</h1>
+          <span className="text-sm text-vex-muted">{t('path.subtitle')}</span>
+          <div className="flex-grow" />
+          <span className="font-mono text-sm text-vex-text">{donePct}%</span>
+          <span className="text-xs text-vex-muted">{t('path.completed')}</span>
+        </div>
+
+        {chapters.map(ch => (
+          <section key={ch.tier} className="mb-10">
+            <div className="flex flex-wrap items-baseline gap-3 mb-5 pb-2.5 border-b border-vex-border-soft">
+              <h2 className="text-lg font-semibold text-vex-text tracking-tight">
+                {t(ch.tier === 1 ? 'tier.1.full' : 'tier.2.full')}
+              </h2>
+              <span className="font-mono text-sm text-vex-muted">{ch.done} / {ch.total}</span>
+              <div className="w-24 h-[3px] rounded bg-vex-border-soft self-center">
+                <div
+                  className="h-full rounded bg-vex-orange"
+                  style={{ width: `${ch.total ? (ch.done / ch.total) * 100 : 0}%` }}
+                />
               </div>
-              <div className="min-w-0">
-                <div className="text-vex-muted text-[11px] font-mono font-semibold uppercase tracking-widest mb-1">
-                  {t('review.eyebrow')}
+            </div>
+
+            {ch.modules.map(mod => (
+              <div key={mod.id} className="mb-7">
+                <div className="flex flex-wrap items-center gap-2.5 mb-3">
+                  <Icon name={mod.icon} size={15} className={mod.locked ? 'text-vex-muted-4' : 'text-vex-orange'} />
+                  <h3 className={`text-sm font-semibold ${mod.locked ? 'text-vex-muted' : 'text-vex-text'}`}>
+                    {mod.title}
+                  </h3>
+                  <span className="font-mono text-xs text-vex-muted">{mod.done} / {mod.total}</span>
                 </div>
-                <h2 className="text-vex-text/70 font-semibold text-sm sm:text-base leading-tight mb-1">
-                  {t('review.ctaNone')}
-                </h2>
-                <p className="text-vex-muted text-sm leading-relaxed text-pretty">{t('review.ctaNoneBody')}</p>
+                {/* 4 across on a wide screen, 3 on a laptop, 2 on a tablet,
+                    1 on a phone — the tile never drops below a readable size. */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {mod.tiles.map(tile => (
+                    <LessonTile {...tile} key={tile.key} />
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
-        )}
+            ))}
+          </section>
+        ))}
 
-        {/* The path is locked step by step on purpose — this is the one door
-            that is always open, so "what can VEX actually do?" has an answer
-            before you have finished lesson one. */}
-        <button
-          onClick={onOpenPlayground}
-          className="w-full text-left mb-8 group rounded-2xl border border-vex-blue/30 bg-gradient-to-br from-vex-blue/10 to-vex-purple/5 p-4 sm:p-5 hover:border-vex-blue/60 transition-colors"
-        >
-          <div className="flex items-start gap-3 sm:gap-4">
-            <div className="w-10 h-10 rounded-xl bg-vex-blue/15 border border-vex-blue/30 flex items-center justify-center flex-shrink-0 text-lg">
-              <Icon name="🧪" size={19} />
+        {/* The two doors that are never locked. */}
+        <h2 className="text-lg font-semibold text-vex-text tracking-tight mb-1">{t('explore.title')}</h2>
+        <p className="text-sm text-vex-muted mb-4">{t('explore.never')}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            onClick={onOpenCodex}
+            className="text-left rounded border border-vex-border-soft bg-vex-surface p-5 hover:border-vex-muted-4 hover:-translate-y-0.5 transition-[transform,border-color] duration-150"
+          >
+            <div className="flex items-center gap-2.5 mb-2">
+              <Icon name="📕" size={17} className="text-vex-orange-light" />
+              <span className="text-[15px] font-semibold text-vex-text">{t('codex.ctaTitle')}</span>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-vex-blue text-[11px] font-mono font-semibold uppercase tracking-widest mb-1">
-                {t('playground.cta.eyebrow')}
-              </div>
-              <h2 className="text-vex-text font-bold text-base sm:text-lg leading-tight mb-1">
-                {t('playground.cta.title')}
-              </h2>
-              <p className="text-vex-muted text-sm leading-relaxed text-pretty">{t('playground.cta.body')}</p>
+            <p className="text-[13px] leading-relaxed text-vex-muted">{t('codex.ctaBody')}</p>
+          </button>
+          <button
+            onClick={onOpenPlayground}
+            className="text-left rounded border border-vex-border-soft bg-vex-surface p-5 hover:border-vex-muted-4 hover:-translate-y-0.5 transition-[transform,border-color] duration-150"
+          >
+            <div className="flex items-center gap-2.5 mb-2">
+              <Icon name="🧪" size={17} className="text-vex-orange-light" />
+              <span className="text-[15px] font-semibold text-vex-text">{t('playground.cta.title')}</span>
             </div>
-            <span className="text-vex-blue text-sm font-semibold flex-shrink-0 self-center hidden sm:block group-hover:translate-x-0.5 transition-transform">
-              →
-            </span>
-          </div>
-        </button>
-
-        {/* The reference, sitting beside the sandbox: one is for trying things,
-            the other for looking them up. Neither is ever locked. */}
-        <button
-          onClick={onOpenCodex}
-          className="w-full text-left mb-8 group rounded-2xl border border-vex-purple/30 bg-gradient-to-br from-vex-purple/10 to-vex-blue/5 p-4 sm:p-5 hover:border-vex-purple/60 transition-colors"
-        >
-          <div className="flex items-start gap-3 sm:gap-4">
-            <div className="w-10 h-10 rounded-xl bg-vex-purple/15 border border-vex-purple/30 flex items-center justify-center flex-shrink-0 text-lg">
-              <Icon name="📕" size={19} />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-vex-purple text-[11px] font-mono font-semibold uppercase tracking-widest mb-1">
-                {t('codex.ctaEyebrow')}
-              </div>
-              <h2 className="text-vex-text font-bold text-base sm:text-lg leading-tight mb-1">
-                {t('codex.ctaTitle')}
-              </h2>
-              <p className="text-vex-muted text-sm leading-relaxed text-pretty">{t('codex.ctaBody')}</p>
-            </div>
-            <span className="text-vex-purple text-sm font-semibold flex-shrink-0 self-center hidden sm:block group-hover:translate-x-0.5 transition-transform">
-              →
-            </span>
-          </div>
-        </button>
-
-        <LessonTimeline items={items} />
+            <p className="text-[13px] leading-relaxed text-vex-muted">{t('playground.cta.body')}</p>
+          </button>
+        </div>
       </div>
     </div>
   )
