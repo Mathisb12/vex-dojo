@@ -21,7 +21,11 @@ interface Props {
 // rather than as decoration.
 function thumbStyle(seed: number, state: TileState, started: boolean): React.CSSProperties {
   if (state === 'locked') return { background: '#191512' }
-  const hue = (seed * 47) % 360
+  // A chosen band, not a modulo over the whole wheel: a hue sweep lands in
+  // violet sooner or later, and a purple gradient is the signature of a
+  // generated palette. Ambers and teals read as a lit viewport instead.
+  const HUES = [28, 186, 42, 200, 14, 168, 36, 210]
+  const hue = HUES[seed % HUES.length]
   const x = 32 + ((seed * 29) % 36)
   const y = 34 + ((seed * 17) % 24)
   // Only the lesson actually under way gets the accent tint; an untouched
