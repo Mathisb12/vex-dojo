@@ -26,11 +26,11 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
   const Diagram = card.visual ? VISUAL_COMPONENTS[card.visual] : undefined
 
   return (
-    <div className="max-w-[640px] mx-auto pt-6 sm:pt-10 pb-12 flex flex-col animate-[slideIn_0.3s_ease-out]">
+    <div className="max-w-[680px] 2xl:max-w-[760px] mx-auto pt-8 sm:pt-14 pb-12 flex flex-col animate-[slideIn_0.3s_ease-out]">
       <Eyebrow>{t('lesson.theory')} · {current} / {total}</Eyebrow>
-      <CapsTitle text={card.title} className="text-[30px] sm:text-[36px] mb-6" />
+      <CapsTitle text={card.title} className="text-[30px] sm:text-[38px] 2xl:text-[44px] mb-7" />
 
-      <RichBody text={card.body} className="text-[17px] leading-[1.6] text-vex-text-secondary mb-8" />
+      <RichBody text={card.body} className="text-[17px] 2xl:text-[19px] leading-[1.6] text-vex-text-secondary mb-9" />
 
       {card.codeExample && <VexBlock code={card.codeExample} className="mb-8" />}
 

@@ -178,10 +178,10 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
   )
 
   return (
-    <div className={`${hasPreview || hasVectorPreview ? 'max-w-5xl' : 'max-w-[640px]'} mx-auto pt-6 sm:pt-10 pb-12 flex flex-col gap-6`}>
+    <div className={`${hasPreview || hasVectorPreview ? 'max-w-5xl' : 'max-w-[680px] 2xl:max-w-[760px]'} mx-auto pt-8 sm:pt-14 pb-12 flex flex-col gap-6`}>
       <div>
         <Eyebrow>{t('lesson.fill')}</Eyebrow>
-        <h1 className="m-0 text-[24px] sm:text-[28px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty"><Rich text={exercise.title} /></h1>
+        <h1 className="m-0 text-[24px] sm:text-[30px] 2xl:text-[34px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty"><Rich text={exercise.title} /></h1>
       </div>
 
       {/* Code block — with live 3D preview or vector arrow side-by-side when available */}

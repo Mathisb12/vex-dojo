@@ -3,6 +3,7 @@ export type Lang = 'en' | 'fr'
 export const UI_STRINGS = {
   en: {
     'home.progress': 'YOUR PROGRESS',
+    'home.later': 'Later on',
     'home.exercises': 'exercises',
     'home.current': 'IN PROGRESS',
     'home.next': 'UP NEXT',
@@ -149,6 +150,7 @@ export const UI_STRINGS = {
   },
   fr: {
     'home.progress': 'TA PROGRESSION',
+    'home.later': 'Plus tard',
     'home.exercises': 'exercices',
     'home.current': 'EN COURS',
     'home.next': 'À SUIVRE',

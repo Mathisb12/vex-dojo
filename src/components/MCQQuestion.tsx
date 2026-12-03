@@ -70,9 +70,9 @@ export function MCQQuestion({ exercise, onComplete }: Props) {
   const handleContinue = () => onComplete(exercise.xp, !missed)
 
   return (
-    <div className={`max-w-[640px] mx-auto pt-6 sm:pt-10 pb-12 flex flex-col ${shake ? 'animate-[shake_0.4s_ease]' : ''}`}>
+    <div className={`max-w-[680px] 2xl:max-w-[760px] mx-auto pt-8 sm:pt-14 pb-12 flex flex-col ${shake ? 'animate-[shake_0.4s_ease]' : ''}`}>
       <Eyebrow>{t('lesson.question')}</Eyebrow>
-      <h1 className="m-0 mb-7 text-[24px] sm:text-[28px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty">
+      <h1 className="m-0 mb-7 text-[24px] sm:text-[30px] 2xl:text-[34px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty">
         <Rich text={exercise.title} />
       </h1>
 
@@ -100,12 +100,12 @@ export function MCQQuestion({ exercise, onComplete }: Props) {
               key={idx}
               onClick={() => handleSelect(idx)}
               disabled={answered || isWrong}
-              className={`w-full flex items-center gap-4 min-h-[56px] px-[18px] py-3 rounded text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${shell}`}
+              className={`w-full flex items-center gap-4 min-h-[60px] px-5 py-3 rounded text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${shell}`}
             >
               <span className={`w-[26px] h-[26px] rounded-sm font-mono text-[13px] font-semibold flex items-center justify-center flex-shrink-0 ${key}`}>
                 {idx + 1}
               </span>
-              <span className={`flex-1 min-w-0 text-[15px] ${faded ? 'text-vex-muted-2' : 'text-vex-text'}`}>
+              <span className={`flex-1 min-w-0 text-[16px] ${faded ? 'text-vex-muted-2' : 'text-vex-text'}`}>
                 {code ? <span className="font-mono">{head.replace(/`/g, '')}</span> : <Rich text={head} />}
                 {gloss && <span className={faded ? '' : 'text-vex-muted'}> — <Rich text={gloss} /></span>}
               </span>

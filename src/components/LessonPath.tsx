@@ -20,6 +20,7 @@ interface Section {
   id: string
   title: string
   rows: Row[]
+  done: number
 }
 
 const Chevron = ({ className = '' }: { className?: string }) => (
@@ -87,50 +88,54 @@ export function LessonPath({
           if (state === 'available' && !available) available = row
           return row
         })
-        sections.push({ id: mod.id, title: mod.title, rows })
+        sections.push({ id: mod.id, title: mod.title, rows, done: rows.reduce((n, r) => n + r.done, 0) })
       })
     }
     return { sections, doneAll, totalAll, current: (started ?? available) as Row | null }
   }, [modules, completedIds])
 
   const pct = totalAll ? (doneAll / totalAll) * 100 : 0
+  // Chapters after the one in progress are shown, but out of focus: you see
+  // what is coming without it competing with what to do now.
+  const currentIdx = current ? sections.findIndex(sec => sec.id === current.moduleId) : sections.length
+  const isAhead = (i: number) => i > currentIdx && sections[i].done === 0
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="px-6 sm:px-14 pt-12 pb-20 max-w-[920px]">
+      <div className="mx-auto w-full max-w-[1040px] px-6 sm:px-12 pt-14 sm:pt-20 pb-28">
 
         {/* The one number allowed to be big */}
-        <div className="text-[12px] font-bold tracking-[0.14em] text-vex-muted-2 mb-3">{t('home.progress')}</div>
-        <div className="flex items-baseline gap-3 mb-4">
-          <span className="text-[64px] font-extrabold tracking-[-0.045em] leading-[0.9]">{doneAll}</span>
-          <span className="text-2xl font-semibold text-vex-muted-2 tracking-[-0.02em]">/ {totalAll} {t('home.exercises')}</span>
+        <div className="text-[13px] font-bold tracking-[0.14em] text-vex-muted-2 mb-4">{t('home.progress')}</div>
+        <div className="flex items-baseline gap-4 mb-5">
+          <span className="text-[72px] 2xl:text-[88px] font-extrabold tracking-[-0.045em] leading-[0.9]">{doneAll}</span>
+          <span className="text-[26px] 2xl:text-[30px] font-semibold text-vex-muted-2 tracking-[-0.02em]">/ {totalAll} {t('home.exercises')}</span>
         </div>
-        <div className="h-[3px] rounded-sm bg-vex-orange-dim max-w-[440px] mb-12">
+        <div className="h-1 rounded-sm bg-vex-orange-dim max-w-[520px] mb-16">
           <div className="h-full rounded-sm bg-vex-text transition-[width] duration-500" style={{ width: `${pct}%` }} />
         </div>
 
         {/* The lesson to pick up: title and what it is about, on one line */}
         {current ? (
-          <div className="bg-vex-surface rounded px-6 py-6 mb-2">
-            <div className="text-[12px] font-bold tracking-[0.14em] text-vex-orange mb-3">
+          <div className="bg-vex-surface rounded px-7 sm:px-9 py-8 sm:py-9 mb-3">
+            <div className="text-[13px] font-bold tracking-[0.14em] text-vex-orange mb-4">
               {current.state === 'started' ? t('home.current') : t('home.next')}
             </div>
-            <div className="flex flex-wrap items-center gap-5">
-              <div className="flex-[999_1_320px] min-w-0">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
-                  <span className="text-[28px] font-extrabold tracking-[-0.02em] leading-[1.1] uppercase">{current.lesson.title}</span>
-                  <span className="text-[15px] text-vex-muted">{current.lesson.description}</span>
+            <div className="flex flex-wrap items-center gap-6">
+              <div className="flex-[999_1_340px] min-w-0">
+                <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+                  <span className="text-[32px] 2xl:text-[38px] font-extrabold tracking-[-0.02em] leading-[1.1] uppercase">{current.lesson.title}</span>
+                  <span className="text-[17px] text-vex-muted">{current.lesson.description}</span>
                 </div>
-                <div className="flex items-center gap-3 mt-4">
-                  <div className="w-40 h-[3px] rounded-sm bg-vex-border">
+                <div className="flex items-center gap-4 mt-6">
+                  <div className="w-52 h-1 rounded-sm bg-vex-border">
                     <div className="h-full rounded-sm bg-vex-text" style={{ width: `${(current.done / current.total) * 100}%` }} />
                   </div>
-                  <span className="font-mono text-[13px] text-vex-muted">{current.done} / {current.total}</span>
+                  <span className="font-mono text-[14px] text-vex-muted">{current.done} / {current.total}</span>
                 </div>
               </div>
               <button
                 onClick={() => onSelectLesson(current.lesson, current.moduleId)}
-                className="inline-flex items-center gap-2.5 min-h-[46px] px-[22px] rounded bg-vex-text text-vex-bg text-[14px] font-extrabold tracking-[0.08em] hover:opacity-90 active:translate-y-px transition-[opacity,transform]"
+                className="inline-flex items-center gap-3 min-h-[54px] px-8 rounded bg-vex-text text-vex-bg text-[15px] font-extrabold tracking-[0.08em] hover:opacity-90 active:translate-y-px transition-[opacity,transform]"
               >
                 {current.state === 'started' ? t('home.resume') : t('home.start')}
                 <Chevron />
@@ -138,75 +143,84 @@ export function LessonPath({
             </div>
           </div>
         ) : (
-          <div className="bg-vex-surface rounded px-6 py-5 mb-2 text-[15px] text-vex-muted">{t('home.allDone')}</div>
+          <div className="bg-vex-surface rounded px-8 py-6 mb-3 text-[16px] text-vex-muted">{t('home.allDone')}</div>
         )}
 
         {dueCount > 0 ? (
           <button
             onClick={onStartReview}
-            className="w-full flex flex-wrap items-center gap-x-3.5 gap-y-2 px-6 py-4 rounded bg-vex-surface hover:bg-vex-panel-2 transition-colors text-left mb-14"
+            className="w-full flex flex-wrap items-center gap-x-4 gap-y-2 px-7 sm:px-9 py-5 rounded bg-vex-surface hover:bg-vex-panel-2 transition-colors text-left mb-20"
           >
-            <span className="w-2 h-2 rounded-full bg-[#E5303F] flex-shrink-0" />
-            <span className="text-[15px] font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#E5303F] flex-shrink-0" />
+            <span className="text-[17px] font-bold">
               {dueCount} {dueCount === 1 ? t('review.dueOne') : t('review.due')}
             </span>
             {dueConcepts.length > 0 && (
-              <span className="text-sm text-vex-muted-2">{dueConcepts.slice(0, 3).join(' · ')}</span>
+              <span className="text-[15px] text-vex-muted-2">{dueConcepts.slice(0, 3).join(' · ')}</span>
             )}
             <span className="flex-grow" />
             <Chevron className="text-vex-muted-2" />
           </button>
         ) : (
-          <div className="mb-14" />
+          <div className="mb-20" />
         )}
 
-        {sections.map(sec => (
-          <section key={sec.id} className="mb-12">
-            <h2 className="text-xl font-extrabold tracking-[0.06em] leading-tight uppercase mb-3">{sec.title}</h2>
-            <div className="flex flex-col gap-0.5 -mx-3">
-              {sec.rows.map(row => {
-                const locked = row.state === 'locked'
-                const live = row.state === 'started'
-                const inner = (
-                  <>
-                    <span
-                      className={`w-10 h-10 rounded flex items-center justify-center flex-shrink-0 ${
-                        locked ? 'bg-vex-panel text-vex-muted-2' : live ? 'bg-[#240A0C] text-vex-text' : 'bg-[#1C0809] text-vex-text'
-                      }`}
-                    >
-                      <LessonGlyph lessonId={row.lesson.id} icon={row.lesson.icon} dim={locked} />
-                    </span>
-                    <span className={`flex-1 min-w-0 text-base ${live ? 'font-bold' : 'font-semibold'} ${locked ? 'text-vex-muted-2 !font-medium' : ''}`}>
-                      {row.lesson.title}
-                    </span>
-                    {locked ? (
-                      <span className="text-vex-muted-4"><Lock /></span>
-                    ) : (
-                      <span className={`font-mono text-sm ${live ? 'text-vex-text' : 'text-vex-muted-2'}`}>
-                        {row.done} / {row.total}
+        {sections.map((sec, secIdx) => {
+          const ahead = isAhead(secIdx)
+          return (
+            <section key={sec.id} className="mb-16">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-5">
+                <h2 className={`text-[22px] 2xl:text-[26px] font-extrabold tracking-[0.06em] leading-tight uppercase ${ahead ? 'text-vex-muted' : ''}`}>{sec.title}</h2>
+                {ahead && <span className="text-[14px] text-vex-muted-2">{t('home.later')}</span>}
+              </div>
+              <div
+                className={`flex flex-col gap-1.5 -mx-4 ${ahead ? 'blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}
+                aria-hidden={ahead || undefined}
+              >
+                {sec.rows.map(row => {
+                  const locked = ahead || row.state === 'locked'
+                  const live = row.state === 'started'
+                  const inner = (
+                    <>
+                      <span
+                        className={`w-12 h-12 rounded flex items-center justify-center flex-shrink-0 ${
+                          locked ? 'bg-vex-panel text-vex-muted-2' : live ? 'bg-[#240A0C] text-vex-text' : 'bg-[#1C0809] text-vex-text'
+                        }`}
+                      >
+                        <LessonGlyph lessonId={row.lesson.id} icon={row.lesson.icon} dim={locked} />
                       </span>
-                    )}
-                  </>
-                )
-                return locked ? (
-                  <div key={row.lesson.id} className="flex items-center gap-4 p-3">{inner}</div>
-                ) : (
-                  <button
-                    key={row.lesson.id}
-                    onClick={() => onSelectLesson(row.lesson, row.moduleId)}
-                    className={`flex items-center gap-4 p-3 rounded text-left transition-colors hover:bg-vex-panel-2 ${live ? 'bg-vex-surface' : ''}`}
-                  >
-                    {inner}
-                  </button>
-                )
-              })}
-            </div>
-          </section>
-        ))}
+                      <span className={`flex-1 min-w-0 text-[17px] 2xl:text-[18px] ${live ? 'font-bold' : 'font-semibold'} ${locked ? 'text-vex-muted-2 !font-medium' : ''}`}>
+                        {row.lesson.title}
+                      </span>
+                      {locked ? (
+                        <span className="text-vex-muted-4"><Lock /></span>
+                      ) : (
+                        <span className={`font-mono text-[15px] ${live ? 'text-vex-text' : 'text-vex-muted-2'}`}>
+                          {row.done} / {row.total}
+                        </span>
+                      )}
+                    </>
+                  )
+                  return locked ? (
+                    <div key={row.lesson.id} className="flex items-center gap-5 px-4 py-3.5">{inner}</div>
+                  ) : (
+                    <button
+                      key={row.lesson.id}
+                      onClick={() => onSelectLesson(row.lesson, row.moduleId)}
+                      className={`flex items-center gap-5 px-4 py-3.5 rounded text-left transition-colors hover:bg-vex-panel-2 ${live ? 'bg-vex-surface' : ''}`}
+                    >
+                      {inner}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          )
+        })}
 
         {/* The two doors that are never locked */}
-        <h2 className="text-xl font-extrabold tracking-[0.06em] leading-tight mb-3">{t('explore.title').toUpperCase()}</h2>
-        <div className="flex flex-col gap-0.5 -mx-3">
+        <h2 className="text-[22px] 2xl:text-[26px] font-extrabold tracking-[0.06em] leading-tight mb-5">{t('explore.title').toUpperCase()}</h2>
+        <div className="flex flex-col gap-1.5 -mx-4">
           {[
             { key: 'codex', onClick: onOpenCodex, name: t('rail.codex'), note: `${CODEX.length} ${t('home.codexShort')}`, glyph: (
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2.5z" /><path d="M8 7h7" /></svg>
@@ -215,11 +229,11 @@ export function LessonPath({
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 3v6l-5 9a3 3 0 0 0 2.6 4.5h10.8A3 3 0 0 0 20 18l-5-9V3" /><path d="M8 3h8" /></svg>
             ) },
           ].map(d => (
-            <button key={d.key} onClick={d.onClick} className="flex items-center gap-4 p-3 rounded text-left hover:bg-vex-panel-2 transition-colors">
-              <span className="w-10 h-10 rounded bg-[#1C0809] flex items-center justify-center flex-shrink-0">{d.glyph}</span>
+            <button key={d.key} onClick={d.onClick} className="flex items-center gap-5 px-4 py-3.5 rounded text-left hover:bg-vex-panel-2 transition-colors">
+              <span className="w-12 h-12 rounded bg-[#1C0809] flex items-center justify-center flex-shrink-0">{d.glyph}</span>
               <span className="flex-1 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-base font-semibold">{d.name}</span>
-                <span className="text-sm text-vex-muted-2">{d.note}</span>
+                <span className="text-[17px] 2xl:text-[18px] font-semibold">{d.name}</span>
+                <span className="text-[15px] text-vex-muted-2">{d.note}</span>
               </span>
             </button>
           ))}

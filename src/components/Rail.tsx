@@ -59,7 +59,7 @@ export function Rail({ active, dueCount, onGo, onReset, onClose }: Props) {
   return (
     <nav
       aria-label={t('rail.label')}
-      className="w-[88px] h-full flex-shrink-0 bg-vex-editor-2 border-r border-vex-border-faint flex flex-col items-center pt-5 pb-3 gap-1"
+      className="w-[88px] 2xl:w-[100px] h-full flex-shrink-0 bg-vex-editor-2 border-r border-vex-border-faint flex flex-col items-center pt-5 pb-3 gap-1"
     >
       <button
         onClick={onClose}
@@ -74,7 +74,7 @@ export function Rail({ active, dueCount, onGo, onReset, onClose }: Props) {
         className="flex flex-col items-center gap-[5px] mb-6 text-vex-text"
         aria-label="VEX Dojo"
       >
-        <LogoMark size={30} />
+        <LogoMark size={30} className="2xl:w-[36px] 2xl:h-[36px]" />
         <span className="text-[11px] font-bold tracking-[0.28em] leading-[1.2] text-center pl-[0.28em]">
           VEX<br />DOJO
         </span>
@@ -87,12 +87,12 @@ export function Rail({ active, dueCount, onGo, onReset, onClose }: Props) {
             key={item.id}
             onClick={() => onGo(item.id)}
             aria-current={on ? 'page' : undefined}
-            className={`group w-[72px] pt-2 pb-[7px] rounded flex flex-col items-center gap-1.5 transition-colors ${
+            className={`group w-[72px] 2xl:w-[84px] pt-2 pb-[7px] rounded flex flex-col items-center gap-1.5 transition-colors ${
               on ? 'text-vex-text' : 'text-vex-muted hover:bg-vex-panel-2 hover:text-vex-text'
             }`}
           >
             <span
-              className={`relative w-11 h-8 rounded flex items-center justify-center ${
+              className={`relative w-11 h-8 2xl:w-12 2xl:h-9 rounded flex items-center justify-center ${
                 on ? 'bg-vex-orange-dark' : ''
               }`}
             >
@@ -103,7 +103,7 @@ export function Rail({ active, dueCount, onGo, onReset, onClose }: Props) {
                 </span>
               )}
             </span>
-            <span className="text-[10px] font-normal leading-none">{t(item.label as Parameters<typeof t>[0])}</span>
+            <span className="text-[10px] 2xl:text-[11px] font-normal leading-none">{t(item.label as Parameters<typeof t>[0])}</span>
           </button>
         )
       })}
