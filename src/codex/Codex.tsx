@@ -20,7 +20,7 @@ function Mark({ text, q }: { text: string; q: string }) {
 function FnCard({ fn, q, onJump }: { fn: CodexFn; q: string; onJump: (name: string) => void }) {
   const { t } = useLang()
   return (
-    <div id={`codex-${fn.name}`} className="bg-vex-surface border border-vex-border rounded-xl p-4 flex flex-col gap-2.5 scroll-mt-4">
+    <div id={`codex-${fn.name}`} className="bg-vex-surface border border-vex-border rounded p-4 flex flex-col gap-2.5 scroll-mt-4">
       <div className="flex items-baseline gap-2 flex-wrap">
         <code className="text-vex-orange font-mono font-bold text-sm">
           <Mark text={fn.name} q={q} />
@@ -47,7 +47,7 @@ function FnCard({ fn, q, onJump }: { fn: CodexFn; q: string; onJump: (name: stri
       </div>
 
       {fn.ex && (
-        <pre className="bg-vex-editor border border-vex-border-soft rounded-lg px-3 py-2 text-xs font-mono text-vex-text/80 overflow-x-auto leading-relaxed">
+        <pre className="bg-vex-editor border border-vex-border-soft rounded px-3 py-2 text-xs font-mono text-vex-text/80 overflow-x-auto leading-relaxed">
           {fn.ex}
         </pre>
       )}
@@ -129,12 +129,12 @@ export function Codex() {
             onChange={e => setQ(e.target.value)}
             placeholder={t('codex.search')}
             spellCheck={false}
-            className="w-full bg-vex-surface border border-vex-border focus:border-vex-orange/60 rounded-xl px-4 py-2.5 text-sm text-vex-text placeholder:text-vex-muted-2 focus:outline-none font-mono"
+            className="w-full bg-vex-surface border border-vex-border focus:border-vex-orange/60 rounded px-4 py-2.5 text-sm text-vex-text placeholder:text-vex-muted-2 focus:outline-none font-mono"
           />
           <div className="flex gap-1.5 flex-wrap">
             <button
               onClick={() => setCat('all')}
-              className={`text-xs font-mono px-2.5 py-1 rounded-lg border transition-colors ${
+              className={`text-xs font-mono px-2.5 py-1 rounded border transition-colors ${
                 cat === 'all'
                   ? 'bg-vex-orange/15 border-vex-orange/50 text-vex-orange'
                   : 'border-vex-border text-vex-muted hover:text-vex-text hover:border-vex-muted-4'
@@ -146,7 +146,7 @@ export function Codex() {
               <button
                 key={c.id}
                 onClick={() => setCat(c.id)}
-                className={`text-xs font-mono px-2.5 py-1 rounded-lg border transition-colors ${
+                className={`text-xs font-mono px-2.5 py-1 rounded border transition-colors ${
                   cat === c.id
                     ? 'bg-vex-orange/15 border-vex-orange/50 text-vex-orange'
                     : 'border-vex-border text-vex-muted hover:text-vex-text hover:border-vex-muted-4'

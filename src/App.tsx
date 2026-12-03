@@ -138,7 +138,7 @@ function LessonPlayer({
         <button onClick={onBack} className="tap-target text-vex-muted hover:text-vex-text transition-colors text-sm flex-shrink-0">
           {t('app.back')}
         </button>
-        <span className="w-8 h-8 rounded-lg border border-vex-orange/30 bg-vex-orange/10 text-vex-orange flex items-center justify-center text-sm flex-shrink-0">
+        <span className="w-8 h-8 rounded border border-vex-orange/30 bg-vex-orange/10 text-vex-orange flex items-center justify-center text-sm flex-shrink-0">
           <Icon name={lesson.icon} size={16} />
         </span>
         <div className="min-w-0">

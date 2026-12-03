@@ -40,7 +40,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
     <div className="flex flex-col gap-5 animate-[slideIn_0.3s_ease-out]">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-vex-orange/10 border border-vex-orange/30 flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded bg-vex-orange/10 border border-vex-orange/30 flex items-center justify-center flex-shrink-0">
           <Icon name="📘" size={19} className="text-vex-orange" />
         </div>
         <div>
@@ -52,7 +52,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
       </div>
 
       {/* Body */}
-      <div className="bg-vex-surface border border-vex-border rounded-2xl p-5 flex flex-col gap-1">
+      <div className="bg-vex-surface border border-vex-border rounded p-5 flex flex-col gap-1">
         {renderBody(card.body)}
       </div>
 
@@ -60,7 +60,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
       {card.visual && VISUAL_COMPONENTS[card.visual] && (() => {
         const Diagram = VISUAL_COMPONENTS[card.visual]!
         return (
-          <div className="bg-vex-bg border border-vex-border rounded-xl p-3">
+          <div className="bg-vex-bg border border-vex-border rounded p-3">
             <Diagram />
           </div>
         )
@@ -68,7 +68,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
 
       {/* "So what" — where this shows up in a real shot */}
       {card.inProduction && (
-        <div className="bg-vex-blue/5 border border-vex-blue/25 rounded-xl p-4 flex items-start gap-3">
+        <div className="bg-vex-blue/5 border border-vex-blue/25 rounded p-4 flex items-start gap-3">
           <Icon name="🎬" size={16} className="text-vex-blue mt-0.5 flex-shrink-0" />
           <div className="min-w-0">
             <div className="text-xs text-vex-blue font-mono uppercase tracking-widest mb-1">{t('learn.inProduction')}</div>
@@ -82,7 +82,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
 
       {/* Code example */}
       {card.codeExample && (
-        <div className="rounded-xl overflow-hidden border border-vex-border">
+        <div className="rounded overflow-hidden border border-vex-border">
           <div className="flex items-center gap-2 px-3 py-2 bg-vex-surface border-b border-vex-border">
             <div className="w-2 h-2 rounded-full bg-vex-orange/60" />
             <span className="text-vex-muted text-xs font-mono">example.vex</span>
@@ -114,7 +114,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
 
       {/* Key points */}
       {card.keyPoints && card.keyPoints.length > 0 && (
-        <div className="bg-vex-orange/5 border border-vex-orange/20 rounded-xl p-4">
+        <div className="bg-vex-orange/5 border border-vex-orange/20 rounded p-4">
           <div className="text-xs text-vex-orange font-mono uppercase tracking-widest mb-2">{t('common.keyPoints')}</div>
           <ul className="flex flex-col gap-1.5">
             {card.keyPoints.map((pt, i) => (
@@ -133,7 +133,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
       {/* Continue */}
       <button
         onClick={onContinue}
-        className="self-start inline-flex items-center justify-center min-h-[44px] px-6 bg-vex-orange text-black font-bold rounded-xl hover:bg-vex-orange/90 transition-colors text-sm"
+        className="self-start inline-flex items-center justify-center min-h-[44px] px-6 bg-vex-orange text-black font-bold rounded hover:bg-vex-orange/90 transition-colors text-sm"
       >
         {t('common.gotIt')}
       </button>

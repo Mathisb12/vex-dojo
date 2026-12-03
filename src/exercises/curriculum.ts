@@ -234,12 +234,12 @@ export const CURRICULUM: Module[] = [
             id: 'var-7',
             title: 'Save built-in values into your own variables',
             codeLines: [
-              '// Copy the built-in point index and total into local variables',
+              '// Copy the point number and the point count into your own variables',
               'int idx   = ___;',
               'int total = ___;',
             ],
             answers: ['@ptnum', '@numpt'],
-            hints: ['Current point index', 'Total point count'],
+            hints: ['The number of the point being processed', 'How many points there are in total'],
             explanation: '`int idx = @ptnum;` copies the value of `@ptnum` into a plain local variable you named yourself. Local variables (no `@`) only exist while the wrangle runs on that point — unlike attributes, they\'re never saved to the geometry.',
             xp: 15,
           },
@@ -316,7 +316,7 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'mcq',
             id: 'vec-set-1',
-            title: 'A wrangle computes `float n = rand(@ptnum);`. Which line compiles?',
+            title: 'A wrangle computes `float n = rand(@ptnum);`. Which line runs without an error?',
             explanation: 'Only `set()` accepts a variable. `{}` is a constant literal that Houdini resolves at compile time, so `{n, 0, 0}` and `{@P.y, 0, 0}` are both syntax errors, not warnings. Checked against Houdini 22.',
             choices: [
               { text: '@Cd = set(n, 0, 0);', correct: true },
@@ -329,7 +329,7 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'fill',
             id: 'vec-set-2',
-            title: 'Build a colour out of a computed value',
+            title: 'Colour the sphere by the height of its points',
             codeLines: [
               '// height is a variable, so braces will not compile here.',
               'float height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
@@ -480,14 +480,21 @@ export const CURRICULUM: Module[] = [
             solutionCode: '@P.y += 1.0;\n',
             checks: [
               {
-                description: 'Every point Y > 0 (shifted up)',
-                test: (pts) => pts.every(p => p.P.y > -0.1),
+                // `@P.y = 1.0` puts every point at the same height, which has
+                // the same average as a real shift — so the average alone
+                // cannot tell a move from a flattening. The sphere's vertical
+                // extent can: moving keeps it, assigning destroys it.
+                description: 'The sphere kept its shape — it moved, it was not flattened',
+                test: (pts) => {
+                  const ys = pts.map(p => p.P.y)
+                  return Math.max(...ys) - Math.min(...ys) > 1.5
+                },
               },
               {
-                description: 'Shift is close to 1.0 (not more than 2.0)',
+                description: 'It moved up by about 1.0',
                 test: (pts) => {
                   const avgY = pts.reduce((s, p) => s + p.P.y, 0) / pts.length
-                  return avgY > 0.8 && avgY < 2.2
+                  return avgY > 0.8 && avgY < 1.2
                 },
               },
             ],
@@ -514,7 +521,7 @@ export const CURRICULUM: Module[] = [
             id: 'attr-6',
             title: 'Write a single channel',
             codeLines: [
-              '// Set only the red channel to full, leave green & blue untouched',
+              '// Set the red channel to 1, leave green and blue untouched',
               '@Cd.___ = ___;',
             ],
             answers: [['x', 'r'], '1'],
@@ -545,7 +552,7 @@ export const CURRICULUM: Module[] = [
             kind: 'code',
             id: 'attr-8',
             title: 'Make it survive the wrangle',
-            prompt: 'This should shade the sphere by height — but it comes out **black**. Look closely: the value is computed into a **local variable** `float height`, while the color reads the **attribute** `@height`. Those are two different things, and `@height` was never written.\n\n**Run it and watch the checks fail.** Then change **one token** on line 3 so the value actually lands on `@height`.',
+            prompt: 'This code should colour the sphere from bottom to top. Run it: it comes out **black**.\n\nLine 3 stores the value in `float height`. Line 5 reads `@height` for the colour. Those are not the same thing.\n\nFix line 3.',
             starterCode: '// The sphere is BLACK — the height value never reaches @height.\n// float height (local) and @height (attribute) are NOT the same.\n// Change ONE token on the line below so they line up.\nfloat height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(@height, @height, @height);\n',
             solutionCode: 'f@height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(@height, @height, @height);\n',
             checks: [
@@ -892,6 +899,15 @@ export const CURRICULUM: Module[] = [
                 test: (pts) => {
                   const avgY = pts.reduce((s, p) => s + p.P.y, 0) / pts.length
                   return avgY > 0.3 && avgY < 0.7
+                },
+              },
+              {
+                // Same trap as attr-4: `@P.y = 0.5` has the right average and
+                // the wrong shape.
+                description: 'The shape survived the shift (not flattened onto one height)',
+                test: (pts) => {
+                  const ys = pts.map(p => p.P.y)
+                  return Math.max(...ys) - Math.min(...ys) > 2.0
                 },
               },
             ],
@@ -1686,6 +1702,13 @@ export const CURRICULUM: Module[] = [
             solutionCode: '@P.y += sin(@ptnum * 0.3) * 0.4;\n@Cd = {0.3, 0.8, 1.0};\n',
             checks: [
               {
+                // Accumulation is the lesson here. Inside a loop `x = v` and
+                // `x += v` both vary per point, so the result cannot tell them
+                // apart — the operator has to be read from the code.
+                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                test: (_pts, _out, code) => /\+=/.test(code),
+              },
+              {
                 // The grid's rows already span Y from -1 to 1 before any code runs, so checking
                 // the WHOLE grid's Y range passes trivially even with an empty wrangle. Instead,
                 // compare points within a single row — they all start at the SAME Y, so only a
@@ -1718,6 +1741,13 @@ export const CURRICULUM: Module[] = [
             starterCode: '// Sum 3 sine waves of increasing frequency with a for loop\nfloat wave = 0;\nfor (int i = 1; i <= 3; i++) {\n    wave += sin(@ptnum * 0.15 * ___);\n}\n@P.y += wave * ___;\n@Cd = {0.3, 0.6, 1.0};\n',
             solutionCode: 'float wave = 0;\nfor (int i = 1; i <= 3; i++) {\n    wave += sin(@ptnum * 0.15 * i);\n}\n@P.y += wave * 0.15;\n@Cd = {0.3, 0.6, 1.0};\n',
             checks: [
+              {
+                // Accumulation is the lesson here. Inside a loop `x = v` and
+                // `x += v` both vary per point, so the result cannot tell them
+                // apart — the operator has to be read from the code.
+                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                test: (_pts, _out, code) => /\+=/.test(code),
+              },
               {
                 description: 'Uses a for loop',
                 test: (_pts, _out, code) => /\bfor\s*\(/.test(code),
@@ -1941,10 +1971,14 @@ export const CURRICULUM: Module[] = [
                 },
               },
               {
-                description: 'Y positions are displaced (not all on the sphere surface)',
+                // A sphere already spans about 2 units of Y, so a threshold of
+                // 0.5 was met by `@P.y = rand(...)`, which throws the sphere
+                // away and leaves a flat band of noise. The displacement has to
+                // sit ON the sphere, so the full extent must still be there.
+                description: 'The jitter sits on the sphere (its shape is still there)',
                 test: (pts) => {
                   const ys = pts.map(p => p.P.y)
-                  return Math.max(...ys) - Math.min(...ys) > 0.5
+                  return Math.max(...ys) - Math.min(...ys) > 1.8
                 },
               },
             ],
@@ -2100,6 +2134,13 @@ export const CURRICULUM: Module[] = [
             solutionCode: '@P.y += sin(@P.x * 2.0 + @Time * 3.0) * 0.3;\n@Cd = {0.3, 0.8, 1.0};\n',
             checks: [
               {
+                // Accumulation is the lesson here. Inside a loop `x = v` and
+                // `x += v` both vary per point, so the result cannot tell them
+                // apart — the operator has to be read from the code.
+                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                test: (_pts, _out, code) => /\+=/.test(code),
+              },
+              {
                 description: 'The displacement reads @Time (otherwise nothing can move)',
                 test: (_pts, _out, code) => /@Time\b/.test(code),
               },
@@ -2135,6 +2176,17 @@ export const CURRICULUM: Module[] = [
                 test: (pts) => {
                   const first = pts[0]
                   return pts.slice(1, 30).some(p => Math.abs(p.Cd.x - first.Cd.x) > 0.1)
+                },
+              },
+              {
+                // `@P = @N * ...` collapses the sphere into a speck at the
+                // origin. Displacing ALONG the normal keeps the points near
+                // the radius they started at.
+                description: 'The points still form the sphere, pushed along their normals',
+                test: (pts) => {
+                  const d = pts.map(p => Math.sqrt(p.P.x ** 2 + p.P.y ** 2 + p.P.z ** 2))
+                  const avg = d.reduce((s, x) => s + x, 0) / d.length
+                  return avg > 0.7 && avg < 1.4
                 },
               },
             ],
@@ -2614,6 +2666,13 @@ export const CURRICULUM: Module[] = [
             solutionCode: '@mask = noise(@P * 2.5);\n@P.y += (@mask - 0.5) * 0.8;\n@Cd = lerp({0.0, 0.2, 0.8}, {1.0, 0.5, 0.0}, @mask);\n',
             checks: [
               {
+                // Accumulation is the lesson here. Inside a loop `x = v` and
+                // `x += v` both vary per point, so the result cannot tell them
+                // apart — the operator has to be read from the code.
+                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                test: (_pts, _out, code) => /\+=/.test(code),
+              },
+              {
                 description: 'Y positions vary (displacement applied)',
                 test: (pts) => {
                   const ys = pts.map(p => p.P.y)
@@ -2643,6 +2702,13 @@ export const CURRICULUM: Module[] = [
             starterCode: '// Large-scale noise\n@largeMask = noise(@P * 1.0);\n\n// Fine detail noise\n@detailMask = noise(@P * ___);\n\n// Layered displacement\n@P.y += (@largeMask * 0.6) + (____ * 0.15);\n\n// Color\n@Cd = set(____, @largeMask * @detailMask, 1.0 - @largeMask);\n',
             solutionCode: '@largeMask = noise(@P * 1.0);\n@detailMask = noise(@P * 5.0);\n\n@P.y += (@largeMask * 0.6) + (@detailMask * 0.15);\n\n@Cd = set(@largeMask, @largeMask * @detailMask, 1.0 - @largeMask);\n',
             checks: [
+              {
+                // Accumulation is the lesson here. Inside a loop `x = v` and
+                // `x += v` both vary per point, so the result cannot tell them
+                // apart — the operator has to be read from the code.
+                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                test: (_pts, _out, code) => /\+=/.test(code),
+              },
               {
                 description: 'Large Y displacement range (> 0.5)',
                 test: (pts) => {

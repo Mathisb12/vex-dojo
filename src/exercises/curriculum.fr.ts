@@ -123,7 +123,7 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
     ],
   },
   'learn-params-2': {
-    title: 'chramp() — échantillonner une rampe',
+    title: 'chramp() — lire une courbe',
     body: "Un **paramètre rampe** permet à un artiste de dessiner une courbe au lieu de régler un seul nombre — utile quand une valeur doit changer en douceur sur une plage, comme un dégradé ou une courbe d'accélération.\n\n`chramp(\"nom\", pos)` prend deux arguments séparés :\n- `\"nom\"` — QUELLE rampe échantillonner (comme la chaîne dans `chf(\"nom\")`)\n- `pos` — OÙ échantillonner sur la courbe de cette rampe, de 0 (le tout début) à 1 (la toute fin)\n\n`chramp()` retourne toujours **une seule valeur, à cette position précise** — jamais une plage. `chramp(\"falloff\", 0.0)` échantillonne la valeur tout au début de la courbe, `chramp(\"falloff\", 1.0)` l'échantillonne tout à sa fin, et n'importe quel `pos` entre les deux échantillonne ce que fait la courbe à cet endroit-là.",
     keyPoints: [
       'chramp("nom", pos) — "nom" choisit la rampe, pos choisit où dessus (0..1)',
@@ -391,7 +391,7 @@ interface ExTranslation {
 
 export const FR_EXERCISES: Record<string, ExTranslation> = {
   'vec-set-1': {
-    title: 'Un wrangle calcule `float n = rand(@ptnum);`. Quelle ligne compile ?',
+    title: 'Un wrangle calcule `float n = rand(@ptnum);`. Quelle ligne fonctionne sans erreur ?',
     explanation: 'Seul `set()` accepte une variable. `{}` est un littéral constant que Houdini résout à la compilation : `{n, 0, 0}` et `{@P.y, 0, 0}` sont donc des erreurs de syntaxe, pas des avertissements. Vérifié sur Houdini 22.',
     choices: ['@Cd = set(n, 0, 0);', '@Cd = {n, 0, 0};', '@Cd = {@P.y, 0, 0};', 'La première et la deuxième'],
     choiceExplanations: {
@@ -401,7 +401,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     },
   },
   'vec-set-2': {
-    title: 'Construis une couleur à partir d\'une valeur calculée',
+    title: 'Colore la sphère selon la hauteur des points',
     codeLines: [
       '// height est une variable : les accolades ne compileront pas ici.',
       'float height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
@@ -422,8 +422,8 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     choices: ['Une fois par point', 'Une fois pour toute la géométrie', 'Une fois par frame', 'Une fois par face de polygone'],
   },
   'intro-3': {
-    title: 'Quel attribut intégré donne l\'index du point courant ?',
-    explanation: '`@ptnum` est l\'index du point en cours de traitement. Il commence à 0 et va jusqu\'à `@numpt - 1`.',
+    title: 'Quel attribut donne le numéro du point en cours ?',
+    explanation: '`@ptnum` est le numéro du point en cours. Il part de 0 et monte jusqu\'à `@numpt - 1`. `@numpt`, lui, est le **nombre total de points** : sur une sphère de 200 points, `@numpt` vaut 200 et le dernier `@ptnum` vaut 199.',
     choices: ['@ptnum', '@index', '@id', 'pointnum()'],
   },
   'intro-4': {
@@ -450,7 +450,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'var-7': {
     title: 'Sauvegarde des valeurs intégrées dans tes propres variables',
     codeLines: [
-      "// Copie l'index du point et le total dans des variables locales",
+      "// Copie le numéro du point et le nombre total dans tes propres variables",
       'int idx   = ___;',
       'int total = ___;',
     ],
@@ -555,7 +555,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'attr-6': {
     title: 'Écris un seul canal',
-    codeLines: ['// Mets uniquement le canal rouge au max, laisse vert et bleu intacts', '@Cd.___ = ___;'],
+    codeLines: ['// Mets le canal rouge à 1, laisse le vert et le bleu intacts', '@Cd.___ = ___;'],
     hints: ['Quelle composante est le rouge ?', 'Valeur de rouge plein'],
     explanation: '`@Cd.x = 1;` écrit uniquement le canal rouge via la notation par point — pas besoin de réécrire tout le vecteur avec `{}`.',
   },
@@ -573,7 +573,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'attr-8': {
     title: 'Fais-le survivre au wrangle',
-    prompt: 'Ça devrait teinter la sphère selon la hauteur — mais elle sort **noire**. Regarde bien : la valeur est calculée dans une **variable locale** `float height`, alors que la couleur lit l\'**attribut** `@height`. Ce sont deux choses différentes, et `@height` n\'a jamais été écrit.\n\n**Exécute-le et regarde les checks échouer.** Puis change **un seul token** sur la ligne 3 pour que la valeur atterrisse vraiment sur `@height`.',
+    prompt: 'Ce code devrait colorer la sphère du bas vers le haut. Lance-le : elle sort **noire**.\n\nLigne 3, la valeur est rangée dans `float height`. Ligne 5, la couleur va chercher `@height`. Ce ne sont pas les mêmes choses.\n\nCorrige la ligne 3.',
     checks: [
       'Un attribut "height" existe sur la géométrie (f@height, pas float height)',
       'height va de 0 en bas → 1 en haut',
@@ -603,19 +603,19 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     choices: ['ch() ne précise pas son type de retour ; chf()/chi()/chv() s\'engagent chacun sur un type précis', 'ch() est obsolète et sera retiré dans une future version de Houdini', 'ch() ne fonctionne que dans les SOPs, pas dans les wrangles', 'ch() ne peut lire que des valeurs int, jamais des floats'],
   },
   'params-4': {
-    title: 'Échantillonne un paramètre rampe',
+    title: 'Lis une valeur dans une courbe',
     codeLines: [
       '// "gradient" = quelle rampe, t = où dessus (0 à 1)',
       'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
       'float val = ___("gradient", t);',
     ],
-    hints: ['Échantillonne un paramètre rampe à une position 0..1'],
-    explanation: '`chramp("gradient", t)` échantillonne le paramètre rampe "gradient" à la position `t` — une valeur qui varie en douceur sur la plage, pilotée par une courbe plutôt qu\'un seul nombre.',
+    hints: ['La fonction qui lit une courbe à une position entre 0 et 1'],
+    explanation: '`chramp("gradient", t)` lit la courbe "gradient" à la position `t` — une valeur qui varie en douceur sur la plage, pilotée par une courbe plutôt qu\'un seul nombre.',
   },
   'params-5': {
     title: 'Colore une sphère avec une rampe',
     prompt: 'Regarde ce que `chramp()` produit vraiment. `t` va de 0 en bas de cette sphère à 1 en haut — utilise `chramp("falloff", t)` pour en faire une valeur de luminosité, puis mélange deux couleurs avec `lerp()`.',
-    checks: ['Utilise chramp("falloff", t) pour échantillonner la rampe', 'Le haut de la sphère est plus chaud que le bas (la forme de la rampe se voit)', 'Les couleurs suivent la courbe de la rampe, pas un mélange linéaire simple'],
+    checks: ['Utilise chramp("falloff", t) pour lire la courbe', 'Le haut de la sphère est plus chaud que le bas (la forme de la rampe se voit)', 'Les couleurs suivent la courbe de la rampe, pas un mélange linéaire simple'],
     explanation: '`chramp("falloff", t)` transforme la hauteur en une valeur de luminosité qui suit la forme réelle de la rampe, pas juste un mélange linéaire — cette rampe reste sombre sur le premier tiers avant de monter, donc le bas de la sphère reste nettement plus sombre qu\'un simple fondu linéaire ne le donnerait.',
   },
   'params-6': {

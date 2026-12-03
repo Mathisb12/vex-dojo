@@ -46,7 +46,7 @@ export function MCQQuestion({ exercise, icon, onComplete }: Props) {
   const handleContinue = () => onComplete(exercise.xp, !missed)
 
   const getChoiceStyle = (idx: number, choice: MCQChoice) => {
-    const base = 'w-full text-left px-4 py-3 rounded-xl border transition-all duration-150 font-sans text-sm'
+    const base = 'w-full text-left px-4 py-3 rounded border transition-all duration-150 font-sans text-sm'
     if (!answered) {
       if (selected === idx) return `${base} border-vex-orange bg-vex-orange/10 text-vex-text`
       return `${base} border-vex-border bg-vex-surface hover:border-vex-orange/50 hover:bg-vex-surface/80 text-vex-text cursor-pointer`
@@ -76,7 +76,7 @@ export function MCQQuestion({ exercise, icon, onComplete }: Props) {
 
       {/* Feedback */}
       {answered && (
-        <div className="bg-vex-green/10 border border-vex-green rounded-xl p-4 animate-[slideIn_0.3s_ease-out]">
+        <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
           <div className="text-vex-green font-semibold mb-1">{t('mcq.correct')} +{exercise.xp} XP</div>
           <p className="text-vex-text/80 text-sm text-pretty"
             dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code class="bg-black/30 px-1 rounded text-vex-orange font-mono text-xs">$1</code>') }}
@@ -86,7 +86,7 @@ export function MCQQuestion({ exercise, icon, onComplete }: Props) {
           )}
           <button
             onClick={handleContinue}
-            className="mt-3 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-green text-black font-semibold rounded-lg hover:bg-vex-green/90 transition-colors text-sm"
+            className="mt-3 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-green text-black font-semibold rounded hover:bg-vex-green/90 transition-colors text-sm"
           >
             {t('common.continue')}
           </button>
@@ -94,7 +94,7 @@ export function MCQQuestion({ exercise, icon, onComplete }: Props) {
       )}
 
       {selected !== null && !answered && (
-        <div className="bg-vex-red/10 border border-vex-red rounded-xl p-3 text-vex-red text-sm">
+        <div className="bg-vex-red/10 border border-vex-red rounded p-3 text-vex-red text-sm">
           {t('mcq.tryAgain')}
         </div>
       )}

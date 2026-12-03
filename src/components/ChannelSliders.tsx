@@ -30,7 +30,7 @@ export function ChannelSliders({ params, values, onChange, hint, time }: Props) 
   const valueCls = 'text-xs font-mono text-vex-orange w-12 text-right flex-shrink-0'
 
   return (
-    <div className="flex flex-col gap-3 bg-vex-surface border border-vex-border rounded-xl p-3">
+    <div className="flex flex-col gap-3 bg-vex-surface border border-vex-border rounded p-3">
       <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('chparams.title')}</span>
 
       {time && (
@@ -39,7 +39,7 @@ export function ChannelSliders({ params, values, onChange, hint, time }: Props) 
             <button
               onClick={time.onTogglePlay}
               title={time.playing ? 'Pause' : 'Play'}
-              className={`tap-target w-7 h-7 rounded-lg border flex items-center justify-center text-xs transition-colors ${
+              className={`tap-target w-7 h-7 rounded border flex items-center justify-center text-xs transition-colors ${
                 time.playing
                   ? 'border-vex-orange bg-vex-orange/15 text-vex-orange'
                   : 'border-vex-border text-vex-muted hover:border-vex-orange/50 hover:text-vex-orange'

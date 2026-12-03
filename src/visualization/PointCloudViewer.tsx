@@ -189,7 +189,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
   }, [points])
 
   return (
-    <div className="relative rounded-lg overflow-hidden border border-vex-border bg-vex-bg">
+    <div className="relative rounded overflow-hidden border border-vex-border bg-vex-bg">
       <div ref={mountRef} style={{ width: '100%', height }} />
       <div className="absolute bottom-2 left-3 text-vex-muted text-xs font-mono pointer-events-none">
         {points.length} pts · {t('viewer.controls')}

@@ -121,7 +121,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
   }, [previewCode, hasPreview, chValues])
 
   const codeBlock = (
-    <div className="bg-vex-bg border border-vex-border rounded-xl p-4 font-mono text-sm overflow-x-auto">
+    <div className="bg-vex-bg border border-vex-border rounded p-4 font-mono text-sm overflow-x-auto">
       {exercise.codeLines.map((line, lineIdx) => {
         const blanksBeforeLine = exercise.codeLines
           .slice(0, lineIdx)
@@ -225,7 +225,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
       <div className="flex flex-col gap-2">
         <button
           onClick={() => setShowHints(s => !s)}
-          className="self-start text-xs text-vex-muted hover:text-vex-orange border border-vex-border hover:border-vex-orange/50 rounded-lg px-2.5 py-1 transition-colors"
+          className="self-start text-xs text-vex-muted hover:text-vex-orange border border-vex-border hover:border-vex-orange/50 rounded px-2.5 py-1 transition-colors"
         >
           {showHints ? t('fill.hideHints') : t('fill.showHints')}
         </button>
@@ -244,7 +244,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
       {!allCorrect && (
         <button
           onClick={handleCheck}
-          className="self-start inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-semibold rounded-lg hover:bg-vex-orange/90 transition-colors text-sm"
+          className="self-start inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-semibold rounded hover:bg-vex-orange/90 transition-colors text-sm"
         >
           {t('common.check')}
         </button>
@@ -252,7 +252,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
 
       {/* Feedback */}
       {checked && !allCorrect && (
-        <div className="bg-vex-red/10 border border-vex-red rounded-xl p-3 text-vex-red text-sm">
+        <div className="bg-vex-red/10 border border-vex-red rounded p-3 text-vex-red text-sm">
           {results.map((r, i) => !r && (
             <div key={i}>
               {t('fill.blank')} {i + 1} {showHints ? `${t('fill.notRightYet')} ${exercise.hints[i]}` : t('mcq.tryAgain')}
@@ -264,7 +264,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
       {/* Valid, but not the answer the lesson was teaching — say what differs
           instead of silently passing it, so the nuance actually lands. */}
       {allCorrect && altNote && (
-        <div className="bg-vex-blue/5 border border-vex-blue/30 rounded-xl p-4 flex items-start gap-3 animate-[slideIn_0.3s_ease-out]">
+        <div className="bg-vex-blue/5 border border-vex-blue/30 rounded p-4 flex items-start gap-3 animate-[slideIn_0.3s_ease-out]">
           <span className="text-vex-blue text-base leading-none mt-0.5 flex-shrink-0">◆</span>
           <div className="min-w-0">
             <div className="text-xs text-vex-blue font-mono uppercase tracking-widest mb-1">{t('fill.altAccepted')}</div>
@@ -277,14 +277,14 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
       )}
 
       {allCorrect && (
-        <div className="bg-vex-green/10 border border-vex-green rounded-xl p-4 animate-[slideIn_0.3s_ease-out]">
+        <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
           <div className="text-vex-green font-semibold mb-1">{t('fill.perfect')} +{exercise.xp} XP</div>
           <p className="text-vex-text/80 text-sm text-pretty"
             dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/`(.+?)`/g, '<code class="bg-black/30 px-1 rounded text-vex-orange font-mono text-xs">$1</code>') }}
           />
           <button
             onClick={() => onComplete(exercise.xp, !missed)}
-            className="mt-3 px-5 py-2 bg-vex-green text-black font-semibold rounded-lg hover:bg-vex-green/90 transition-colors text-sm"
+            className="mt-3 px-5 py-2 bg-vex-green text-black font-semibold rounded hover:bg-vex-green/90 transition-colors text-sm"
           >
             {t('common.continue')}
           </button>

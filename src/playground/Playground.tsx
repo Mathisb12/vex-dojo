@@ -104,7 +104,7 @@ export function Playground() {
   }, [search])
 
   const pill = (active: boolean) =>
-    `px-2.5 py-1 rounded-lg border text-xs font-mono transition-colors ${
+    `px-2.5 py-1 rounded border text-xs font-mono transition-colors ${
       active ? 'border-vex-orange bg-vex-orange/15 text-vex-orange' : 'border-vex-border text-vex-muted hover:text-vex-orange hover:border-vex-orange/50'
     }`
 
@@ -128,7 +128,7 @@ export function Playground() {
               <button
                 key={r.id}
                 onClick={() => loadRecipe(r.id)}
-                className={`text-left p-3 rounded-xl border transition-colors ${
+                className={`text-left p-3 rounded border transition-colors ${
                   activeRecipe === r.id
                     ? 'border-vex-orange/60 bg-vex-orange/10'
                     : 'border-vex-border bg-vex-surface hover:border-vex-orange/40'
@@ -147,7 +147,7 @@ export function Playground() {
         {/* Editor + viewer */}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
-            <div className="rounded-xl overflow-hidden border border-vex-border" style={{ height: 340 }}>
+            <div className="rounded overflow-hidden border border-vex-border" style={{ height: 340 }}>
               <div className="flex items-center gap-2 px-3 py-1.5 bg-vex-surface border-b border-vex-border">
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-red-500/60" />
@@ -193,12 +193,12 @@ export function Playground() {
             )}
 
             {error && (
-              <div className="bg-vex-red/10 border border-vex-red/50 rounded-lg px-3 py-2 text-vex-red text-xs font-mono">
+              <div className="bg-vex-red/10 border border-vex-red/50 rounded px-3 py-2 text-vex-red text-xs font-mono">
                 {error}
               </div>
             )}
             {output && (
-              <div className="bg-black/40 border border-vex-border rounded-lg px-3 py-2 text-vex-muted text-xs font-mono whitespace-pre max-h-24 overflow-y-auto">
+              <div className="bg-black/40 border border-vex-border rounded px-3 py-2 text-vex-muted text-xs font-mono whitespace-pre max-h-24 overflow-y-auto">
                 {output}
               </div>
             )}
@@ -236,13 +236,13 @@ export function Playground() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t('playground.searchFn')}
-              className="flex-1 min-w-[160px] max-w-xs bg-vex-surface border border-vex-border rounded-lg px-3 py-1.5 text-sm text-vex-text placeholder:text-vex-muted-3 focus:outline-none focus:border-vex-orange/60"
+              className="flex-1 min-w-[160px] max-w-xs bg-vex-surface border border-vex-border rounded px-3 py-1.5 text-sm text-vex-text placeholder:text-vex-muted-3 focus:outline-none focus:border-vex-orange/60"
             />
             <span className="text-vex-muted-3 text-xs font-mono">{fnEntries.length}</span>
           </div>
           <div className="grid gap-2 sm:grid-cols-2 max-h-80 overflow-y-auto pr-1">
             {fnEntries.map(([name, sig]) => (
-              <div key={name} className="bg-vex-surface border border-vex-border rounded-lg px-3 py-2">
+              <div key={name} className="bg-vex-surface border border-vex-border rounded px-3 py-2">
                 <div className="font-mono text-xs text-vex-orange break-words">{sig.label}</div>
                 <div className="text-vex-muted text-xs mt-1 leading-snug text-pretty">{sig.doc}</div>
               </div>

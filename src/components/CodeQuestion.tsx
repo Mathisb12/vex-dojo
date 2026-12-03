@@ -152,7 +152,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {/* Editor */}
         <div className="flex flex-col gap-2">
-          <div className="rounded-xl overflow-hidden border border-vex-border" style={{ height: 260 }}>
+          <div className="rounded overflow-hidden border border-vex-border" style={{ height: 260 }}>
             <div className="flex items-center gap-2 px-3 py-1.5 bg-vex-surface border-b border-vex-border">
               <div className="flex gap-1.5">
                 <div className="w-3 h-3 rounded-full bg-red-500/60" />
@@ -186,7 +186,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
           </div>
 
           {!ran && (
-            <div className="px-3 py-1.5 text-vex-muted text-xs font-mono border border-vex-border rounded-lg bg-vex-surface/60">
+            <div className="px-3 py-1.5 text-vex-muted text-xs font-mono border border-vex-border rounded bg-vex-surface/60">
               {t('code.idleHint')}
             </div>
           )}
@@ -195,7 +195,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={handleRun}
-              className="inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-semibold rounded-lg hover:bg-vex-orange/90 text-sm transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-semibold rounded hover:bg-vex-orange/90 text-sm transition-colors"
             >
               {t('common.run')}
             </button>
@@ -208,7 +208,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
                 setShowSolution(false)
                 setHintUsed(false)
               }}
-              className="px-3 py-1.5 border border-vex-border text-vex-muted rounded-lg hover:border-vex-text hover:text-vex-text text-sm transition-colors"
+              className="px-3 py-1.5 border border-vex-border text-vex-muted rounded hover:border-vex-text hover:text-vex-text text-sm transition-colors"
             >
               {t('common.reset')}
             </button>
@@ -217,7 +217,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
                 {!hintUsed && !showSolution && !exercise.startWithStarter && (
                   <button
                     onClick={handleHint}
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-vex-border text-vex-muted rounded-lg hover:border-vex-blue hover:text-vex-blue text-sm transition-colors"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-vex-border text-vex-muted rounded hover:border-vex-blue hover:text-vex-blue text-sm transition-colors"
                   >
                     {t('code.showHint')}
                   </button>
@@ -225,7 +225,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
                 {!showSolution && (
                   <button
                     onClick={handleSolution}
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-vex-border text-vex-muted rounded-lg hover:border-vex-purple hover:text-vex-purple text-sm transition-colors"
+                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-vex-border text-vex-muted rounded hover:border-vex-purple hover:text-vex-purple text-sm transition-colors"
                   >
                     {t('common.showSolution')}
                   </button>
@@ -251,14 +251,14 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
 
           {/* Error */}
           {error && (
-            <div className="bg-vex-red/10 border border-vex-red/50 rounded-lg px-3 py-2 text-vex-red text-xs font-mono">
+            <div className="bg-vex-red/10 border border-vex-red/50 rounded px-3 py-2 text-vex-red text-xs font-mono">
               {error}
             </div>
           )}
 
           {/* Console output */}
           {output && (
-            <div className="bg-black/40 border border-vex-border rounded-lg px-3 py-2 text-vex-muted text-xs font-mono whitespace-pre max-h-20 overflow-y-auto">
+            <div className="bg-black/40 border border-vex-border rounded px-3 py-2 text-vex-muted text-xs font-mono whitespace-pre max-h-20 overflow-y-auto">
               {output}
             </div>
           )}
@@ -281,7 +281,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
 
       {/* Success */}
       {allPass && (
-        <div className="bg-vex-green/10 border border-vex-green rounded-xl p-4 animate-[slideIn_0.3s_ease-out]">
+        <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
           <div className="text-vex-green font-semibold mb-1">
             {showSolution ? `${t('code.solutionApplied')} +${Math.floor(exercise.xp / 2)} XP` : `${t('code.allPass')} +${exercise.xp} XP`}
           </div>
@@ -290,7 +290,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
           />
           <button
             onClick={() => onComplete(showSolution ? Math.floor(exercise.xp / 2) : exercise.xp, !missed && !showSolution)}
-            className="mt-3 px-5 py-2 bg-vex-green text-black font-semibold rounded-lg hover:bg-vex-green/90 transition-colors text-sm"
+            className="mt-3 px-5 py-2 bg-vex-green text-black font-semibold rounded hover:bg-vex-green/90 transition-colors text-sm"
           >
             {t('common.continue')}
           </button>

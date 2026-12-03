@@ -32,8 +32,8 @@ export function ExerciseHeader({ kind, icon, children }: Props) {
   const { accent } = KIND_BADGE_STYLE[kind]
   const { swatch, text } = ACCENT_CLASSES[accent]
   return (
-    <div className="bg-vex-surface border border-vex-border rounded-2xl p-5 flex items-start gap-3">
-      <span className={`w-9 h-9 rounded-xl border flex items-center justify-center text-base flex-shrink-0 ${swatch}`}>
+    <div className="bg-vex-surface border border-vex-border rounded p-5 flex items-start gap-3">
+      <span className={`w-9 h-9 rounded border flex items-center justify-center text-base flex-shrink-0 ${swatch}`}>
         <Icon name={icon} size={17} />
       </span>
       <div className="flex-1 min-w-0">

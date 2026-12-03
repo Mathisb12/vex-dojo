@@ -37,9 +37,9 @@ export function ReviewPrompt({ dueCount, concepts, onStart, onSkip }: Props) {
       aria-labelledby="review-prompt-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-[slideIn_0.2s_ease-out]"
     >
-      <div className="w-full max-w-md bg-vex-surface border border-vex-orange/40 rounded-2xl shadow-vex-panel p-6 flex flex-col gap-4">
+      <div className="w-full max-w-md bg-vex-surface border border-vex-orange/40 rounded shadow-vex-panel p-6 flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-xl bg-vex-orange/15 border border-vex-orange/30 flex items-center justify-center flex-shrink-0 text-xl">
+          <div className="w-11 h-11 rounded bg-vex-orange/15 border border-vex-orange/30 flex items-center justify-center flex-shrink-0 text-xl">
             <Icon name="🔁" size={21} />
           </div>
           <div className="min-w-0">
@@ -57,7 +57,7 @@ export function ReviewPrompt({ dueCount, concepts, onStart, onSkip }: Props) {
             {shown.map(c => (
               <span
                 key={c}
-                className="text-xs font-mono text-vex-text/70 bg-vex-bg border border-vex-border rounded-lg px-2 py-1"
+                className="text-xs font-mono text-vex-text/70 bg-vex-bg border border-vex-border rounded px-2 py-1"
               >
                 {c}
               </span>
@@ -74,13 +74,13 @@ export function ReviewPrompt({ dueCount, concepts, onStart, onSkip }: Props) {
           <button
             ref={startRef}
             onClick={onStart}
-            className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-bold rounded-xl hover:bg-vex-orange/90 transition-colors text-sm"
+            className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-bold rounded hover:bg-vex-orange/90 transition-colors text-sm"
           >
             {t('review.start')}
           </button>
           <button
             onClick={onSkip}
-            className="inline-flex items-center justify-center min-h-[44px] px-4 text-vex-muted hover:text-vex-text border border-vex-border hover:border-vex-muted rounded-xl transition-colors text-sm"
+            className="inline-flex items-center justify-center min-h-[44px] px-4 text-vex-muted hover:text-vex-text border border-vex-border hover:border-vex-muted rounded transition-colors text-sm"
           >
             {t('review.skip')}
           </button>

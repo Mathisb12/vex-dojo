@@ -108,7 +108,7 @@ export function LessonTimeline({ items }: { items: TimelineItem[] }) {
               <button
                 disabled={locked}
                 onClick={() => !locked && item.onStart()}
-                className={`flex-1 text-left p-5 rounded-2xl border transition-all duration-150 ${
+                className={`flex-1 text-left p-5 rounded border transition-all duration-150 ${
                   locked
                     ? 'border-vex-border-soft bg-vex-panel-2/60 opacity-[0.62] cursor-not-allowed'
                     : current
@@ -140,7 +140,7 @@ export function LessonTimeline({ items }: { items: TimelineItem[] }) {
                     <Icon name="🔒" size={17} className="text-vex-muted-3 flex-shrink-0" />
                   ) : (
                     <span
-                      className={`text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap flex-shrink-0 ${
+                      className={`text-xs font-semibold px-3 py-1.5 rounded whitespace-nowrap flex-shrink-0 ${
                         done ? 'border border-vex-border text-vex-muted' : 'bg-vex-orange text-black'
                       }`}
                     >
