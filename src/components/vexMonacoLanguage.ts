@@ -44,6 +44,42 @@ export function registerVexEditorFeatures(monaco: MonacoNamespace) {
   if (registered) return
   registered = true
 
+  // Houdini's own editor colours: blue keywords, yellow numbers and
+  // attributes, grey comments, on the near-black of the app.
+  monaco.editor.defineTheme('vex-houdini', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'keyword', foreground: '7FB2F0' },
+      { token: 'type', foreground: '7FB2F0' },
+      { token: 'number', foreground: 'E8C547' },
+      { token: 'number.float', foreground: 'E8C547' },
+      { token: 'string', foreground: 'E8A06A' },
+      { token: 'comment', foreground: '6E6E6E', fontStyle: 'italic' },
+      { token: 'annotation', foreground: 'E8C547' },
+      { token: 'identifier', foreground: 'E8E2E2' },
+      { token: 'delimiter', foreground: 'B8A0A1' },
+    ],
+    colors: {
+      'editor.background': '#070102',
+      'editor.foreground': '#E8E2E2',
+      'editorLineNumber.foreground': '#5C3C3E',
+      'editorLineNumber.activeForeground': '#B8A0A1',
+      'editor.lineHighlightBackground': '#130505',
+      'editor.lineHighlightBorder': '#00000000',
+      'editor.selectionBackground': '#5C1A2066',
+      'editorCursor.foreground': '#FFFFFF',
+      'editorIndentGuide.background': '#1A0607',
+      'editorWidget.background': '#130505',
+      'editorWidget.border': '#331113',
+      'editorSuggestWidget.background': '#130505',
+      'editorSuggestWidget.border': '#331113',
+      'editorSuggestWidget.selectedBackground': '#2A0E10',
+      'editorHoverWidget.background': '#130505',
+      'editorHoverWidget.border': '#331113',
+    },
+  })
+
   monaco.languages.registerSignatureHelpProvider('cpp', {
     signatureHelpTriggerCharacters: ['(', ','],
     signatureHelpRetriggerCharacters: [')'],

@@ -8,13 +8,38 @@ import { useLang } from '../i18n/LanguageContext'
 interface Props {
   points: PointAttrs[]
   height?: number
+  /**
+   * Fill the parent instead of taking a fixed height, and drop the card
+   * chrome — for the lesson screen, where the viewport IS the page and the
+   * editor floats over it.
+   */
+  fill?: boolean
   // Draws a translucent unit sphere under the points — for exercises about
   // @N, so it's visually clear the points sit on a real surface (normals come
   // from that surface's geometry) rather than floating in empty space.
   showSurface?: boolean
+  /**
+   * Shift the rendered image right by this many pixels — when a panel covers
+   * the left of the viewport, the object stays centred in what is visible.
+   */
+  shiftX?: number
 }
 
-export function PointCloudViewer({ points, height = 320, showSurface = false }: Props) {
+// Round points, like Houdini's, instead of the default squares.
+function makeDotTexture(): THREE.Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  g.fillStyle = '#fff'
+  g.beginPath()
+  g.arc(32, 32, 30, 0, Math.PI * 2)
+  g.fill()
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+export function PointCloudViewer({ points, height = 320, showSurface = false, fill = false, shiftX = 0 }: Props) {
   const { t } = useLang()
   const mountRef = useRef<HTMLDivElement>(null)
   const stateRef = useRef<{
@@ -36,14 +61,26 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-    renderer.setSize(el.clientWidth, height)
-    renderer.setClearColor(0x0d1117, 1)
+    const sizeOf = () => fill
+      ? [el.clientWidth, el.clientHeight || height] as const
+      : [el.clientWidth, height] as const
+    renderer.setSize(...sizeOf())
+    // Transparent clear: the wrapper paints Houdini's viewport gradient behind it.
+    renderer.setClearColor(0x000000, 0)
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
 
-    const camera = new THREE.PerspectiveCamera(60, el.clientWidth / height, 0.01, 100)
-    camera.position.set(0, 0, 3)
+    const camera = new THREE.PerspectiveCamera(60, sizeOf()[0] / sizeOf()[1], 0.01, 100)
+    // Houdini's default perspective: up and to the side, looking down at the
+    // origin, so the floor grid reads as a floor instead of a line.
+    camera.position.set(2.3, 1.7, 3.1)
+    camera.lookAt(0, 0, 0)
+    const applyShift = (w: number, h: number) => {
+      if (shiftX > 0 && w > shiftX * 2) camera.setViewOffset(w, h, -shiftX / 2, 0, w, h)
+      else camera.clearViewOffset()
+    }
+    applyShift(...sizeOf())
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
@@ -52,7 +89,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
     controls.maxDistance = 20
 
     // Grid helper — sits at y=0, the true world origin
-    const grid = new THREE.GridHelper(4, 10, 0x30363d, 0x1e2530)
+    const grid = new THREE.GridHelper(12, 30, 0x3a4048, 0x1c2026)
     scene.add(grid)
 
     // Axes
@@ -61,10 +98,14 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
 
     // Points
     const geometry = new THREE.BufferGeometry()
+    const dot = makeDotTexture()
     const pointsMaterial = new THREE.PointsMaterial({
-      size: 0.05,
+      size: 0.06,
       vertexColors: true,
       sizeAttenuation: true,
+      map: dot,
+      alphaTest: 0.5,
+      transparent: false,
     })
     const pointsMesh = new THREE.Points(geometry, pointsMaterial)
     scene.add(pointsMesh)
@@ -111,10 +152,12 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
 
     const handleResize = () => {
       if (!el) return
-      const w = el.clientWidth
-      camera.aspect = w / height
+      const [w, h] = sizeOf()
+      if (w === 0 || h === 0) return
+      camera.aspect = w / h
+      applyShift(w, h)
       camera.updateProjectionMatrix()
-      renderer.setSize(w, height)
+      renderer.setSize(w, h)
     }
     const ro = new ResizeObserver(handleResize)
     ro.observe(el)
@@ -128,6 +171,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
       renderer.dispose()
       geometry.dispose()
       pointsMaterial.dispose()
+      dot.dispose()
       if (surfaceMesh) {
         surfaceMesh.geometry.dispose()
         ;(surfaceMesh.material as THREE.Material).dispose()
@@ -139,7 +183,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
       el.removeChild(renderer.domElement)
       stateRef.current = null
     }
-  }, [height, showSurface])
+  }, [height, showSurface, fill, shiftX])
 
   // Update geometry when points change
   useEffect(() => {
@@ -189,15 +233,16 @@ export function PointCloudViewer({ points, height = 320, showSurface = false }: 
   }, [points])
 
   return (
-    <div className="relative rounded overflow-hidden border border-vex-border bg-vex-bg">
-      <div ref={mountRef} style={{ width: '100%', height }} />
-      <div className="absolute bottom-2 left-3 text-vex-muted text-xs font-mono pointer-events-none">
-        {points.length} pts · {t('viewer.controls')}
-      </div>
-      <div className="absolute top-2 right-3 flex gap-2 text-xs font-mono pointer-events-none">
-        <span className="text-red-400">X</span>
-        <span className="text-green-400">Y</span>
-        <span className="text-blue-400">Z</span>
+    <div
+      className={fill
+        ? 'relative w-full h-full'
+        : 'relative rounded overflow-hidden border border-vex-border-soft'}
+      // Houdini's viewport: near-black, a touch of blue at the horizon.
+      style={{ background: 'linear-gradient(180deg, #000000 0%, #05080c 55%, #0b1119 100%)' }}
+    >
+      <div ref={mountRef} style={fill ? { width: '100%', height: '100%' } : { width: '100%', height }} />
+      <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
+        {points.length} points · {t('viewer.controls')}
       </div>
     </div>
   )

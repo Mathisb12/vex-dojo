@@ -7,39 +7,39 @@ export function WrangleParamDiagram() {
   return (
     <svg viewBox="0 0 600 190" xmlns="http://www.w3.org/2000/svg" className="w-full h-auto">
       {/* Wrangle node */}
-      <rect x="20" y="30" width="230" height="130" rx="12" fill="#1b1613" stroke="#332a24" strokeWidth="1.5" />
-      <rect x="20" y="30" width="230" height="28" rx="12" fill="#21262d" />
-      <circle cx="36" cy="44" r="4" fill="#d1472f" />
-      <text x="50" y="48" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#9a8e80">geo1 / wrangle1</text>
-      <text x="36" y="80" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#efe7da">
+      <rect x="20" y="30" width="230" height="130" rx="12" fill="#130505" stroke="#331113" strokeWidth="1.5" />
+      <rect x="20" y="30" width="230" height="28" rx="12" fill="#220A0C" />
+      <circle cx="36" cy="44" r="4" fill="#FF5A67" />
+      <text x="50" y="48" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#B8A0A1">geo1 / wrangle1</text>
+      <text x="36" y="80" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#FFFFFF">
         float amp =
       </text>
-      <text x="36" y="98" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#d1472f">
+      <text x="36" y="98" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#FF5A67">
         chf(&quot;amplitude&quot;);
       </text>
-      <text x="36" y="124" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#efe7da">
+      <text x="36" y="124" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#FFFFFF">
         @P.y += amp;
       </text>
-      <text x="36" y="148" fontFamily="ui-sans-serif, system-ui" fontSize="10" fill="#8b8072">VEX code in the node</text>
+      <text x="36" y="148" fontFamily="ui-sans-serif, system-ui" fontSize="10" fill="#9E8384">VEX code in the node</text>
 
       {/* Dashed connector */}
-      <path d="M 250 90 H 330" stroke="#d1472f" strokeWidth="1.5" strokeDasharray="5 4" fill="none" />
-      <path d="M 322 84 L 332 90 L 322 96" stroke="#d1472f" strokeWidth="1.5" fill="none" />
+      <path d="M 250 90 H 330" stroke="#FF5A67" strokeWidth="1.5" strokeDasharray="5 4" fill="none" />
+      <path d="M 322 84 L 332 90 L 322 96" stroke="#FF5A67" strokeWidth="1.5" fill="none" />
 
       {/* Parameter panel */}
-      <rect x="340" y="30" width="240" height="130" rx="12" fill="#1b1613" stroke="#332a24" strokeWidth="1.5" />
-      <rect x="340" y="30" width="240" height="28" rx="12" fill="#21262d" />
-      <text x="354" y="48" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#9a8e80">parameters</text>
+      <rect x="340" y="30" width="240" height="130" rx="12" fill="#130505" stroke="#331113" strokeWidth="1.5" />
+      <rect x="340" y="30" width="240" height="28" rx="12" fill="#220A0C" />
+      <text x="354" y="48" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#B8A0A1">parameters</text>
 
-      <text x="354" y="84" fontFamily="ui-sans-serif, system-ui" fontSize="12" fill="#efe7da" fontWeight="600">Amplitude</text>
-      <text x="354" y="100" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#8b8072">&quot;amplitude&quot;</text>
+      <text x="354" y="84" fontFamily="ui-sans-serif, system-ui" fontSize="12" fill="#FFFFFF" fontWeight="600">Amplitude</text>
+      <text x="354" y="100" fontFamily="JetBrains Mono, monospace" fontSize="10" fill="#9E8384">&quot;amplitude&quot;</text>
 
       {/* Slider track */}
-      <rect x="354" y="116" width="190" height="6" rx="3" fill="#332a24" />
-      <rect x="354" y="116" width="76" height="6" rx="3" fill="#d1472f" />
-      <circle cx="430" cy="119" r="8" fill="#d1472f" stroke="#14110f" strokeWidth="2" />
-      <text x="354" y="146" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#d1472f">0.40</text>
-      <text x="500" y="146" fontFamily="ui-sans-serif, system-ui" fontSize="10" fill="#8b8072" textAnchor="end">drag me</text>
+      <rect x="354" y="116" width="190" height="6" rx="3" fill="#331113" />
+      <rect x="354" y="116" width="76" height="6" rx="3" fill="#FF5A67" />
+      <circle cx="430" cy="119" r="8" fill="#FF5A67" stroke="#0A0203" strokeWidth="2" />
+      <text x="354" y="146" fontFamily="JetBrains Mono, monospace" fontSize="11" fill="#FF5A67">0.40</text>
+      <text x="500" y="146" fontFamily="ui-sans-serif, system-ui" fontSize="10" fill="#9E8384" textAnchor="end">drag me</text>
     </svg>
   )
 }

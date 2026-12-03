@@ -39,7 +39,7 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(el.clientWidth, height)
-    renderer.setClearColor(0x0d1117, 1)
+    renderer.setClearColor(0x05070a, 1)
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
@@ -59,12 +59,12 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
     // Reference X/Y/Z axes as colored arrows from the origin
     const mkAxis = (dir: THREE.Vector3, color: number) =>
       new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), AXIS_LEN, color, 0.12, 0.06)
-    scene.add(mkAxis(new THREE.Vector3(1, 0, 0), 0xef4444))
-    scene.add(mkAxis(new THREE.Vector3(0, 1, 0), 0x22c55e))
-    scene.add(mkAxis(new THREE.Vector3(0, 0, 1), 0x3b82f6))
+    scene.add(mkAxis(new THREE.Vector3(1, 0, 0), 0xFF453A))
+    scene.add(mkAxis(new THREE.Vector3(0, 1, 0), 0x32D74B))
+    scene.add(mkAxis(new THREE.Vector3(0, 0, 1), 0x0A84FF))
 
     // The vector being typed — updated live in the second effect
-    const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 0.001, 0xf97316, 0.18, 0.09)
+    const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 0.001, 0xE8C547, 0.18, 0.09)
     arrow.visible = false
     scene.add(arrow)
 

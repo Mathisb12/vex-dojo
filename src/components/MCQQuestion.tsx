@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react'
-import type { MCQExercise, MCQChoice } from '../exercises/types'
+import { useState, useMemo, useEffect } from 'react'
+import type { MCQExercise } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
-import { ExerciseHeader } from './ExerciseHeader'
+import { Eyebrow, PrimaryButton, Rich } from './LessonText'
 
 interface Props {
   exercise: MCQExercise
@@ -18,85 +18,129 @@ function shuffle<T>(arr: T[]): T[] {
   return copy
 }
 
-export function MCQQuestion({ exercise, icon, onComplete }: Props) {
+// A choice that is a line of code is set as code; a sentence stays a sentence.
+const looksLikeCode = (s: string) =>
+  !/\s/.test(s.trim()) || (/[;{}()@=\[\]]/.test(s) && !/\s[a-zà-ÿ]{4,}\s/i.test(s.replace(/`[^`]*`/g, '')))
+
+const Check = ({ color }: { color: string }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+)
+
+/**
+ * A question: one column, the choices as lines with their key (1–4). A wrong
+ * pick stays marked so you can see what you chose; the right one turns green
+ * and the reason sits directly under the choices.
+ */
+export function MCQQuestion({ exercise, onComplete }: Props) {
   const { t } = useLang()
-  const [selected, setSelected] = useState<number | null>(null)
-  // Any wrong pick before the right one means this was not recalled cleanly,
-  // which sends the item back to the bottom review box.
-  const [missed, setMissed] = useState(false)
+  const [wrong, setWrong] = useState<Set<number>>(new Set())
   const [answered, setAnswered] = useState(false)
+  const [lastWrong, setLastWrong] = useState<number | null>(null)
   const [shake, setShake] = useState(false)
 
   // Shuffle choice order once per exercise so the correct answer isn't always first
   const choices = useMemo(() => shuffle(exercise.choices), [exercise.id])
+  // Any wrong pick before the right one means this was not recalled cleanly,
+  // which sends the item back to the bottom review box.
+  const missed = wrong.size > 0
 
   const handleSelect = (idx: number) => {
-    if (answered) return
-    setSelected(idx)
-    const choice = choices[idx]
-    if (choice.correct) {
+    if (answered || wrong.has(idx)) return
+    if (choices[idx].correct) {
       setAnswered(true)
     } else {
-      setMissed(true)
+      setWrong(prev => new Set(prev).add(idx))
+      setLastWrong(idx)
       setShake(true)
       setTimeout(() => setShake(false), 450)
     }
   }
 
+  // Number keys pick a choice.
+  useEffect(() => {
+    if (answered) return
+    const onKey = (e: KeyboardEvent) => {
+      const n = Number(e.key)
+      if (Number.isInteger(n) && n >= 1 && n <= choices.length) handleSelect(n - 1)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   const handleContinue = () => onComplete(exercise.xp, !missed)
 
-  const getChoiceStyle = (idx: number, choice: MCQChoice) => {
-    const base = 'w-full text-left px-4 py-3 rounded border transition-all duration-150 font-sans text-sm'
-    if (!answered) {
-      if (selected === idx) return `${base} border-vex-orange bg-vex-orange/10 text-vex-text`
-      return `${base} border-vex-border bg-vex-surface hover:border-vex-orange/50 hover:bg-vex-surface/80 text-vex-text cursor-pointer`
-    }
-    if (choice.correct) return `${base} border-vex-green bg-vex-green/10 text-vex-green`
-    if (selected === idx && !choice.correct) return `${base} border-vex-red bg-vex-red/10 text-vex-red`
-    return `${base} border-vex-border bg-vex-surface text-vex-muted opacity-60`
-  }
-
   return (
-    <div className={`flex flex-col gap-5 ${shake ? 'animate-[shake_0.4s_ease]' : ''}`}>
-      <ExerciseHeader kind="mcq" icon={icon}>{exercise.title}</ExerciseHeader>
+    <div className={`max-w-[640px] mx-auto pt-6 sm:pt-10 pb-12 flex flex-col ${shake ? 'animate-[shake_0.4s_ease]' : ''}`}>
+      <Eyebrow>{t('lesson.question')}</Eyebrow>
+      <h1 className="m-0 mb-7 text-[24px] sm:text-[28px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty">
+        <Rich text={exercise.title} />
+      </h1>
 
-      {/* Choices */}
-      <div className="flex flex-col gap-2">
-        {choices.map((choice, idx) => (
-          <button key={idx} className={getChoiceStyle(idx, choice)} onClick={() => handleSelect(idx)}>
-            <span className="flex items-start gap-3">
-              <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs flex-shrink-0 mt-0.5">
-                {String.fromCharCode(65 + idx)}
+      <div className="flex flex-col gap-2 mb-6">
+        {choices.map((choice, idx) => {
+          const isRight = answered && choice.correct
+          const isWrong = wrong.has(idx)
+          const faded = answered && !isRight && !isWrong
+          const shell = isRight
+            ? 'bg-vex-green-dim shadow-[inset_0_0_0_1.5px_#32D74B]'
+            : isWrong
+              ? 'bg-vex-red-dim shadow-[inset_0_0_0_1.5px_#FF453A]'
+              : answered
+                ? 'bg-vex-surface'
+                : 'bg-vex-surface hover:bg-vex-panel-2 hover:shadow-[inset_0_0_0_1px_#5C3C3E] cursor-pointer'
+          const key = isRight
+            ? 'bg-vex-green text-vex-bg'
+            : isWrong ? 'bg-vex-red text-vex-bg' : 'bg-[#220A0C] text-vex-muted-2'
+          // "{1, 1, 1} — the value fills all three": code, then a gloss.
+          const [head, ...rest] = choice.text.split(' — ')
+          const gloss = rest.join(' — ')
+          const code = looksLikeCode(head)
+          return (
+            <button
+              key={idx}
+              onClick={() => handleSelect(idx)}
+              disabled={answered || isWrong}
+              className={`w-full flex items-center gap-4 min-h-[56px] px-[18px] py-3 rounded text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${shell}`}
+            >
+              <span className={`w-[26px] h-[26px] rounded-sm font-mono text-[13px] font-semibold flex items-center justify-center flex-shrink-0 ${key}`}>
+                {idx + 1}
               </span>
-              <span>{choice.text}</span>
-            </span>
-          </button>
-        ))}
+              <span className={`flex-1 min-w-0 text-[15px] ${faded ? 'text-vex-muted-2' : 'text-vex-text'}`}>
+                {code ? <span className="font-mono">{head.replace(/`/g, '')}</span> : <Rich text={head} />}
+                {gloss && <span className={faded ? '' : 'text-vex-muted'}> — <Rich text={gloss} /></span>}
+              </span>
+              {isRight && <Check color="#32D74B" />}
+              {isWrong && <span className="text-[13px] font-semibold text-[#FF7B85] flex-shrink-0">{t('lesson.yourPick')}</span>}
+            </button>
+          )
+        })}
       </div>
 
-      {/* Feedback */}
-      {answered && (
-        <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
-          <div className="text-vex-green font-semibold mb-1">{t('mcq.correct')} +{exercise.xp} XP</div>
-          <p className="text-vex-text/80 text-sm text-pretty"
-            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 px-1.5 py-0.5 rounded border border-vex-border-soft text-vex-text font-mono text-xs">$1</code>') }}
-          />
-          {selected !== null && choices[selected]?.explanation && (
-            <p className="text-vex-muted text-xs mt-2 italic">{choices[selected].explanation}</p>
-          )}
-          <button
-            onClick={handleContinue}
-            className="mt-3 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-green text-black font-semibold rounded hover:bg-vex-green/90 transition-colors text-sm"
-          >
-            {t('common.continue')}
-          </button>
+      {/* While still answering: why the last pick was wrong, if the data says */}
+      {!answered && lastWrong !== null && (
+        <div className="flex gap-3.5 px-5 py-4 rounded bg-vex-surface mb-6 animate-[slideIn_0.25s_ease-out]">
+          <span className="w-[3px] rounded-sm bg-vex-red flex-shrink-0" />
+          <p className="m-0 text-[15px] leading-[1.6] text-vex-text-secondary">
+            {choices[lastWrong]?.explanation ? <Rich text={choices[lastWrong].explanation!} /> : t('mcq.tryAgain')}
+          </p>
         </div>
       )}
 
-      {selected !== null && !answered && (
-        <div className="bg-vex-red/10 border border-vex-red rounded p-3 text-vex-red text-sm">
-          {t('mcq.tryAgain')}
-        </div>
+      {answered && (
+        <>
+          <div className="flex gap-3.5 px-5 py-4 rounded bg-vex-surface mb-9 animate-[slideIn_0.3s_ease-out]">
+            <span className={`w-[3px] rounded-sm flex-shrink-0 ${missed ? 'bg-vex-red' : 'bg-vex-green'}`} />
+            <p className="m-0 text-[15px] leading-[1.6] text-vex-text-secondary text-pretty">
+              <Rich text={exercise.explanation} />
+            </p>
+          </div>
+          <PrimaryButton
+            label={t('lesson.continue')}
+            onClick={handleContinue}
+            enterKey
+            hint={missed ? <span className="text-[13px] text-vex-muted-2">{t('lesson.comesBack')}</span> : undefined}
+          />
+        </>
       )}
     </div>
   )

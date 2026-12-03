@@ -5,7 +5,6 @@ import { CodeQuestion } from './components/CodeQuestion'
 import { LearnCardView } from './components/LearnCardView'
 import { LessonPath } from './components/LessonPath'
 import { KIND_BADGE_STYLE } from './components/KindBadge'
-import { GrainOverlay } from './components/GrainOverlay'
 import { FooterCredits } from './components/FooterCredits'
 import { Playground } from './playground/Playground'
 import { Codex } from './codex/Codex'
@@ -19,27 +18,6 @@ import { LanguageProvider, useLang } from './i18n/LanguageContext'
 import { Icon } from './components/Icon'
 import { Rail, type Destination } from './components/Rail'
 import { TopBar } from './components/TopBar'
-
-// ─── XP Display ──────────────────────────────────────────────────────────────
-
-function XPBar({ xp, total }: { xp: number; total: number }) {
-  const { t } = useLang()
-  const pct = Math.min((xp / total) * 100, 100)
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between text-xs">
-        <span className="text-vex-orange font-bold inline-flex items-center gap-1"><Icon name="⚡" size={13} /> {xp} XP</span>
-        <span className="text-vex-muted">{total} {t('app.totalXp')}</span>
-      </div>
-      <div className="bg-vex-surface border border-vex-border rounded-full h-2">
-        <div
-          className="h-full bg-vex-orange rounded-full transition-all duration-500"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  )
-}
 
 // ─── Lesson Player ────────────────────────────────────────────────────────────
 
@@ -133,45 +111,44 @@ function LessonPlayer({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Top bar */}
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-vex-border">
-        <button onClick={onBack} className="tap-target text-vex-muted hover:text-vex-text transition-colors text-sm flex-shrink-0">
+      {/* Where you came from, and where you are. Nothing else. */}
+      <div className="flex items-center gap-6 px-5 sm:px-8 py-4 flex-shrink-0">
+        <button onClick={onBack} className="tap-target inline-flex items-center gap-2 text-vex-muted hover:text-vex-text transition-colors text-[15px] font-medium flex-shrink-0">
           {t('app.back')}
         </button>
-        <span className="w-8 h-8 rounded border border-vex-orange/30 bg-vex-orange/10 text-vex-orange flex items-center justify-center text-sm flex-shrink-0">
-          <Icon name={lesson.icon} size={16} />
-        </span>
-        <div className="min-w-0">
-          <div className="text-vex-text font-semibold text-sm truncate">{lesson.title}</div>
-          <div className="text-vex-muted text-xs truncate">{moduleTitle} · {breadcrumbKind}</div>
-        </div>
-        {streak > 0 && (
-          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full border border-vex-orange/30 bg-vex-orange/10 text-vex-orange text-xs font-semibold flex-shrink-0">
-            <Icon name="🔥" size={13} /> {streak}
-          </span>
-        )}
-        <div className="flex items-center gap-2 ml-auto sm:w-44 flex-shrink-0">
-          <span className="text-vex-muted text-xs font-mono whitespace-nowrap hidden md:inline">{t('lesson.progressLabel')}</span>
-          <div className="hidden sm:block flex-1 bg-vex-surface rounded-full h-2 border border-vex-border">
-            <div
-              className="h-full bg-vex-orange rounded-full transition-all duration-500"
-              style={{ width: `${progress}%` }}
+        <div className="flex-1 flex gap-1 max-w-[520px] mx-auto" aria-hidden="true">
+          {allSteps.length <= 24 ? allSteps.map((s, i) => (
+            <span
+              key={i}
+              className={`flex-1 h-[3px] rounded-sm transition-colors ${
+                i < stepIdx ? 'bg-vex-text' : i === stepIdx ? 'bg-vex-muted-4' : 'bg-vex-orange-dim'
+              }`}
+              title={s.kind}
             />
-          </div>
-          <span className="text-vex-muted text-xs whitespace-nowrap font-mono">{stepLabel}</span>
+          )) : (
+            <span className="flex-1 h-[3px] rounded-sm bg-vex-orange-dim">
+              <span className="block h-full rounded-sm bg-vex-text transition-[width] duration-500" style={{ width: `${progress}%` }} />
+            </span>
+          )}
         </div>
+        <span className="font-mono text-sm text-vex-muted flex-shrink-0">{stepIdx + 1} / {allSteps.length}</span>
       </div>
 
-      {/* Step content */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-6">
-        {celebrating && (
-          <div className="fixed inset-0 pointer-events-none flex items-center justify-center z-50">
-            <div className="text-6xl animate-pop">
-              <Icon name={stepIdx < allSteps.length - 1 ? '🔥' : '🎉'} size={15} />
-            </div>
+      {celebrating && (
+        <div className="fixed inset-0 pointer-events-none flex items-center justify-center z-50">
+          <div className="w-16 h-16 rounded-full bg-vex-green flex items-center justify-center animate-pop">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0A0203" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
           </div>
-        )}
-        <div className="max-w-4xl mx-auto">
+        </div>
+      )}
+
+      {/* A code step owns the whole area: the viewport is its floor. */}
+      {step?.kind === 'exercise' && step.exercise.kind === 'code' ? (
+        <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden">
+          <CodeQuestion key={step.exercise.id} exercise={step.exercise} icon={lesson.icon} onComplete={handleExerciseComplete} />
+        </div>
+      ) : (
+        <div className="flex-1 overflow-y-auto px-5 sm:px-8">
           {step?.kind === 'learn' && (
             <LearnCardView
               key={step.card.id}
@@ -181,17 +158,14 @@ function LessonPlayer({
               total={totalLearn}
             />
           )}
-          {step?.kind === 'exercise' && (
-            step.exercise.kind === 'mcq' ? (
-              <MCQQuestion key={step.exercise.id} exercise={step.exercise} icon={lesson.icon} onComplete={handleExerciseComplete} />
-            ) : step.exercise.kind === 'fill' ? (
-              <FillBlankQuestion key={step.exercise.id} exercise={step.exercise} icon={lesson.icon} onComplete={handleExerciseComplete} />
-            ) : (
-              <CodeQuestion key={step.exercise.id} exercise={step.exercise} icon={lesson.icon} onComplete={handleExerciseComplete} />
-            )
+          {step?.kind === 'exercise' && step.exercise.kind === 'mcq' && (
+            <MCQQuestion key={step.exercise.id} exercise={step.exercise} icon={lesson.icon} onComplete={handleExerciseComplete} />
+          )}
+          {step?.kind === 'exercise' && step.exercise.kind === 'fill' && (
+            <FillBlankQuestion key={step.exercise.id} exercise={step.exercise} icon={lesson.icon} onComplete={handleExerciseComplete} />
           )}
         </div>
-      </div>
+      )}
     </div>
   )
 }
@@ -331,10 +305,8 @@ function AppInner() {
 
   return (
     <div
-      className="flex h-screen overflow-hidden text-vex-text"
-      style={{ background: 'radial-gradient(130% 100% at 82% -15%, #241f19 0%, #161310 52%)' }}
+      className="flex h-screen overflow-hidden text-vex-text bg-vex-bg"
     >
-      <GrainOverlay />
 
       {/* Mobile backdrop — tap anywhere outside the drawer to close it */}
       {sidebarOpen && (
@@ -360,13 +332,7 @@ function AppInner() {
       </div>
 
       <main className="flex-1 overflow-hidden flex flex-col min-w-0">
-        <TopBar
-          title={t(TITLE_KEY[destination])}
-          xp={state.xp}
-          streak={state.streak}
-          level={level}
-          onOpenRail={openSidebar}
-        />
+        <TopBar onOpenRail={openSidebar} />
 
         {showReviewPrompt && (
           <ReviewPrompt
@@ -409,6 +375,7 @@ function AppInner() {
               onOpenCodex={handleOpenCodex}
               onStartReview={handleStartReview}
               dueCount={dueCount}
+              dueConcepts={dueConcepts(curriculum, state.records)}
             />
           )}
         </div>

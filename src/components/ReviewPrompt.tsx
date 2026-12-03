@@ -74,7 +74,7 @@ export function ReviewPrompt({ dueCount, concepts, onStart, onSkip }: Props) {
           <button
             ref={startRef}
             onClick={onStart}
-            className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-bold rounded hover:bg-vex-orange/90 transition-colors text-sm"
+            className="flex-1 inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-text text-vex-bg font-extrabold tracking-[0.06em] rounded hover:opacity-90 transition-colors text-sm"
           >
             {t('review.start')}
           </button>

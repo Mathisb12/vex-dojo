@@ -116,7 +116,7 @@ export function Playground() {
           <div className="text-vex-orange text-xs font-mono font-semibold uppercase tracking-widest mb-2">
             {t('playground.eyebrow')}
           </div>
-          <h1 className="text-3xl font-extrabold text-vex-text mb-2 tracking-tight">{t('playground.title')}</h1>
+          <h1 className="text-3xl font-extrabold text-vex-text mb-2 tracking-[0.02em] uppercase">{t('playground.title')}</h1>
           <p className="text-vex-muted text-base max-w-2xl text-pretty">{t('playground.subtitle')}</p>
         </div>
 
@@ -163,7 +163,7 @@ export function Playground() {
                 value={code}
                 onChange={v => { setCode(v ?? ''); setActiveRecipe(null) }}
                 beforeMount={registerVexEditorFeatures}
-                theme="vs-dark"
+                theme="vex-houdini"
                 options={{
                   fontSize: 13,
                   fontFamily: 'IBM Plex Mono, ui-monospace, monospace',

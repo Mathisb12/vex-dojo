@@ -119,7 +119,7 @@ export function Codex() {
           <div className="text-vex-purple text-xs font-mono font-semibold uppercase tracking-widest mb-2">
             {t('codex.eyebrow')}
           </div>
-          <h1 className="text-3xl font-extrabold text-vex-text mb-2 tracking-tight">{t('codex.title')}</h1>
+          <h1 className="text-3xl font-extrabold text-vex-text mb-2 tracking-[0.02em] uppercase">{t('codex.title')}</h1>
           <p className="text-vex-muted text-base max-w-xl text-pretty">{t('codex.subtitle')}</p>
         </div>
 

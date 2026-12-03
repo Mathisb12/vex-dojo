@@ -27,11 +27,11 @@ export function ChannelSliders({ params, values, onChange, hint, time }: Props) 
   if (params.length === 0 && !time) return null
 
   const rowLabel = 'w-28 flex-shrink-0'
-  const valueCls = 'text-xs font-mono text-vex-orange w-12 text-right flex-shrink-0'
+  const valueCls = 'text-xs font-mono text-vex-text w-12 text-right flex-shrink-0'
 
   return (
-    <div className="flex flex-col gap-3 bg-vex-surface border border-vex-border rounded p-3">
-      <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('chparams.title')}</span>
+    <div className="flex flex-col gap-3 bg-vex-panel/95 border border-vex-border-soft rounded p-4">
+      <span className="text-[12px] font-bold tracking-[0.14em] text-vex-muted-2 uppercase">{t('chparams.title')}</span>
 
       {time && (
         <div className="flex items-center gap-3">

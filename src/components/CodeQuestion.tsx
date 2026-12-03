@@ -6,8 +6,7 @@ import { detectChannelParams, referencesTime } from '../interpreter/channels'
 import type { CodeExercise } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
 import { registerVexEditorFeatures } from './vexMonacoLanguage'
-import { ExerciseHeader } from './ExerciseHeader'
-import { CheckPillRow } from './CheckPillRow'
+import { Eyebrow, PrimaryButton, Rich } from './LessonText'
 import { ChannelSliders } from './ChannelSliders'
 
 interface Props {
@@ -145,155 +144,133 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
     setShowSolution(true)
   }
 
+  const resetAll = () => {
+    setCode(initialCode)
+    setChValues(Object.fromEntries((exercise.chParams ?? []).map(p => [p.name, p.default])))
+    setRan(false)
+    setAllPass(false)
+    setShowSolution(false)
+    setHintUsed(false)
+  }
+
+  // The panel covers the left 480px from lg up; the viewer centres the
+  // object in what is left.
+  const [wide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
+
+  const ghost = 'inline-flex items-center justify-center min-h-[40px] px-3.5 rounded bg-vex-surface text-[13px] font-medium text-vex-muted hover:text-vex-text hover:bg-vex-panel-2 transition-colors'
+
+  // The viewport is the ground and the wrangle floats on it, the way a DCC
+  // works: nothing sits half-empty beside the result. Under lg the two stack.
   return (
-    <div className="flex flex-col gap-4">
-      <ExerciseHeader kind="code" icon={icon}>{exercise.prompt}</ExerciseHeader>
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        {/* Editor */}
-        <div className="flex flex-col gap-2">
-          <div className="rounded overflow-hidden border border-vex-border" style={{ height: 260 }}>
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-vex-surface border-b border-vex-border">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500/60" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
-                <div className="w-3 h-3 rounded-full bg-green-500/60" />
-              </div>
-              <span className="text-vex-muted text-xs font-mono ml-2">wrangle.vex</span>
-              <span className="ml-auto text-[10px] font-mono text-vex-muted border border-vex-border rounded-full px-2 py-0.5">VEX</span>
-            </div>
-            <Editor
-              height="220px"
-              defaultLanguage="cpp"
-              value={code}
-              onChange={v => setCode(v ?? '')}
-              beforeMount={registerVexEditorFeatures}
-              theme="vs-dark"
-              options={{
-                fontSize: 13,
-                fontFamily: 'IBM Plex Mono, ui-monospace, monospace',
-                minimap: { enabled: false },
-                lineNumbers: 'on',
-                scrollBeyondLastLine: false,
-                wordWrap: 'on',
-                renderLineHighlight: 'line',
-                padding: { top: 8, bottom: 8 },
-                tabSize: 4,
-                quickSuggestions: { other: true, comments: false, strings: false },
-                fixedOverflowWidgets: true,
-              }}
-            />
-          </div>
-
-          {!ran && (
-            <div className="px-3 py-1.5 text-vex-muted text-xs font-mono border border-vex-border rounded bg-vex-surface/60">
-              {t('code.idleHint')}
-            </div>
-          )}
-
-          {/* Run + actions */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleRun}
-              className="inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-semibold rounded hover:bg-vex-orange/90 text-sm transition-colors"
-            >
-              {t('common.run')}
-            </button>
-            <button
-              onClick={() => {
-                setCode(initialCode)
-                setChValues(Object.fromEntries((exercise.chParams ?? []).map(p => [p.name, p.default])))
-                setRan(false)
-                setAllPass(false)
-                setShowSolution(false)
-                setHintUsed(false)
-              }}
-              className="px-3 py-1.5 border border-vex-border text-vex-muted rounded hover:border-vex-text hover:text-vex-text text-sm transition-colors"
-            >
-              {t('common.reset')}
-            </button>
-            {!allPass && (
-              <div className="flex items-center gap-2 ml-auto">
-                {!hintUsed && !showSolution && !exercise.startWithStarter && (
-                  <button
-                    onClick={handleHint}
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-vex-border text-vex-muted rounded hover:border-vex-blue hover:text-vex-blue text-sm transition-colors"
-                  >
-                    {t('code.showHint')}
-                  </button>
-                )}
-                {!showSolution && (
-                  <button
-                    onClick={handleSolution}
-                    className="inline-flex items-center justify-center min-h-[44px] px-4 border border-vex-border text-vex-muted rounded hover:border-vex-purple hover:text-vex-purple text-sm transition-colors"
-                  >
-                    {t('common.showSolution')}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
-          {(allParams.length > 0 || usesTime) && (
-            <ChannelSliders
-              params={allParams}
-              values={chValues}
-              onChange={(name, value) => setChValues(v => ({ ...v, [name]: value }))}
-              hint={autoParams.length > 0 ? t('chparams.houdiniNote') : undefined}
-              time={usesTime ? {
-                value: timeVal,
-                playing,
-                onScrub: (v) => { setPlaying(false); setTime(v) },
-                onTogglePlay: () => setPlaying(p => !p),
-              } : null}
-            />
-          )}
-
-          {/* Error */}
-          {error && (
-            <div className="bg-vex-red/10 border border-vex-red/50 rounded px-3 py-2 text-vex-red text-xs font-mono">
-              {error}
-            </div>
-          )}
-
-          {/* Console output */}
-          {output && (
-            <div className="bg-black/40 border border-vex-border rounded px-3 py-2 text-vex-muted text-xs font-mono whitespace-pre max-h-20 overflow-y-auto">
-              {output}
-            </div>
-          )}
-
-          {/* Check results */}
-          {ran && !error && (
-            <CheckPillRow checks={exercise.checks.map((check, i) => ({ description: check.description, passed: checks[i] }))} />
-          )}
-        </div>
-
-        {/* 3D Viewer */}
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('viewer.title3d')}</span>
-            {isPending && <span className="w-1.5 h-1.5 rounded-full bg-vex-orange animate-pulse-fast" />}
-          </div>
-          <PointCloudViewer points={points} height={300} showSurface={exercise.showSurface} />
-        </div>
+    <div className="flex flex-col lg:block lg:relative lg:h-full">
+      <div className="relative h-[340px] lg:absolute lg:inset-0 lg:h-auto">
+        <PointCloudViewer points={points} fill showSurface={exercise.showSurface} shiftX={wide ? 480 : 0} />
+        {isPending && <span className="absolute top-3 right-4 w-1.5 h-1.5 rounded-full bg-vex-green animate-pulse-fast" />}
       </div>
 
-      {/* Success */}
-      {allPass && (
-        <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
-          <div className="text-vex-green font-semibold mb-1">
-            {showSolution ? `${t('code.solutionApplied')} +${Math.floor(exercise.xp / 2)} XP` : `${t('code.allPass')} +${exercise.xp} XP`}
-          </div>
-          <p className="text-vex-text/80 text-sm text-pretty"
-            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 px-1.5 py-0.5 rounded border border-vex-border-soft text-vex-text font-mono text-xs">$1</code>') }}
+      {/* One panel: the ask, the code, the checks */}
+      <div className="relative lg:absolute lg:left-4 lg:top-4 lg:max-h-[calc(100%-2rem)] lg:w-[460px] bg-vex-panel/95 lg:border border-vex-border-soft lg:rounded flex flex-col overflow-y-auto">
+        <div className="px-6 pt-6 pb-4">
+          <Eyebrow>{t('lesson.code')}</Eyebrow>
+          <p className="m-0 text-[17px] font-semibold leading-[1.45] text-pretty"><Rich text={exercise.prompt} /></p>
+        </div>
+
+        <div className="mx-4 rounded overflow-hidden border border-vex-border-soft flex-shrink-0">
+          <Editor
+            height="240px"
+            defaultLanguage="cpp"
+            value={code}
+            onChange={v => setCode(v ?? '')}
+            beforeMount={registerVexEditorFeatures}
+            theme="vex-houdini"
+            options={{
+              fontSize: 13,
+              fontFamily: 'IBM Plex Mono, ui-monospace, monospace',
+              minimap: { enabled: false },
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              wordWrap: 'on',
+              renderLineHighlight: 'line',
+              padding: { top: 10, bottom: 10 },
+              tabSize: 4,
+              quickSuggestions: { other: true, comments: false, strings: false },
+              fixedOverflowWidgets: true,
+            }}
           />
-          <button
-            onClick={() => onComplete(showSolution ? Math.floor(exercise.xp / 2) : exercise.xp, !missed && !showSolution)}
-            className="mt-3 px-5 py-2 bg-vex-green text-black font-semibold rounded hover:bg-vex-green/90 transition-colors text-sm"
-          >
-            {t('common.continue')}
-          </button>
+        </div>
+
+        {error && (
+          <div className="mx-4 mt-2 rounded bg-vex-red-dim px-3 py-2 text-[#FF7B85] text-xs font-mono">{error}</div>
+        )}
+        {output && (
+          <div className="mx-4 mt-2 rounded bg-vex-editor px-3 py-2 text-vex-muted text-xs font-mono whitespace-pre max-h-20 overflow-y-auto">{output}</div>
+        )}
+
+        {/* The checks: label on the left, state on the right */}
+        <div className="px-6 pt-3">
+          {exercise.checks.map((check, i) => {
+            const passed = ran && !error ? checks[i] : undefined
+            return (
+              <div key={i} className="flex items-center gap-3 py-[11px] border-t border-vex-border-soft first:border-t-0">
+                <span className={`flex-1 text-[14px] ${passed === undefined ? 'text-vex-muted-2' : 'text-vex-muted'}`}><Rich text={check.description} /></span>
+                {passed === true ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#32D74B" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="ok"><path d="M20 6 9 17l-5-5" /></svg>
+                ) : passed === false ? (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF453A" strokeWidth="2.8" strokeLinecap="round" role="img" aria-label="échec"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                ) : (
+                  <span className="w-[15px] h-[15px] rounded-full border-2 border-vex-border" aria-hidden="true" />
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        {allPass ? (
+          <div className="px-6 pt-4 pb-6 flex flex-col gap-4 animate-[slideIn_0.3s_ease-out]">
+            <div className="flex gap-3.5 px-4 py-3.5 rounded bg-vex-surface">
+              <span className={`w-[3px] rounded-sm flex-shrink-0 ${showSolution || missed ? 'bg-vex-red' : 'bg-vex-green'}`} />
+              <div className="min-w-0">
+                <div className="text-[13px] font-bold mb-1">{showSolution ? t('code.solutionApplied').replace(/\s*—\s*$/, '') : t('code.allPass')}</div>
+                <p className="m-0 text-[14px] leading-[1.6] text-vex-text-secondary text-pretty"><Rich text={exercise.explanation} /></p>
+              </div>
+            </div>
+            <PrimaryButton
+              label={t('lesson.continue')}
+              onClick={() => onComplete(showSolution ? Math.floor(exercise.xp / 2) : exercise.xp, !missed && !showSolution)}
+            />
+          </div>
+        ) : (
+          <div className="px-6 pt-4 pb-6 flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleRun}
+              className="inline-flex items-center justify-center min-h-[46px] px-6 rounded bg-vex-text text-vex-bg text-[14px] font-extrabold tracking-[0.08em] hover:opacity-90 active:translate-y-px transition-[opacity,transform]"
+            >
+              {t('lesson.check')}
+            </button>
+            {!hintUsed && !showSolution && !exercise.startWithStarter && (
+              <button onClick={handleHint} className={ghost}>{t('code.showHint')}</button>
+            )}
+            {!showSolution && <button onClick={handleSolution} className={ghost}>{t('common.showSolution')}</button>}
+            <button onClick={resetAll} className={`${ghost} ml-auto`}>{t('common.reset')}</button>
+          </div>
+        )}
+      </div>
+
+      {/* Sliders float on the right, like a parameter pane */}
+      {(allParams.length > 0 || usesTime) && (
+        <div className="relative lg:absolute lg:right-4 lg:top-4 lg:w-[300px] lg:max-h-[calc(100%-2rem)] overflow-y-auto">
+          <ChannelSliders
+            params={allParams}
+            values={chValues}
+            onChange={(name, value) => setChValues(v => ({ ...v, [name]: value }))}
+            hint={autoParams.length > 0 ? t('chparams.houdiniNote') : undefined}
+            time={usesTime ? {
+              value: timeVal,
+              playing,
+              onScrub: (v) => { setPlaying(false); setTime(v) },
+              onTogglePlay: () => setPlaying(p => !p),
+            } : null}
+          />
         </div>
       )}
     </div>

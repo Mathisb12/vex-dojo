@@ -5,7 +5,7 @@ import { PointCloudViewer } from '../visualization/PointCloudViewer'
 import { VectorArrowViewer } from '../visualization/VectorArrowViewer'
 import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evaluator'
 import { detectChannelParams } from '../interpreter/channels'
-import { ExerciseHeader } from './ExerciseHeader'
+import { Eyebrow, PrimaryButton, Rich, VexLine } from './LessonText'
 import { ChannelSliders } from './ChannelSliders'
 
 interface Props {
@@ -121,7 +121,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
   }, [previewCode, hasPreview, chValues])
 
   const codeBlock = (
-    <div className="bg-vex-bg border border-vex-border rounded p-4 font-mono text-sm overflow-x-auto">
+    <div className="bg-vex-surface rounded px-5 py-4 font-mono text-[14px] text-[#E8E2E2] overflow-x-auto">
       {exercise.codeLines.map((line, lineIdx) => {
         const blanksBeforeLine = exercise.codeLines
           .slice(0, lineIdx)
@@ -133,9 +133,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
           <div key={lineIdx} className="flex flex-wrap items-center min-h-[1.8em]">
             {parts.map((part, partIdx) => {
               const elements: React.ReactNode[] = [
-                <span key={`p${partIdx}`} className={
-                  part.startsWith('//') ? 'text-vex-muted' : 'text-vex-text'
-                }>{part}</span>
+                <span key={`p${partIdx}`} className="whitespace-pre-wrap"><VexLine line={part} /></span>
               ]
               if (partIdx < parts.length - 1) {
                 const idx = lineBlankIdx.current++
@@ -160,10 +158,10 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
                     }}
                     style={{ width: `${Math.max(4, widestAnswer(exercise.answers[idx]) + 3)}ch` }}
                     className={[
-                      'inline-block text-center font-mono text-sm px-1 py-0.5 mx-1 rounded-full border',
-                      'bg-vex-surface focus:outline-none',
-                      isCorrect === null ? 'border-vex-orange/50 focus:border-vex-orange text-vex-orange' :
-                      isCorrect ? 'border-vex-green text-vex-green bg-vex-green/5' : 'border-vex-red text-vex-red bg-vex-red/5',
+                      'inline-block text-center font-mono text-[14px] px-1 py-0.5 mx-1 rounded-sm border',
+                      'bg-vex-bg focus:outline-none',
+                      isCorrect === null ? 'border-vex-border focus:border-vex-text text-vex-text' :
+                      isCorrect ? 'border-vex-green text-vex-green bg-vex-green-dim' : 'border-vex-red text-vex-red bg-vex-red-dim',
                     ].join(' ')}
                     placeholder="?"
                     spellCheck={false}
@@ -180,8 +178,11 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
   )
 
   return (
-    <div className="flex flex-col gap-5">
-      <ExerciseHeader kind="fill" icon={icon}>{exercise.title}</ExerciseHeader>
+    <div className={`${hasPreview || hasVectorPreview ? 'max-w-5xl' : 'max-w-[640px]'} mx-auto pt-6 sm:pt-10 pb-12 flex flex-col gap-6`}>
+      <div>
+        <Eyebrow>{t('lesson.fill')}</Eyebrow>
+        <h1 className="m-0 text-[24px] sm:text-[28px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty"><Rich text={exercise.title} /></h1>
+      </div>
 
       {/* Code block — with live 3D preview or vector arrow side-by-side when available */}
       {hasPreview ? (
@@ -190,7 +191,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('viewer.title3d')}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-vex-orange animate-pulse-fast" />
+              <span className="w-1.5 h-1.5 rounded-full bg-vex-green animate-pulse-fast" />
               <span className="text-[10px] font-mono text-vex-muted uppercase">{t('viewer.live')}</span>
             </div>
             <PointCloudViewer points={previewPoints} height={260} />
@@ -202,7 +203,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('viewer.title3d')}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-vex-orange animate-pulse-fast" />
+              <span className="w-1.5 h-1.5 rounded-full bg-vex-green animate-pulse-fast" />
               <span className="text-[10px] font-mono text-vex-muted uppercase">{t('viewer.live')}</span>
             </div>
             <VectorArrowViewer xRaw={answers[0] ?? ''} yRaw={answers[1] ?? ''} zRaw={answers[2] ?? ''} height={260} />
@@ -225,15 +226,15 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
       <div className="flex flex-col gap-2">
         <button
           onClick={() => setShowHints(s => !s)}
-          className="self-start text-xs text-vex-muted hover:text-vex-orange border border-vex-border hover:border-vex-orange/50 rounded px-2.5 py-1 transition-colors"
+          className="self-start min-h-[36px] text-[13px] text-vex-muted hover:text-vex-text bg-vex-surface hover:bg-vex-panel-2 rounded px-3 transition-colors"
         >
           {showHints ? t('fill.hideHints') : t('fill.showHints')}
         </button>
         {showHints && (
           <div className="flex flex-wrap gap-2 text-xs text-vex-muted animate-[slideIn_0.2s_ease-out]">
             {exercise.hints.map((hint, i) => (
-              <span key={i} className="bg-vex-surface border border-vex-border px-2 py-1 rounded">
-                <span className="text-vex-orange">{t('fill.blank')} {i + 1}:</span> {hint}
+              <span key={i} className="bg-vex-surface px-2.5 py-1.5 rounded">
+                <span className="text-vex-text font-semibold">{t('fill.blank')} {i + 1}:</span> {hint}
               </span>
             ))}
           </div>
@@ -242,53 +243,46 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
 
       {/* Actions */}
       {!allCorrect && (
-        <button
-          onClick={handleCheck}
-          className="self-start inline-flex items-center justify-center min-h-[44px] px-5 bg-vex-orange text-black font-semibold rounded hover:bg-vex-orange/90 transition-colors text-sm"
-        >
-          {t('common.check')}
-        </button>
+        <PrimaryButton label={t('lesson.check')} onClick={handleCheck} />
       )}
 
       {/* Feedback */}
       {checked && !allCorrect && (
-        <div className="bg-vex-red/10 border border-vex-red rounded p-3 text-vex-red text-sm">
-          {results.map((r, i) => !r && (
+        <div className="flex gap-3.5 px-5 py-4 rounded bg-vex-surface text-[15px] text-vex-text-secondary">
+          <span className="w-[3px] rounded-sm bg-vex-red flex-shrink-0" />
+          <div>{results.map((r, i) => !r && (
             <div key={i}>
               {t('fill.blank')} {i + 1} {showHints ? `${t('fill.notRightYet')} ${exercise.hints[i]}` : t('mcq.tryAgain')}
             </div>
-          ))}
+          ))}</div>
         </div>
       )}
 
       {/* Valid, but not the answer the lesson was teaching — say what differs
           instead of silently passing it, so the nuance actually lands. */}
       {allCorrect && altNote && (
-        <div className="bg-vex-blue/5 border border-vex-blue/30 rounded p-4 flex items-start gap-3 animate-[slideIn_0.3s_ease-out]">
-          <span className="text-vex-blue text-base leading-none mt-0.5 flex-shrink-0">◆</span>
+        <div className="flex gap-3.5 px-5 py-4 rounded bg-vex-surface animate-[slideIn_0.3s_ease-out]">
+          <span className="w-[3px] rounded-sm bg-vex-blue flex-shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs text-vex-blue font-mono uppercase tracking-widest mb-1">{t('fill.altAccepted')}</div>
-            <p
-              className="text-vex-text/80 text-sm leading-relaxed text-pretty"
-              dangerouslySetInnerHTML={{ __html: altNote.replace(/\*\*(.+?)\*\*/g, '<strong class="text-vex-text font-semibold">$1</strong>').replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 text-vex-text font-mono text-xs px-1.5 py-0.5 rounded border border-vex-border-soft">$1</code>') }}
-            />
+            <div className="text-[12px] font-bold tracking-[0.14em] text-vex-blue mb-1.5">{t('fill.altAccepted').toUpperCase()}</div>
+            <p className="m-0 text-[15px] leading-[1.6] text-vex-text-secondary text-pretty"><Rich text={altNote} /></p>
           </div>
         </div>
       )}
 
       {allCorrect && (
-        <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
-          <div className="text-vex-green font-semibold mb-1">{t('fill.perfect')} +{exercise.xp} XP</div>
-          <p className="text-vex-text/80 text-sm text-pretty"
-            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/`(.+?)`/g, '<code class="bg-black/30 px-1 rounded text-vex-orange font-mono text-xs">$1</code>') }}
-          />
-          <button
+        <>
+          <div className="flex gap-3.5 px-5 py-4 rounded bg-vex-surface animate-[slideIn_0.3s_ease-out]">
+            <span className={`w-[3px] rounded-sm flex-shrink-0 ${missed ? 'bg-vex-red' : 'bg-vex-green'}`} />
+            <p className="m-0 text-[15px] leading-[1.6] text-vex-text-secondary text-pretty"><Rich text={exercise.explanation} /></p>
+          </div>
+          <PrimaryButton
+            label={t('lesson.continue')}
             onClick={() => onComplete(exercise.xp, !missed)}
-            className="mt-3 px-5 py-2 bg-vex-green text-black font-semibold rounded hover:bg-vex-green/90 transition-colors text-sm"
-          >
-            {t('common.continue')}
-          </button>
-        </div>
+            enterKey
+            hint={missed ? <span className="text-[13px] text-vex-muted-2">{t('lesson.comesBack')}</span> : undefined}
+          />
+        </>
       )}
     </div>
   )

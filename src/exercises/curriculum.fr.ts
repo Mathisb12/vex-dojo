@@ -499,10 +499,10 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     explanation: '`vector velocity = {1.5, -0.5, 0};` — un vecteur peut contenir n\'importe quelle valeur float, y compris des négatifs et des zéros, pas seulement des 0 et des 1.',
   },
   'var-4': {
-    title: 'Comment accéder à la composante Y d\'un vecteur `v` ?',
-    explanation: 'La notation par point accède aux composantes d\'un vecteur : `v.x`, `v.y`, `v.z`. Cela fonctionne sur n\'importe quel vecteur, y compris les attributs comme `@P.y`.',
+    title: "Comment accéder à la composante Y d'un vecteur `v` ?",
+    explanation: 'Trois de ces lignes marchent : `v.y`, `v[1]` et `getcomp(v, 1)` lisent toutes la composante Y (vérifié sur Houdini 22). `v.y` est celle que tu verras partout, y compris sur les attributs comme `@P.y`. Seul `v->y` est une erreur de syntaxe.',
     choices: ['v.y', 'v[1]', 'v->y', 'getcomp(v, 1)'],
-    choiceExplanations: { 1: 'Ça fonctionne aussi en VEX, mais .y est plus lisible.', 3: 'Ça fonctionne mais c\'est verbeux — .y est la méthode standard.' },
+    choiceExplanations: { 2: "-> n'existe pas en VEX : c'est une erreur de syntaxe." },
   },
   'var-10': {
     title: 'Mets la première composante de ce vecteur à 1',
