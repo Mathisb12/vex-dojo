@@ -332,7 +332,7 @@ function AppInner() {
   return (
     <div
       className="flex h-screen overflow-hidden text-vex-text"
-      style={{ background: 'radial-gradient(130% 100% at 82% -15%, #1f1a16 0%, #14110f 52%)' }}
+      style={{ background: 'radial-gradient(130% 100% at 82% -15%, #241f19 0%, #161310 52%)' }}
     >
       <GrainOverlay />
 

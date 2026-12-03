@@ -33,12 +33,12 @@ export function TopBar({ title, xp, streak, level, onOpenRail }: Props) {
 
       <div className="flex items-center gap-2 text-[13px] text-vex-muted">
         <span className="font-mono text-vex-text">{xp.toLocaleString('fr-FR')}</span> XP
-        <span className="text-vex-muted-4">·</span>
+        <span className="text-vex-muted">·</span>
         <span className="inline-flex items-center gap-1.5">
           <Icon name="🔥" size={13} className="text-vex-orange" />
           <span className="font-mono text-vex-text">{streak}</span>
         </span>
-        <span className="text-vex-muted-4">·</span>
+        <span className="text-vex-muted">·</span>
         <span>{t('app.level')} <span className="font-mono text-vex-text">{level}</span></span>
       </div>
 
