@@ -79,7 +79,7 @@ export function MCQQuestion({ exercise, icon, onComplete }: Props) {
         <div className="bg-vex-green/10 border border-vex-green rounded p-4 animate-[slideIn_0.3s_ease-out]">
           <div className="text-vex-green font-semibold mb-1">{t('mcq.correct')} +{exercise.xp} XP</div>
           <p className="text-vex-text/80 text-sm text-pretty"
-            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code class="bg-black/30 px-1 rounded text-vex-orange font-mono text-xs">$1</code>') }}
+            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 px-1.5 py-0.5 rounded border border-vex-border-soft text-vex-text font-mono text-xs">$1</code>') }}
           />
           {selected !== null && choices[selected]?.explanation && (
             <p className="text-vex-muted text-xs mt-2 italic">{choices[selected].explanation}</p>

@@ -270,7 +270,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
             <div className="text-xs text-vex-blue font-mono uppercase tracking-widest mb-1">{t('fill.altAccepted')}</div>
             <p
               className="text-vex-text/80 text-sm leading-relaxed text-pretty"
-              dangerouslySetInnerHTML={{ __html: altNote.replace(/\*\*(.+?)\*\*/g, '<strong class="text-vex-text font-semibold">$1</strong>').replace(/`(.+?)`/g, '<code class="bg-black/30 text-vex-blue font-mono text-xs px-1 rounded">$1</code>') }}
+              dangerouslySetInnerHTML={{ __html: altNote.replace(/\*\*(.+?)\*\*/g, '<strong class="text-vex-text font-semibold">$1</strong>').replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 text-vex-text font-mono text-xs px-1.5 py-0.5 rounded border border-vex-border-soft">$1</code>') }}
             />
           </div>
         </div>

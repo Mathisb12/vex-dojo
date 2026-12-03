@@ -21,13 +21,13 @@ function renderBody(text: string) {
   return text.split('\n').map((line, i) => {
     const html = line
       .replace(/\*\*(.+?)\*\*/g, '<strong class="text-vex-text font-semibold">$1</strong>')
-      .replace(/`(.+?)`/g, '<code class="bg-black/40 text-vex-orange font-mono text-xs px-1.5 py-0.5 rounded border border-vex-border/50">$1</code>')
+      .replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 text-vex-text font-mono text-xs px-1.5 py-0.5 rounded border border-vex-border-soft">$1</code>')
       .replace(/^- /, '')
 
     const isBullet = line.startsWith('- ')
     return (
       <div key={i} className={`${isBullet ? 'flex items-start gap-2' : ''} ${line === '' ? 'h-3' : ''}`}>
-        {isBullet && <span className="text-vex-orange mt-1 text-xs flex-shrink-0">▸</span>}
+        {isBullet && <span className="text-vex-muted mt-1 text-xs flex-shrink-0">▸</span>}
         <span dangerouslySetInnerHTML={{ __html: html }} className="text-vex-text/90 text-sm leading-relaxed text-pretty" />
       </div>
     )
@@ -74,7 +74,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
             <div className="text-xs text-vex-blue font-mono uppercase tracking-widest mb-1">{t('learn.inProduction')}</div>
             <p
               className="text-vex-text/80 text-sm leading-relaxed text-pretty"
-              dangerouslySetInnerHTML={{ __html: card.inProduction.replace(/\*\*(.+?)\*\*/g, '<strong class="text-vex-text font-semibold">$1</strong>').replace(/`(.+?)`/g, '<code class="bg-black/30 text-vex-blue font-mono text-xs px-1 rounded">$1</code>') }}
+              dangerouslySetInnerHTML={{ __html: card.inProduction.replace(/\*\*(.+?)\*\*/g, '<strong class="text-vex-text font-semibold">$1</strong>').replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 text-vex-text font-mono text-xs px-1.5 py-0.5 rounded border border-vex-border-soft">$1</code>') }}
             />
           </div>
         </div>
@@ -122,7 +122,7 @@ export function LearnCardView({ card, onContinue, current, total }: Props) {
                 <Icon name="✦" size={13} className="text-vex-orange flex-shrink-0 mt-1" />
                 <span
                   className="text-vex-text/80 text-pretty"
-                  dangerouslySetInnerHTML={{ __html: pt.replace(/`(.+?)`/g, '<code class="bg-black/30 text-vex-orange font-mono text-xs px-1 rounded">$1</code>') }}
+                  dangerouslySetInnerHTML={{ __html: pt.replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 text-vex-text font-mono text-xs px-1.5 py-0.5 rounded border border-vex-border-soft">$1</code>') }}
                 />
               </li>
             ))}

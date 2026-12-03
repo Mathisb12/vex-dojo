@@ -286,7 +286,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
             {showSolution ? `${t('code.solutionApplied')} +${Math.floor(exercise.xp / 2)} XP` : `${t('code.allPass')} +${exercise.xp} XP`}
           </div>
           <p className="text-vex-text/80 text-sm text-pretty"
-            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/`(.+?)`/g, '<code class="bg-black/30 px-1 rounded text-vex-orange font-mono text-xs">$1</code>') }}
+            dangerouslySetInnerHTML={{ __html: exercise.explanation.replace(/`(.+?)`/g, '<code class="bg-vex-panel-2 px-1.5 py-0.5 rounded border border-vex-border-soft text-vex-text font-mono text-xs">$1</code>') }}
           />
           <button
             onClick={() => onComplete(showSolution ? Math.floor(exercise.xp / 2) : exercise.xp, !missed && !showSolution)}
