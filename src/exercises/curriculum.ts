@@ -62,13 +62,13 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'mcq',
             id: 'intro-2',
-            title: 'With Run Over set to its default, your wrangle code runs...',
-            explanation: 'The default **Run Over** mode is **Points** — the code runs **once per point**. `@ptnum` is the index of the current point, `@numpt` is the total. (Other Run Over modes loop over primitives, vertices, or just once for the whole detail — more on that next.)',
+            title: 'A sphere has 200 points. Your wrangle holds one line: `@Cd = {1, 0, 0};` How many times does that line run?',
+            explanation: '200 times — once for every point. This is the thing to hold on to: you never write a loop over the points, the wrangle already is one. `@ptnum` tells you which point you are on (0 to 199) and `@numpt` is how many there are (200).',
             choices: [
-              { text: 'Once per point', correct: true },
-              { text: 'Once for the whole geometry', correct: false },
-              { text: 'Once per frame', correct: false },
-              { text: 'Once per polygon face', correct: false },
+              { text: '200 times — once per point', correct: true },
+              { text: 'Once — the line is written once', correct: false, explanation: 'Writing it once is not running it once. The wrangle runs your whole snippet again for every point.' },
+              { text: 'Once per frame', correct: false, explanation: 'Frames are not what a wrangle loops over — it loops over the geometry it is given.' },
+              { text: 'Once per polygon face', correct: false, explanation: 'That is what Run Over: Primitives would do. The default is Points.' },
             ],
             xp: 10,
           },
@@ -612,21 +612,110 @@ export const CURRICULUM: Module[] = [
               'Dragging that slider re-runs the wrangle with the new value — no code edits needed',
             ],
           },
-          {
-            kind: 'learn',
-            id: 'learn-params-2',
-            title: 'chramp() — sampling a ramp',
-            visual: 'ramp',
-            body: 'A **ramp parameter** lets an artist draw a curve instead of setting one number — useful when a value should change smoothly across a range, like a gradient or an easing curve.\n\n`chramp("name", pos)` takes two separate arguments:\n- `"name"` — WHICH ramp to sample (just like the string in `chf("name")`)\n- `pos` — WHERE along that ramp\'s curve to sample, from 0 (the very start) to 1 (the very end)\n\n`chramp()` always returns a **single value at that one position** — never a range. `chramp("falloff", 0.0)` samples the curve\'s value right at its start, `chramp("falloff", 1.0)` samples it right at its end, and any `pos` in between samples whatever the curve does there.',
-            codeExample: '// Sample the "falloff" ramp at this point\'s height\n// (0 = bottom of the shape, 1 = top)\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat brightness = chramp("falloff", t);',
-            keyPoints: [
-              'chramp("name", pos) — "name" picks the ramp, pos picks where on it (0..1)',
-              'A ramp is a curve an artist draws in the UI — more expressive than one slider',
-              'pos is automatically clamped to 0..1',
-            ],
-          },
         ],
         exercises: [
+          {
+            kind: 'code',
+            id: 'params-s1',
+            title: 'Make your first slider',
+            prompt: 'Nothing has created a slider yet. You are going to.\n\nReplace the blank with `chf("red")`. The moment you type it, a slider named **red** appears beside the viewport — that is Houdini\'s "Create spare parameters" button, done for you.\n\nThen drag it and watch the sphere.',
+            starterCode: '// Typing chf("red") is what makes the slider exist.\n@Cd = set(___, 0, 0);\n',
+            solutionCode: '@Cd = set(chf("red"), 0, 0);\n',
+            checks: [
+              {
+                description: 'The code calls chf("red"), so the slider exists',
+                test: (_pts, _out, code) => /chf\s*\(\s*["']red["']\s*\)/.test(code),
+              },
+              {
+                description: 'The red channel follows the slider, and only red is lit',
+                test: (pts, _out, code, chValues) => {
+                  if (!/chf\s*\(\s*["']red["']\s*\)/.test(code)) return false
+                  const want = chValues?.red ?? 0
+                  return pts.every(p => Math.abs(p.Cd.x - want) < 0.05 && p.Cd.y < 0.05 && p.Cd.z < 0.05)
+                },
+              },
+            ],
+            pointShape: 'sphere',
+            pointCount: 200,
+            startWithStarter: true,
+            chParams: [{ name: 'red', label: 'red', min: 0, max: 1, default: 0.75 }],
+            explanation: 'A `chf("name")` call is a request for a parameter. Houdini answers it with a knob on the node, and your code reads whatever the artist leaves it on — no editing the VEX.',
+            xp: 20,
+          },
+          {
+            kind: 'code',
+            id: 'params-s2',
+            title: 'A slider that lifts the sphere',
+            prompt: 'Same idea, on position instead of colour. Make a slider called **lift** and add it to the Y of every point.\n\nDrag it: the sphere should rise and fall without the shape changing.',
+            starterCode: '// Make a slider called "lift" and add it to Y.\n@P.y += ___;\n',
+            solutionCode: '@P.y += chf("lift");\n',
+            checks: [
+              {
+                description: 'The code calls chf("lift")',
+                test: (_pts, _out, code) => /chf\s*\(\s*["']lift["']\s*\)/.test(code),
+              },
+              {
+                description: 'The sphere moved, it was not flattened',
+                test: (pts) => {
+                  const ys = pts.map(p => p.P.y)
+                  return Math.max(...ys) - Math.min(...ys) > 1.5
+                },
+              },
+              {
+                description: 'How far it moved matches the slider',
+                test: (pts, _out, code, chValues) => {
+                  if (!/chf\s*\(\s*["']lift["']\s*\)/.test(code)) return false
+                  const want = chValues?.lift ?? 0
+                  const avg = pts.reduce((s, p) => s + p.P.y, 0) / pts.length
+                  return Math.abs(avg - want) < 0.15
+                },
+              },
+            ],
+            pointShape: 'sphere',
+            pointCount: 200,
+            startWithStarter: true,
+            chParams: [{ name: 'lift', label: 'lift', min: -2, max: 2, default: 0.8 }],
+            explanation: 'Exactly the same move as the colour one. A parameter is just a number your code asks for instead of hardcoding — it can drive anything.',
+            xp: 20,
+          },
+          {
+            kind: 'code',
+            id: 'params-s3',
+            title: 'A slider that controls a gradient',
+            prompt: 'The height already gives a 0-to-1 value in `t`. Add a slider called **strength** that scales it, so the artist can dial the gradient from off to full.\n\nAt 0 the sphere goes black; at 1 the top is fully red.',
+            starterCode: '// t is 0 at the bottom, 1 at the top.\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(t * ___, 0, 0);\n',
+            solutionCode: 'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n@Cd = set(t * chf("strength"), 0, 0);\n',
+            checks: [
+              {
+                description: 'The code calls chf("strength")',
+                test: (_pts, _out, code) => /chf\s*\(\s*["']strength["']\s*\)/.test(code),
+              },
+              {
+                description: 'The top is redder than the bottom',
+                test: (pts) => {
+                  const top = pts.filter(p => p.P.y > 0.5)
+                  const bot = pts.filter(p => p.P.y < -0.5)
+                  if (!top.length || !bot.length) return false
+                  const avg = (a: typeof pts) => a.reduce((s, p) => s + p.Cd.x, 0) / a.length
+                  return avg(top) - avg(bot) > 0.2
+                },
+              },
+              {
+                description: 'The strongest red matches the slider, so the knob really drives it',
+                test: (pts, _out, code, chValues) => {
+                  if (!/chf\s*\(\s*["']strength["']\s*\)/.test(code)) return false
+                  const want = chValues?.strength ?? 0
+                  return Math.abs(Math.max(...pts.map(p => p.Cd.x)) - want) < 0.12
+                },
+              },
+            ],
+            pointShape: 'sphere',
+            pointCount: 300,
+            startWithStarter: true,
+            chParams: [{ name: 'strength', label: 'strength', min: 0, max: 1, default: 0.9 }],
+            explanation: 'This is the shape most production tools take: the code decides the *pattern*, a handful of sliders decide *how much*. Wrap it in an HDA and a colleague never has to read the VEX.',
+            xp: 25,
+          },
           {
             kind: 'mcq',
             id: 'params-1',
@@ -669,63 +758,6 @@ export const CURRICULUM: Module[] = [
               { text: 'ch() can only read int values, never floats', correct: false },
             ],
             xp: 10,
-          },
-          {
-            kind: 'fill',
-            id: 'params-4',
-            title: 'Sample a ramp parameter',
-            codeLines: [
-              '// "gradient" = which ramp, t = where along it (0 to 1)',
-              'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
-              'float val = ___("gradient", t);',
-            ],
-            answers: ['chramp'],
-            hints: ['Samples a ramp parameter at a 0..1 position'],
-            explanation: '`chramp("gradient", t)` samples the "gradient" ramp parameter at position `t` — a smoothly varying value across the range, driven by a curve instead of a single number.',
-            xp: 15,
-          },
-          {
-            kind: 'code',
-            id: 'params-5',
-            title: 'Color a sphere with a ramp',
-            prompt: 'See what `chramp()` actually produces. `t` goes from 0 at the bottom of this sphere to 1 at the top — use `chramp("falloff", t)` to turn that into a brightness value, then blend between two colors with `lerp()`.',
-            starterCode: '// t = 0 at the bottom of the sphere, 1 at the top\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat g = chramp("falloff", t);\n@Cd = lerp({0.1, 0.2, 0.6}, {1.0, 0.6, 0.1}, ___);\n',
-            solutionCode: 'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat g = chramp("falloff", t);\n@Cd = lerp({0.1, 0.2, 0.6}, {1.0, 0.6, 0.1}, g);\n',
-            checks: [
-              {
-                description: 'Uses chramp("falloff", t) to sample the ramp',
-                test: (_pts, _out, code) => /chramp\s*\(\s*["']falloff["']\s*,/.test(code),
-              },
-              {
-                description: 'Top of the sphere is warmer than the bottom (the ramp\'s shape shows)',
-                test: (pts) => {
-                  const top = pts.filter(p => p.P.y > 0.5)
-                  const bot = pts.filter(p => p.P.y < -0.5)
-                  if (!top.length || !bot.length) return false
-                  const avg = (arr: typeof pts, c: 'x' | 'y' | 'z') => arr.reduce((s, p) => s + p.Cd[c], 0) / arr.length
-                  return avg(top, 'x') > avg(bot, 'x') + 0.15
-                },
-              },
-              {
-                // The ramp stays near 0 until t=0.3, so this band (t ~0.1-0.2)
-                // should be noticeably darker than a plain linear "t" blend
-                // would give — catches calling chramp() but not actually
-                // using its result.
-                description: 'Colors follow the ramp\'s curve, not a plain linear blend',
-                test: (pts) => {
-                  const band = pts.filter(p => p.P.y > -0.8 && p.P.y < -0.6)
-                  if (!band.length) return false
-                  const avgX = band.reduce((s, p) => s + p.Cd.x, 0) / band.length
-                  return avgX < 0.2
-                },
-              },
-            ],
-            pointShape: 'sphere',
-            pointCount: 200,
-            startWithStarter: true,
-            chRamps: [{ name: 'falloff', stops: [{ pos: 0, value: 0 }, { pos: 0.3, value: 0.1 }, { pos: 1, value: 1 }] }],
-            explanation: '`chramp("falloff", t)` turns height into a brightness value that follows the ramp\'s actual shape, not just a straight blend — this ramp stays dark for the first third before rising, so the bottom of the sphere reads noticeably darker than a simple linear fade would give you.',
-            xp: 25,
           },
           {
             kind: 'code',
@@ -2218,6 +2250,19 @@ export const CURRICULUM: Module[] = [
               'The size-proof replacement for fit(@P.y, min, max, 0, 1)',
             ],
           },
+          {
+            kind: 'learn',
+            id: 'learn-params-2',
+            title: 'chramp() — sampling a ramp',
+            visual: 'ramp',
+            body: 'A **ramp parameter** lets an artist draw a curve instead of setting one number — useful when a value should change smoothly across a range, like a gradient or an easing curve.\n\n`chramp("name", pos)` takes two separate arguments:\n- `"name"` — WHICH ramp to sample (just like the string in `chf("name")`)\n- `pos` — WHERE along that ramp\'s curve to sample, from 0 (the very start) to 1 (the very end)\n\n`chramp()` always returns a **single value at that one position** — never a range. `chramp("falloff", 0.0)` samples the curve\'s value right at its start, `chramp("falloff", 1.0)` samples it right at its end, and any `pos` in between samples whatever the curve does there.',
+            codeExample: '// Sample the "falloff" ramp at this point\'s height\n// (0 = bottom of the shape, 1 = top)\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat brightness = chramp("falloff", t);',
+            keyPoints: [
+              'chramp("name", pos) — "name" picks the ramp, pos picks where on it (0..1)',
+              'A ramp is a curve an artist draws in the UI — more expressive than one slider',
+              'pos is automatically clamped to 0..1',
+            ],
+          },
         ],
         exercises: [
           {
@@ -2248,6 +2293,63 @@ export const CURRICULUM: Module[] = [
             xp: 15,
             pointShape: 'sphere',
             pointCount: 200,
+          },
+          {
+            kind: 'fill',
+            id: 'params-4',
+            title: 'Sample a ramp parameter',
+            codeLines: [
+              '// "gradient" = which ramp, t = where along it (0 to 1)',
+              'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
+              'float val = ___("gradient", t);',
+            ],
+            answers: ['chramp'],
+            hints: ['Samples a ramp parameter at a 0..1 position'],
+            explanation: '`chramp("gradient", t)` samples the "gradient" ramp parameter at position `t` — a smoothly varying value across the range, driven by a curve instead of a single number.',
+            xp: 15,
+          },
+          {
+            kind: 'code',
+            id: 'params-5',
+            title: 'Color a sphere with a ramp',
+            prompt: 'See what `chramp()` actually produces. `t` goes from 0 at the bottom of this sphere to 1 at the top — use `chramp("falloff", t)` to turn that into a brightness value, then blend between two colors with `lerp()`.',
+            starterCode: '// t = 0 at the bottom of the sphere, 1 at the top\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat g = chramp("falloff", t);\n@Cd = lerp({0.1, 0.2, 0.6}, {1.0, 0.6, 0.1}, ___);\n',
+            solutionCode: 'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat g = chramp("falloff", t);\n@Cd = lerp({0.1, 0.2, 0.6}, {1.0, 0.6, 0.1}, g);\n',
+            checks: [
+              {
+                description: 'Uses chramp("falloff", t) to sample the ramp',
+                test: (_pts, _out, code) => /chramp\s*\(\s*["']falloff["']\s*,/.test(code),
+              },
+              {
+                description: 'Top of the sphere is warmer than the bottom (the ramp\'s shape shows)',
+                test: (pts) => {
+                  const top = pts.filter(p => p.P.y > 0.5)
+                  const bot = pts.filter(p => p.P.y < -0.5)
+                  if (!top.length || !bot.length) return false
+                  const avg = (arr: typeof pts, c: 'x' | 'y' | 'z') => arr.reduce((s, p) => s + p.Cd[c], 0) / arr.length
+                  return avg(top, 'x') > avg(bot, 'x') + 0.15
+                },
+              },
+              {
+                // The ramp stays near 0 until t=0.3, so this band (t ~0.1-0.2)
+                // should be noticeably darker than a plain linear "t" blend
+                // would give — catches calling chramp() but not actually
+                // using its result.
+                description: 'Colors follow the ramp\'s curve, not a plain linear blend',
+                test: (pts) => {
+                  const band = pts.filter(p => p.P.y > -0.8 && p.P.y < -0.6)
+                  if (!band.length) return false
+                  const avgX = band.reduce((s, p) => s + p.Cd.x, 0) / band.length
+                  return avgX < 0.2
+                },
+              },
+            ],
+            pointShape: 'sphere',
+            pointCount: 200,
+            startWithStarter: true,
+            chRamps: [{ name: 'falloff', stops: [{ pos: 0, value: 0 }, { pos: 0.3, value: 0.1 }, { pos: 1, value: 1 }] }],
+            explanation: '`chramp("falloff", t)` turns height into a brightness value that follows the ramp\'s actual shape, not just a straight blend — this ramp stays dark for the first third before rising, so the bottom of the sphere reads noticeably darker than a simple linear fade would give you.',
+            xp: 25,
           },
           {
             kind: 'mcq',

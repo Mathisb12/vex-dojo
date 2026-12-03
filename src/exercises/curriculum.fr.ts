@@ -417,9 +417,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     choices: ['Un langage d\'expression intégré pour traiter la géométrie', 'Un plugin tiers à installer dans Houdini', 'Un format de fichier 3D pour exporter de la géométrie', 'Un moteur de rendu réservé au shading, pas à la géométrie'],
   },
   'intro-2': {
-    title: 'Avec Run Over réglé sur sa valeur par défaut, ton code de wrangle tourne...',
-    explanation: 'Le mode **Run Over** par défaut est **Points** — le code tourne **une fois par point**. `@ptnum` est l\'index du point courant, `@numpt` le total. (Les autres modes Run Over bouclent sur les primitives, les vertices, ou une seule fois pour tout le detail — plus de détails ensuite.)',
-    choices: ['Une fois par point', 'Une fois pour toute la géométrie', 'Une fois par frame', 'Une fois par face de polygone'],
+    title: 'Une sphère a 200 points. Ton wrangle contient une ligne : `@Cd = {1, 0, 0};` Combien de fois cette ligne s\'exécute-t-elle ?',
+    explanation: '200 fois — une par point. C\'est l\'idée à retenir : tu n\'écris jamais de boucle sur les points, le wrangle en est déjà une. `@ptnum` te dit sur quel point tu es (de 0 à 199) et `@numpt` combien il y en a (200).',
+    choices: ['200 fois — une fois par point', 'Une seule fois — la ligne n\'est écrite qu\'une fois', 'Une fois par frame', 'Une fois par face de polygone'],
   },
   'intro-3': {
     title: 'Quel attribut donne le numéro du point en cours ?',
