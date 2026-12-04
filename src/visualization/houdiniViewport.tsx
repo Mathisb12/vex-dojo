@@ -1,13 +1,69 @@
 import type { RefObject } from 'react'
 import * as THREE from 'three'
 
-// Houdini's viewport, as drawn in the design (L-lecon-rouge): black sky, a
-// faint blue band just under the horizon, a floor grid that runs out to the
-// horizon and fades with distance, and the axis gizmo in a corner rather than
-// arrows planted at the origin. Shared by every 3D view in the app.
+// Houdini's viewport: a dark sky with a lighter, bluer band at the horizon
+// (drawn in the scene, so it follows the camera), a floor grid that runs out
+// to the horizon and fades with distance, and the axis gizmo in a corner
+// rather than arrows planted at the origin. Shared by every 3D view.
 
-/** Painted behind a transparent WebGL canvas. */
-export const VIEWPORT_BG = 'linear-gradient(180deg, #000 0%, #000 22%, #0a1018 40%, #05080c 100%)'
+/** Behind the canvas until the first frame draws: the sky's ground colour. */
+export const VIEWPORT_BG = '#16181B'
+
+// Dark greys, not black, so black points still read against them; the band
+// at the horizon is a little lighter and bluer, as in Houdini.
+// Plain vectors, not THREE.Color: Color would convert the hex to linear and
+// the shader writes its output as is, so the sky would come out darker.
+const srgb = (hex: number) => new THREE.Vector3(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255)
+const SKY = {
+  zenith: srgb(0x121417),
+  horizon: srgb(0x262D36),
+  ground: srgb(0x16181B),
+}
+
+/**
+ * The sky, as a sphere around the scene coloured by view direction. Unlike a
+ * CSS gradient behind the canvas, its light band sits on the real horizon
+ * whichever way the camera turns.
+ */
+export function makeSky(): THREE.Mesh {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    depthTest: false,
+    uniforms: {
+      zenith: { value: SKY.zenith },
+      horizon: { value: SKY.horizon },
+      ground: { value: SKY.ground },
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vDir = world.xyz - cameraPosition;
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    // Colours are written as authored (no colour-space include), so the hex
+    // values above are what appears on screen.
+    fragmentShader: `
+      uniform vec3 zenith;
+      uniform vec3 horizon;
+      uniform vec3 ground;
+      varying vec3 vDir;
+      void main() {
+        float y = normalize(vDir).y;
+        vec3 c = y > 0.0
+          ? mix(horizon, zenith, smoothstep(0.0, 0.45, y))
+          : mix(horizon, ground, smoothstep(0.0, 0.18, -y));
+        gl_FragColor = vec4(c, 1.0);
+      }
+    `,
+  })
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), mat)
+  sky.renderOrder = -1
+  sky.frustumCulled = false
+  return sky
+}
 
 const GRID_HALF = 24
 const GRID_RGB = new THREE.Color(0x4a5363)

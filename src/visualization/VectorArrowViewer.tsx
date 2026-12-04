@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { useLang } from '../i18n/LanguageContext'
-import { AxisGizmo, VIEWPORT_BG, makeFloorGrid, placeHoudiniCamera, updateGizmo } from './houdiniViewport'
+import { AxisGizmo, VIEWPORT_BG, makeFloorGrid, makeSky, placeHoudiniCamera, updateGizmo } from './houdiniViewport'
 
 interface Props {
   // Raw text the player typed for each component — kept as strings so we
@@ -56,6 +56,8 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
     controls.target.copy(target)
 
     // Each grid cell is exactly 1 unit, so the vector can be read off the floor.
+    const sky = makeSky()
+    scene.add(sky)
     const grid = makeFloorGrid()
     scene.add(grid)
 
@@ -98,6 +100,8 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
       cancelAnimationFrame(animId)
       ro.disconnect()
       controls.dispose()
+      sky.geometry.dispose()
+      ;(sky.material as THREE.Material).dispose()
       grid.geometry.dispose()
       ;(grid.material as THREE.Material).dispose()
       renderer.dispose()
@@ -120,7 +124,8 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
     const shown = Math.min(len, MAX_DISPLAY_LEN)
     state.arrow.setDirection(v.normalize())
     state.arrow.setLength(shown, Math.min(0.18, shown * 0.3), Math.min(0.09, shown * 0.18))
-  }, [xRaw, yRaw, zRaw])
+  // height rebuilds the scene (and a hidden arrow), so re-apply after it.
+  }, [xRaw, yRaw, zRaw, height])
 
   const fmt = (raw: string) => (raw.trim() === '' ? '?' : raw.trim())
 

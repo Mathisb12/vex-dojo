@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import type { PointAttrs } from '../interpreter/evaluator'
 import { useLang } from '../i18n/LanguageContext'
-import { AxisGizmo, VIEWPORT_BG, makeFloorGrid, placeHoudiniCamera, updateGizmo } from './houdiniViewport'
+import { AxisGizmo, VIEWPORT_BG, makeFloorGrid, makeSky, placeHoudiniCamera, updateGizmo } from './houdiniViewport'
 
 interface Props {
   points: PointAttrs[]
@@ -89,6 +89,8 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
     controls.target.copy(target)
 
     // Floor at y=0, the true world origin, fading out towards the horizon.
+    const sky = makeSky()
+    scene.add(sky)
     const grid = makeFloorGrid()
     scene.add(grid)
 
@@ -167,6 +169,8 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
       controls.dispose()
       renderer.dispose()
       geometry.dispose()
+      sky.geometry.dispose()
+      ;(sky.material as THREE.Material).dispose()
       grid.geometry.dispose()
       ;(grid.material as THREE.Material).dispose()
       pointsMaterial.dispose()
@@ -229,7 +233,10 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
         state.surfaceWireframe.geometry = new THREE.WireframeGeometry(hullGeo)
       }
     }
-  }, [points])
+  // The scene options are here too: changing one rebuilds the scene above
+  // with an empty geometry, which has to be filled again (toggling the
+  // surface used to leave the viewport blank).
+  }, [points, height, showSurface, fill, shiftX])
 
   return (
     <div
