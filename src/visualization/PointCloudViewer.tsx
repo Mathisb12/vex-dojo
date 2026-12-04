@@ -24,6 +24,8 @@ interface Props {
    * the left of the viewport, the object stays centred in what is visible.
    */
   shiftX?: number
+  /** No point count or controls hint: for still images (the link card). */
+  bare?: boolean
 }
 
 // Round points, like Houdini's, instead of the default squares.
@@ -40,7 +42,7 @@ function makeDotTexture(): THREE.Texture {
   return tex
 }
 
-export function PointCloudViewer({ points, height = 320, showSurface = false, fill = false, shiftX = 0 }: Props) {
+export function PointCloudViewer({ points, height = 320, showSurface = false, fill = false, shiftX = 0, bare = false }: Props) {
   const { t } = useLang()
   const mountRef = useRef<HTMLDivElement>(null)
   const gizmoRef = useRef<SVGSVGElement>(null)
@@ -248,9 +250,11 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
       <div ref={mountRef} style={fill ? { width: '100%', height: '100%' } : { width: '100%', height }} />
       {/* Beside the floating panel when there is one, as in the design. */}
       <AxisGizmo svgRef={gizmoRef} left={shiftX > 0 ? shiftX + 16 : 14} />
-      <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
-        {points.length} points · {t('viewer.controls')}
-      </div>
+      {!bare && (
+        <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
+          {points.length} points · {t('viewer.controls')}
+        </div>
+      )}
     </div>
   )
 }

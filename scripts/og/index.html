@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  The link-preview card (public/og.png), built from the site itself: same
+  fonts, same 3D viewer component. Not part of the build.
+
+  1. npm run dev -- --port 5174
+  2. node scripts/og/render.mjs      (writes public/og.png)
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1200" />
+    <title>VEX Dojo · link card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
