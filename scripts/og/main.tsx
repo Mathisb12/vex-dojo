@@ -29,23 +29,24 @@ function Card() {
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #141313 0%, rgba(20,19,19,0) 26%)', pointerEvents: 'none' }} />
       </div>
 
-      <div style={{ position: 'absolute', left: 72, top: 64, width: 500, display: 'flex', flexDirection: 'column' }}>
+      {/* One column, centred on the card: the gaps step down from the name to
+          the claim (48), the claim to its line (28), and on to the URL (32). */}
+      <div style={{ position: 'absolute', left: 72, top: 0, bottom: 0, width: 500, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <LogoMark size={44} />
-          <span style={{ fontWeight: 800, fontSize: 21, letterSpacing: '0.28em' }}>VEX DOJO</span>
+          <LogoMark size={40} />
+          <span style={{ fontWeight: 800, fontSize: 20, letterSpacing: '0.28em' }}>VEX DOJO</span>
         </div>
 
-        <h1 style={{ margin: '56px 0 0', fontWeight: 800, fontSize: 80, lineHeight: 0.96, letterSpacing: '-0.01em' }}>
+        <h1 style={{ margin: '48px 0 0', fontWeight: 800, fontSize: 76, lineHeight: 1, letterSpacing: '-0.01em' }}>
           APPRENDS<br />LE VEX DE<br /><span style={{ color: '#FF5A67' }}>HOUDINI</span>
         </h1>
-
-        <p style={{ margin: '32px 0 0', fontWeight: 500, fontSize: 25, lineHeight: 1.35, color: '#ADA6A7' }}>
-          Des cours courts, du vrai code,<br />le résultat en 3D en direct.
+        <p style={{ margin: '28px 0 0', fontWeight: 500, fontSize: 24, lineHeight: 1.4, color: '#ADA6A7' }}>
+          Des cours, du vrai code,<br />le résultat en 3D en direct.
         </p>
 
-        <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 12, fontSize: 18, fontWeight: 500, color: '#948D8E' }}>
-          <span>Gratuit · sans inscription · FR/EN</span>
+        <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 18, lineHeight: 1.2, fontWeight: 500, color: '#948D8E' }}>
           <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#D8D3D3' }}>vex-dojo.vercel.app</span>
+          <span>Gratuit · sans inscription · FR/EN</span>
         </div>
       </div>
     </div>
