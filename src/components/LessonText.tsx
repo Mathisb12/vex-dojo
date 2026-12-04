@@ -3,7 +3,7 @@ import { Fragment, useEffect, type ReactNode } from 'react'
 // Shared pieces for the lesson screens: one way to set code inside prose, one
 // way to colour VEX, one primary button.
 
-const CODE_PILL = 'font-mono text-[0.9em] bg-[#1C0809] text-vex-text rounded-sm px-1.5 py-px'
+const CODE_PILL = 'font-mono text-[0.9em] bg-[#2A2627] text-vex-text rounded-sm px-1.5 py-px'
 
 /** `code` and **bold** inside a line of prose. */
 export function Rich({ text }: { text: string }) {
@@ -13,6 +13,30 @@ export function Rich({ text }: { text: string }) {
       {parts.map((p, i) => {
         if (p.startsWith('`') && p.endsWith('`')) return <code key={i} className={CODE_PILL}>{p.slice(1, -1)}</code>
         if (p.startsWith('**') && p.endsWith('**')) return <strong key={i} className="font-semibold text-vex-text">{p.slice(2, -2)}</strong>
+        return <Fragment key={i}>{p}</Fragment>
+      })}
+    </>
+  )
+}
+
+const CODE_TOKEN = /(`[^`]+`|@?[A-Za-z_]\w*\([^)]*\)|@\w+|\{\})/g
+
+/**
+ * Prose whose code needs no backticks: calls like chf("amp"), attributes like
+ * @Cd and {} are picked out and set in the mono. Used by the step lessons.
+ */
+export function AutoCode({ text, pill = true }: { text: string; pill?: boolean }) {
+  const parts = text.split(CODE_TOKEN)
+  return (
+    <>
+      {parts.map((p, i) => {
+        if (!p) return null
+        if (i % 2 === 1) {
+          const code = p.replace(/`/g, '')
+          return pill
+            ? <code key={i} className={CODE_PILL}>{code}</code>
+            : <code key={i} className="font-mono text-[0.92em] text-vex-text-secondary">{code}</code>
+        }
         return <Fragment key={i}>{p}</Fragment>
       })}
     </>
@@ -65,27 +89,39 @@ export function CapsTitle({ text, className = '' }: { text: string; className?: 
   )
 }
 
-const KEYWORDS = new Set(['int', 'float', 'vector', 'vector2', 'vector4', 'matrix', 'matrix3', 'string', 'if', 'else', 'for', 'foreach', 'while', 'do', 'return', 'break', 'continue', 'export', 'function', 'void'])
+// Houdini's VEX editor palette, by role (rounded, not copied to the digit).
+const SYN = {
+  plain: '#C2C4C9',
+  string: '#7FAE7E',
+  comment: '#7E8188',
+  fn: '#8E8EC8',
+  type: '#96D2EA',
+  keyword: '#6A9CC4',
+  number: '#EBBE55',
+  variable: '#C895CC',
+}
+const TYPES = new Set(['int', 'float', 'vector', 'vector2', 'vector4', 'matrix', 'matrix2', 'matrix3', 'string', 'void', 'dict'])
+const KEYWORDS = new Set(['if', 'else', 'for', 'foreach', 'while', 'do', 'return', 'break', 'continue', 'export', 'const', 'function'])
 
 /** One line of VEX in Houdini's editor colours. */
 export function VexLine({ line }: { line: string }) {
-  const trimmed = line.trimStart()
-  if (trimmed.startsWith('//')) return <span className="text-[#6E6E6E] italic">{line}</span>
-  const parts = line.split(/(\/\/.*$|"[^"]*"|[a-z]?@\w+|\b\d+\.?\d*\b|\b[A-Za-z_]\w*\b)/g)
+  if (line.trimStart().startsWith('//')) return <span style={{ color: SYN.comment }}>{line}</span>
+  const parts = line.split(/(\/\/.*$|"[^"]*"|[a-z0-9]?@\w+|\b\d*\.?\d+\b|\b[A-Za-z_]\w*\b)/g)
   return (
     <>
       {parts.map((p, i) => {
         if (!p) return null
-        if (p.startsWith('//')) return <span key={i} className="text-[#6E6E6E] italic">{p}</span>
-        if (p.startsWith('"')) return <span key={i} className="text-[#E8A06A]">{p}</span>
-        if (/^[a-z]?@\w+$/.test(p)) return <span key={i} className="text-vex-yellow">{p}</span>
-        if (/^\d/.test(p)) return <span key={i} className="text-vex-yellow">{p}</span>
-        if (KEYWORDS.has(p)) return <span key={i} className="text-vex-blue">{p}</span>
-        // A name followed by "(" is a call: the next piece starts with it.
-        if (/^[A-Za-z_]\w*$/.test(p) && /^\s*\(/.test(parts[i + 1] ?? '')) {
-          return <span key={i} className="text-vex-purple">{p}</span>
-        }
-        return <Fragment key={i}>{p}</Fragment>
+        const c =
+          p.startsWith('//') ? SYN.comment
+          : p.startsWith('"') ? SYN.string
+          : /^[a-z0-9]?@\w+$/.test(p) ? SYN.variable
+          : /^\.?\d/.test(p) ? SYN.number
+          : TYPES.has(p) ? SYN.type
+          : KEYWORDS.has(p) ? SYN.keyword
+          // A name followed by "(" is a call: the next piece starts with it.
+          : /^[A-Za-z_]\w*$/.test(p) && /^\s*\(/.test(parts[i + 1] ?? '') ? SYN.fn
+          : null
+        return c ? <span key={i} style={{ color: c }}>{p}</span> : <Fragment key={i}>{p}</Fragment>
       })}
     </>
   )
@@ -93,7 +129,7 @@ export function VexLine({ line }: { line: string }) {
 
 export function VexBlock({ code, className = '' }: { code: string; className?: string }) {
   return (
-    <pre className={`m-0 bg-vex-surface rounded px-5 py-4 font-mono text-[14px] leading-[1.8] text-[#E8E2E2] overflow-x-auto ${className}`}>
+    <pre className={`m-0 bg-[#1B1919] rounded px-6 py-5 font-mono text-[15px] 2xl:text-[16px] leading-[1.8] text-[#C2C4C9] overflow-x-auto ${className}`}>
       {code.split('\n').map((l, i) => <div key={i}><VexLine line={l} /></div>)}
     </pre>
   )

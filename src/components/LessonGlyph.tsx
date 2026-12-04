@@ -8,7 +8,7 @@ const DRAWN: Record<string, (dim: boolean) => ReactNode> = {
   // A wrangle node: input on top, output below.
   intro: dim => (
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="3.5" r="2" fill={dim ? '#5C3C3E' : '#9E8384'} />
+      <circle cx="12" cy="3.5" r="2" fill={dim ? '#544D4E' : '#948D8E'} />
       <rect x="4" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
       <path d="M8 12h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="12" cy="20.5" r="2" fill="currentColor" />

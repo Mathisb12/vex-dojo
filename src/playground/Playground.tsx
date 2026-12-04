@@ -4,7 +4,7 @@ import { PointCloudViewer } from '../visualization/PointCloudViewer'
 import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evaluator'
 import { detectChannelParams, referencesTime } from '../interpreter/channels'
 import { VEX_SIGNATURES } from '../interpreter/signatures'
-import { registerVexEditorFeatures } from '../components/vexMonacoLanguage'
+import { CARET_OPTIONS, registerVexEditorFeatures } from '../components/vexMonacoLanguage'
 import { ChannelSliders } from '../components/ChannelSliders'
 import type { PointShape } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
@@ -159,12 +159,13 @@ export function Playground() {
               </div>
               <Editor
                 height="300px"
-                defaultLanguage="cpp"
+                defaultLanguage="vex"
                 value={code}
                 onChange={v => { setCode(v ?? ''); setActiveRecipe(null) }}
                 beforeMount={registerVexEditorFeatures}
                 theme="vex-houdini"
                 options={{
+                  ...CARET_OPTIONS,
                   fontSize: 13,
                   fontFamily: 'IBM Plex Mono, ui-monospace, monospace',
                   minimap: { enabled: false },

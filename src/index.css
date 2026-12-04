@@ -7,7 +7,7 @@
 }
 
 body {
-  background-color: #0A0203;
+  background-color: #141313;
   color: #FFFFFF;
   font-family: 'Inter Tight', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -18,9 +18,9 @@ body {
   width: 6px;
   height: 6px;
 }
-::-webkit-scrollbar-track { background: #0A0203; }
-::-webkit-scrollbar-thumb { background: #331113; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #5C3C3E; }
+::-webkit-scrollbar-track { background: #141313; }
+::-webkit-scrollbar-thumb { background: #353031; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #544D4E; }
 
 @keyframes slideIn {
   from { opacity: 0; transform: translateY(8px); }
@@ -56,3 +56,32 @@ body {
   width: max(100%, 44px);
   height: max(100%, 44px);
 }
+
+/* Parameter sliders: a 4px track filled in red up to a white thumb. */
+.vex-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+.vex-range:focus { outline: none; }
+.vex-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #FF5A67 0 var(--pct), #3A3536 var(--pct) 100%);
+}
+.vex-range::-moz-range-track { height: 4px; border-radius: 2px; background: #3A3536; }
+.vex-range::-moz-range-progress { height: 4px; border-radius: 2px; background: #FF5A67; }
+.vex-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: none;
+}
+.vex-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: none; }
+.vex-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(255, 90, 103, 0.45); }
+.vex-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(255, 90, 103, 0.45); }

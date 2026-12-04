@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { useLang } from '../i18n/LanguageContext'
+import { AxisGizmo, VIEWPORT_BG, makeFloorGrid, placeHoudiniCamera, updateGizmo } from './houdiniViewport'
 
 interface Props {
   // Raw text the player typed for each component — kept as strings so we
@@ -23,6 +24,7 @@ function parseComponent(raw: string): number {
 export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
   const { t } = useLang()
   const mountRef = useRef<HTMLDivElement>(null)
+  const gizmoRef = useRef<SVGSVGElement>(null)
   const stateRef = useRef<{
     renderer: THREE.WebGLRenderer
     camera: THREE.PerspectiveCamera
@@ -39,24 +41,26 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(el.clientWidth, height)
-    renderer.setClearColor(0x05070a, 1)
+    renderer.setClearColor(0x000000, 0)
     el.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(55, el.clientWidth / height, 0.01, 100)
-    camera.position.set(2.2, 1.7, 2.6)
+    const camera = new THREE.PerspectiveCamera(50, el.clientWidth / height, 0.01, 200)
+    const target = placeHoudiniCamera(camera, new THREE.Vector3(0, 0.3, 0))
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.08
     controls.minDistance = 1
     controls.maxDistance = 12
+    controls.target.copy(target)
 
-    // 4 units wide, 4 divisions → each grid cell is exactly 1 unit
-    const grid = new THREE.GridHelper(4, 4, 0x30363d, 0x1e2530)
+    // Each grid cell is exactly 1 unit, so the vector can be read off the floor.
+    const grid = makeFloorGrid()
     scene.add(grid)
 
-    // Reference X/Y/Z axes as colored arrows from the origin
+    // Reference X/Y/Z axes from the origin: here they are the lesson, not
+    // decoration, so they stay (the corner gizmo shows the view's orientation).
     const mkAxis = (dir: THREE.Vector3, color: number) =>
       new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), AXIS_LEN, color, 0.12, 0.06)
     scene.add(mkAxis(new THREE.Vector3(1, 0, 0), 0xFF453A))
@@ -74,6 +78,7 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
     const animate = () => {
       animId = requestAnimationFrame(animate)
       controls.update()
+      updateGizmo(gizmoRef.current, camera)
       renderer.render(scene, camera)
     }
     animate()
@@ -93,6 +98,8 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
       cancelAnimationFrame(animId)
       ro.disconnect()
       controls.dispose()
+      grid.geometry.dispose()
+      ;(grid.material as THREE.Material).dispose()
       renderer.dispose()
       el.removeChild(renderer.domElement)
       stateRef.current = null
@@ -118,15 +125,11 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
   const fmt = (raw: string) => (raw.trim() === '' ? '?' : raw.trim())
 
   return (
-    <div className="relative rounded overflow-hidden border border-vex-border bg-vex-bg">
+    <div className="relative rounded overflow-hidden" style={{ background: VIEWPORT_BG }}>
       <div ref={mountRef} style={{ width: '100%', height }} />
-      <div className="absolute bottom-2 left-3 text-vex-muted text-xs font-mono pointer-events-none">
+      <AxisGizmo svgRef={gizmoRef} />
+      <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
         {t('fill.vectorLabel')} {`{${fmt(xRaw)}, ${fmt(yRaw)}, ${fmt(zRaw)}}`}
-      </div>
-      <div className="absolute top-2 right-3 flex gap-2 text-xs font-mono pointer-events-none">
-        <span className="text-red-400">X</span>
-        <span className="text-green-400">Y</span>
-        <span className="text-blue-400">Z</span>
       </div>
     </div>
   )

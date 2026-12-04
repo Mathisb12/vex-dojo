@@ -405,9 +405,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     codeLines: [
       '// height est une variable : les accolades ne compileront pas ici.',
       'float height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
-      '@Cd = ___(height, 0.0, 1.0 - ___);',
+      '@Cd = ___(___, 0.0, 1.0 - height);',
     ],
-    hints: ['La fonction qui construit un vecteur à partir de variables', 'La variable déclarée à la ligne du dessus'],
+    hints: ['La fonction qui construit un vecteur à partir de variables', 'Le canal rouge : la hauteur calculée à la ligne du dessus'],
     explanation: '`set(height, 0.0, 1.0 - height)` — la première et la troisième case contiennent une variable et un calcul, donc les accolades sont exclues. Les points du bas ressortent bleus, ceux du haut rouges.',
   },
   // ── intro ──
@@ -486,6 +486,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
       'vector up = {___, ___, ___};',
     ],
     hints: ['Valeur sur l\'axe X', 'Valeur sur l\'axe Y — c\'est la direction "haut"', 'Valeur sur l\'axe Z'],
+    altNotes: ["Ça pointe bien vers le haut : n'importe quel Y positif fonctionne. Sa longueur n'est pas 1, en revanche. `{0, 1, 0}` est la version de longueur 1, celle qu'on veut quand on n'a besoin que d'une direction (un vecteur up, une normale)."],
     explanation: 'En 3D, l\'axe Y est "le haut". Un vecteur unitaire pointant vers le haut est `{0, 1, 0}` — zéro sur X et Z, un sur Y.',
   },
   'var-9': {

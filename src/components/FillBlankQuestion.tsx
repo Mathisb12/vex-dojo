@@ -121,7 +121,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
   }, [previewCode, hasPreview, chValues])
 
   const codeBlock = (
-    <div className="bg-vex-surface rounded px-5 py-4 font-mono text-[14px] text-[#E8E2E2] overflow-x-auto">
+    <div className="bg-[#1B1919] rounded px-6 py-5 font-mono text-[15px] 2xl:text-[16px] leading-[1.9] text-[#C2C4C9] overflow-x-auto">
       {exercise.codeLines.map((line, lineIdx) => {
         const blanksBeforeLine = exercise.codeLines
           .slice(0, lineIdx)
@@ -158,9 +158,10 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
                     }}
                     style={{ width: `${Math.max(4, widestAnswer(exercise.answers[idx]) + 3)}ch` }}
                     className={[
-                      'inline-block text-center font-mono text-[14px] px-1 py-0.5 mx-1 rounded-sm border',
-                      'bg-vex-bg focus:outline-none',
-                      isCorrect === null ? 'border-vex-border focus:border-vex-text text-vex-text' :
+                      'inline-block text-center font-mono text-[15px] 2xl:text-[16px] px-1.5 py-0.5 mx-1 rounded-sm border',
+                      'bg-vex-bg focus:outline-none caret-white',
+                      // The blank you are typing in lights up, so you never lose your place.
+                      isCorrect === null ? 'border-vex-border focus:border-vex-text focus:bg-[#292626] focus:shadow-[0_0_0_2px_rgba(255,255,255,0.12)] text-vex-text' :
                       isCorrect ? 'border-vex-green text-vex-green bg-vex-green-dim' : 'border-vex-red text-vex-red bg-vex-red-dim',
                     ].join(' ')}
                     placeholder="?"
@@ -178,36 +179,22 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
   )
 
   return (
-    <div className={`${hasPreview || hasVectorPreview ? 'max-w-5xl' : 'max-w-[680px] 2xl:max-w-[760px]'} mx-auto pt-8 sm:pt-14 pb-12 flex flex-col gap-6`}>
+    <div className={`${hasPreview || hasVectorPreview ? 'max-w-[1180px] 2xl:max-w-[1320px]' : 'max-w-[760px] xl:max-w-[840px] 2xl:max-w-[940px]'} mx-auto pt-8 sm:pt-14 pb-12 flex flex-col gap-6`}>
       <div>
         <Eyebrow>{t('lesson.fill')}</Eyebrow>
-        <h1 className="m-0 text-[24px] sm:text-[30px] 2xl:text-[34px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty"><Rich text={exercise.title} /></h1>
+        <h1 className="m-0 text-[26px] sm:text-[34px] 2xl:text-[40px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty"><Rich text={exercise.title} /></h1>
       </div>
 
       {/* Code block — with live 3D preview or vector arrow side-by-side when available */}
       {hasPreview ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {codeBlock}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('viewer.title3d')}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-vex-green animate-pulse-fast" />
-              <span className="text-[10px] font-mono text-vex-muted uppercase">{t('viewer.live')}</span>
-            </div>
-            <PointCloudViewer points={previewPoints} height={260} />
-          </div>
+          <PointCloudViewer points={previewPoints} height={340} />
         </div>
       ) : hasVectorPreview ? (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {codeBlock}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono uppercase tracking-widest text-vex-muted">{t('viewer.title3d')}</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-vex-green animate-pulse-fast" />
-              <span className="text-[10px] font-mono text-vex-muted uppercase">{t('viewer.live')}</span>
-            </div>
-            <VectorArrowViewer xRaw={answers[0] ?? ''} yRaw={answers[1] ?? ''} zRaw={answers[2] ?? ''} height={260} />
-          </div>
+          <VectorArrowViewer xRaw={answers[0] ?? ''} yRaw={answers[1] ?? ''} zRaw={answers[2] ?? ''} height={340} />
         </div>
       ) : (
         codeBlock
@@ -226,7 +213,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
       <div className="flex flex-col gap-2">
         <button
           onClick={() => setShowHints(s => !s)}
-          className="self-start min-h-[36px] text-[13px] text-vex-muted hover:text-vex-text bg-vex-surface hover:bg-vex-panel-2 rounded px-3 transition-colors"
+          className="self-start min-h-[36px] text-[13px] font-medium text-vex-text-secondary hover:text-vex-text bg-vex-button hover:bg-vex-button-hover rounded px-3.5 transition-colors"
         >
           {showHints ? t('fill.hideHints') : t('fill.showHints')}
         </button>

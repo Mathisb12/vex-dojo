@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { ConvexGeometry } from 'three/examples/jsm/geometries/ConvexGeometry.js'
 import type { PointAttrs } from '../interpreter/evaluator'
 import { useLang } from '../i18n/LanguageContext'
+import { AxisGizmo, VIEWPORT_BG, makeFloorGrid, placeHoudiniCamera, updateGizmo } from './houdiniViewport'
 
 interface Props {
   points: PointAttrs[]
@@ -42,6 +43,7 @@ function makeDotTexture(): THREE.Texture {
 export function PointCloudViewer({ points, height = 320, showSurface = false, fill = false, shiftX = 0 }: Props) {
   const { t } = useLang()
   const mountRef = useRef<HTMLDivElement>(null)
+  const gizmoRef = useRef<SVGSVGElement>(null)
   const stateRef = useRef<{
     renderer: THREE.WebGLRenderer
     scene: THREE.Scene
@@ -71,11 +73,8 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
 
     const scene = new THREE.Scene()
 
-    const camera = new THREE.PerspectiveCamera(60, sizeOf()[0] / sizeOf()[1], 0.01, 100)
-    // Houdini's default perspective: up and to the side, looking down at the
-    // origin, so the floor grid reads as a floor instead of a line.
-    camera.position.set(2.3, 1.7, 3.1)
-    camera.lookAt(0, 0, 0)
+    const camera = new THREE.PerspectiveCamera(50, sizeOf()[0] / sizeOf()[1], 0.01, 200)
+    const target = placeHoudiniCamera(camera)
     const applyShift = (w: number, h: number) => {
       if (shiftX > 0 && w > shiftX * 2) camera.setViewOffset(w, h, -shiftX / 2, 0, w, h)
       else camera.clearViewOffset()
@@ -87,14 +86,11 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
     controls.dampingFactor = 0.08
     controls.minDistance = 0.5
     controls.maxDistance = 20
+    controls.target.copy(target)
 
-    // Grid helper — sits at y=0, the true world origin
-    const grid = new THREE.GridHelper(12, 30, 0x3a4048, 0x1c2026)
+    // Floor at y=0, the true world origin, fading out towards the horizon.
+    const grid = makeFloorGrid()
     scene.add(grid)
-
-    // Axes
-    const axes = new THREE.AxesHelper(0.4)
-    scene.add(axes)
 
     // Points
     const geometry = new THREE.BufferGeometry()
@@ -146,6 +142,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
     const animate = () => {
       animId = requestAnimationFrame(animate)
       controls.update()
+      updateGizmo(gizmoRef.current, camera)
       renderer.render(scene, camera)
     }
     animate()
@@ -170,6 +167,8 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
       controls.dispose()
       renderer.dispose()
       geometry.dispose()
+      grid.geometry.dispose()
+      ;(grid.material as THREE.Material).dispose()
       pointsMaterial.dispose()
       dot.dispose()
       if (surfaceMesh) {
@@ -236,11 +235,12 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
     <div
       className={fill
         ? 'relative w-full h-full'
-        : 'relative rounded overflow-hidden border border-vex-border-soft'}
-      // Houdini's viewport: near-black, a touch of blue at the horizon.
-      style={{ background: 'linear-gradient(180deg, #000000 0%, #05080c 55%, #0b1119 100%)' }}
+        : 'relative rounded overflow-hidden'}
+      style={{ background: VIEWPORT_BG }}
     >
       <div ref={mountRef} style={fill ? { width: '100%', height: '100%' } : { width: '100%', height }} />
+      {/* Beside the floating panel when there is one, as in the design. */}
+      <AxisGizmo svgRef={gizmoRef} left={shiftX > 0 ? shiftX + 16 : 14} />
       <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
         {points.length} points · {t('viewer.controls')}
       </div>

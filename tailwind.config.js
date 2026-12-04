@@ -8,25 +8,27 @@ export default {
         mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
-        // A near-black with a red warmth. The ladder steps by perceived
-        // lightness so each surface reads apart from the one under it.
+        // Warm greys with the faintest red in them: the red belongs to the
+        // accent, not to the surfaces, so text and cards read cleanly. The
+        // ladder steps by perceived lightness, each surface apart from the
+        // one under it.
         vex: {
-          bg: '#0A0203',
-          surface: '#130505',
-          border: '#331113',
-          'border-soft': '#220A0C',
-          'border-faint': '#1A0607',
+          bg: '#141313',
+          surface: '#1E1B1C',
+          border: '#353031',
+          'border-soft': '#2A2627',
+          'border-faint': '#1F1C1D',
           // The accent. Kept under its old name so every component follows;
           // it is Houdini's red now, not orange.
           orange: '#FF5A67',
-          'orange-dim': '#2A0E10',
+          'orange-dim': '#2E2A2B',
           'orange-dark': '#C41E2B',
           'orange-light': '#FF7B85',
           green: '#32D74B',
           'green-dim': '#0C2414',
           'green-dark': '#28B83F',
           red: '#FF453A',
-          'red-dim': '#2A080B',
+          'red-dim': '#331517',
           blue: '#7FB2F0',
           'blue-light': '#A8CBF0',
           purple: '#C792EA',
@@ -34,17 +36,20 @@ export default {
           'purple-light': '#DDB8F5',
           yellow: '#E8C547',
           text: '#FFFFFF',
-          'text-secondary': '#D9C8C9',
-          muted: '#B8A0A1',
-          'muted-2': '#9E8384',
-          'muted-3': '#9E8384',
-          'muted-4': '#5C3C3E',
-          'muted-5': '#3A2224',
+          'text-secondary': '#D8D3D3',
+          muted: '#ADA6A7',
+          'muted-2': '#948D8E',
+          'muted-3': '#948D8E',
+          'muted-4': '#544D4E',
+          'muted-5': '#3A3536',
           // editor/panel surfaces, darkest first
-          panel: '#0F0304',
-          'panel-2': '#170607',
-          editor: '#070102',
-          'editor-2': '#050101',
+          panel: '#191717',
+          'panel-2': '#1B1919',
+          editor: '#100F0F',
+          'editor-2': '#0F0E0E',
+          // Secondary buttons: a grey block, lighter than the card it sits on.
+          button: '#2E2A2B',
+          'button-hover': '#3A3536',
         },
       },
       borderRadius: {

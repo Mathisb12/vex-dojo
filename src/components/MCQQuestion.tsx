@@ -70,9 +70,9 @@ export function MCQQuestion({ exercise, onComplete }: Props) {
   const handleContinue = () => onComplete(exercise.xp, !missed)
 
   return (
-    <div className={`max-w-[680px] 2xl:max-w-[760px] mx-auto pt-8 sm:pt-14 pb-12 flex flex-col ${shake ? 'animate-[shake_0.4s_ease]' : ''}`}>
+    <div className={`max-w-[760px] xl:max-w-[840px] 2xl:max-w-[940px] mx-auto pt-8 sm:pt-14 pb-12 flex flex-col ${shake ? 'animate-[shake_0.4s_ease]' : ''}`}>
       <Eyebrow>{t('lesson.question')}</Eyebrow>
-      <h1 className="m-0 mb-7 text-[24px] sm:text-[30px] 2xl:text-[34px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty">
+      <h1 className="m-0 mb-7 text-[26px] sm:text-[34px] 2xl:text-[40px] font-bold leading-[1.25] tracking-[-0.015em] text-pretty">
         <Rich text={exercise.title} />
       </h1>
 
@@ -86,11 +86,13 @@ export function MCQQuestion({ exercise, onComplete }: Props) {
             : isWrong
               ? 'bg-vex-red-dim shadow-[inset_0_0_0_1.5px_#FF453A]'
               : answered
-                ? 'bg-vex-surface'
-                : 'bg-vex-surface hover:bg-vex-panel-2 hover:shadow-[inset_0_0_0_1px_#5C3C3E] cursor-pointer'
+                ? 'bg-[#1B1919]'
+                // A choice has to read as a thing you press: lifted off the
+                // background and outlined, brighter again under the pointer.
+                : 'bg-[#221F20] shadow-[inset_0_0_0_1px_#332E2F] hover:bg-[#2C2829] hover:shadow-[inset_0_0_0_1px_#5A5354] cursor-pointer'
           const key = isRight
             ? 'bg-vex-green text-vex-bg'
-            : isWrong ? 'bg-vex-red text-vex-bg' : 'bg-[#220A0C] text-vex-muted-2'
+            : isWrong ? 'bg-vex-red text-vex-bg' : 'bg-[#332E2F] text-vex-text-secondary'
           // "{1, 1, 1} — the value fills all three": code, then a gloss.
           const [head, ...rest] = choice.text.split(' — ')
           const gloss = rest.join(' — ')
@@ -100,12 +102,12 @@ export function MCQQuestion({ exercise, onComplete }: Props) {
               key={idx}
               onClick={() => handleSelect(idx)}
               disabled={answered || isWrong}
-              className={`w-full flex items-center gap-4 min-h-[60px] px-5 py-3 rounded text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${shell}`}
+              className={`w-full flex items-center gap-4 min-h-[66px] px-6 py-3.5 rounded text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${shell}`}
             >
               <span className={`w-[26px] h-[26px] rounded-sm font-mono text-[13px] font-semibold flex items-center justify-center flex-shrink-0 ${key}`}>
                 {idx + 1}
               </span>
-              <span className={`flex-1 min-w-0 text-[16px] ${faded ? 'text-vex-muted-2' : 'text-vex-text'}`}>
+              <span className={`flex-1 min-w-0 text-[17px] 2xl:text-[18px] ${faded ? 'text-vex-muted-2' : 'text-vex-text'}`}>
                 {code ? <span className="font-mono">{head.replace(/`/g, '')}</span> : <Rich text={head} />}
                 {gloss && <span className={faded ? '' : 'text-vex-muted'}> — <Rich text={gloss} /></span>}
               </span>

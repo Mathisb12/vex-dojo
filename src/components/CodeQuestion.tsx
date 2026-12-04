@@ -5,7 +5,7 @@ import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evalu
 import { detectChannelParams, referencesTime } from '../interpreter/channels'
 import type { CodeExercise } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
-import { registerVexEditorFeatures } from './vexMonacoLanguage'
+import { CARET_OPTIONS, registerVexEditorFeatures } from './vexMonacoLanguage'
 import { Eyebrow, PrimaryButton, Rich } from './LessonText'
 import { ChannelSliders } from './ChannelSliders'
 
@@ -157,7 +157,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
   // object in what is left.
   const [wide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
 
-  const ghost = 'inline-flex items-center justify-center min-h-[40px] px-3.5 rounded bg-vex-surface text-[13px] font-medium text-vex-muted hover:text-vex-text hover:bg-vex-panel-2 transition-colors'
+  const ghost = 'inline-flex items-center justify-center min-h-[40px] px-3.5 rounded bg-vex-button text-[13px] font-medium text-vex-text-secondary hover:text-vex-text hover:bg-vex-button-hover transition-colors'
 
   // The viewport is the ground and the wrangle floats on it, the way a DCC
   // works: nothing sits half-empty beside the result. Under lg the two stack.
@@ -178,19 +178,19 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
         <div className="mx-4 rounded overflow-hidden border border-vex-border-soft flex-shrink-0">
           <Editor
             height="240px"
-            defaultLanguage="cpp"
+            defaultLanguage="vex"
             value={code}
             onChange={v => setCode(v ?? '')}
             beforeMount={registerVexEditorFeatures}
             theme="vex-houdini"
             options={{
+              ...CARET_OPTIONS,
               fontSize: 13,
               fontFamily: 'IBM Plex Mono, ui-monospace, monospace',
               minimap: { enabled: false },
               lineNumbers: 'on',
               scrollBeyondLastLine: false,
               wordWrap: 'on',
-              renderLineHighlight: 'line',
               padding: { top: 10, bottom: 10 },
               tabSize: 4,
               quickSuggestions: { other: true, comments: false, strings: false },
@@ -258,7 +258,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
 
       {/* Sliders float on the right, like a parameter pane */}
       {(allParams.length > 0 || usesTime) && (
-        <div className="relative lg:absolute lg:right-4 lg:top-4 lg:w-[300px] lg:max-h-[calc(100%-2rem)] overflow-y-auto">
+        <div className="relative lg:absolute lg:right-4 lg:top-4 lg:w-[300px] lg:max-h-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden">
           <ChannelSliders
             params={allParams}
             values={chValues}

@@ -137,7 +137,7 @@ function LessonPlayer({
       {celebrating && (
         <div className="fixed inset-0 pointer-events-none flex items-center justify-center z-50">
           <div className="w-16 h-16 rounded-full bg-vex-green flex items-center justify-center animate-pop">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0A0203" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#141313" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
           </div>
         </div>
       )}

@@ -4,6 +4,23 @@ type MonacoNamespace = typeof import('monaco-editor')
 
 let registered = false
 
+export const VEX = 'vex'
+
+/**
+ * Where you are typing has to be obvious: a 3px blinking caret, a current
+ * line you can actually see, and no white cursor mark in the right-hand ruler
+ * (it read as a second caret).
+ */
+export const CARET_OPTIONS = {
+  cursorWidth: 3,
+  cursorBlinking: 'phase',
+  cursorSmoothCaretAnimation: 'on',
+  renderLineHighlight: 'line',
+  overviewRulerLanes: 0,
+  overviewRulerBorder: false,
+  hideCursorInOverviewRuler: true,
+} as const
+
 const ATTRS = [
   { name: '@P', doc: 'Position (vector).' },
   { name: '@Cd', doc: 'Diffuse color (vector) — X=red, Y=green, Z=blue.' },
@@ -44,43 +61,78 @@ export function registerVexEditorFeatures(monaco: MonacoNamespace) {
   if (registered) return
   registered = true
 
-  // Houdini's own editor colours: blue keywords, yellow numbers and
-  // attributes, grey comments, on the near-black of the app.
+  // VEX gets its own tokenizer rather than borrowing C++'s: C++ has no idea
+  // that @Cd is an attribute or that vector is a type, so it coloured them
+  // like numbers and plain words.
+  monaco.languages.register({ id: VEX })
+  monaco.languages.setLanguageConfiguration(VEX, {
+    comments: { lineComment: '//', blockComment: ['/*', '*/'] },
+    brackets: [['{', '}'], ['[', ']'], ['(', ')']],
+    autoClosingPairs: [
+      { open: '{', close: '}' }, { open: '[', close: ']' }, { open: '(', close: ')' },
+      { open: '"', close: '"', notIn: ['string'] },
+    ],
+  })
+  monaco.languages.setMonarchTokensProvider(VEX, {
+    tokenizer: {
+      root: [
+        [/\/\/.*$/, 'comment'],
+        [/\/\*/, 'comment', '@comment'],
+        [/"([^"\\]|\\.)*"/, 'string'],
+        [/[a-z0-9]?@[A-Za-z_]\w*/, 'variable'],
+        [/\b(int|float|vector|vector2|vector4|matrix|matrix2|matrix3|string|void|dict)\b/, 'type'],
+        [/\b(if|else|for|foreach|while|do|return|break|continue|export|const|function)\b/, 'keyword'],
+        [/[A-Za-z_]\w*(?=\s*\()/, 'function'],
+        [/[A-Za-z_]\w*/, 'identifier'],
+        [/\d*\.\d+([eE][-+]?\d+)?|\d+\.?\d*([eE][-+]?\d+)?/, 'number'],
+      ],
+      comment: [
+        [/[^/*]+/, 'comment'],
+        [/\*\//, 'comment', '@pop'],
+        [/[/*]/, 'comment'],
+      ],
+    },
+  })
+
+  // Houdini's own editor colours, by role.
   monaco.editor.defineTheme('vex-houdini', {
     base: 'vs-dark',
     inherit: true,
     rules: [
-      { token: 'keyword', foreground: '7FB2F0' },
-      { token: 'type', foreground: '7FB2F0' },
-      { token: 'number', foreground: 'E8C547' },
-      { token: 'number.float', foreground: 'E8C547' },
-      { token: 'string', foreground: 'E8A06A' },
-      { token: 'comment', foreground: '6E6E6E', fontStyle: 'italic' },
-      { token: 'annotation', foreground: 'E8C547' },
-      { token: 'identifier', foreground: 'E8E2E2' },
-      { token: 'delimiter', foreground: 'B8A0A1' },
+      { token: '', foreground: 'C2C4C9' },
+      { token: 'identifier', foreground: 'C2C4C9' },
+      { token: 'comment', foreground: '7E8188' },
+      { token: 'string', foreground: '7FAE7E' },
+      { token: 'variable', foreground: 'C895CC' },
+      { token: 'type', foreground: '96D2EA' },
+      { token: 'keyword', foreground: '6A9CC4' },
+      { token: 'function', foreground: '8E8EC8' },
+      { token: 'number', foreground: 'EBBE55' },
     ],
     colors: {
-      'editor.background': '#070102',
-      'editor.foreground': '#E8E2E2',
-      'editorLineNumber.foreground': '#5C3C3E',
-      'editorLineNumber.activeForeground': '#B8A0A1',
-      'editor.lineHighlightBackground': '#130505',
+      'editor.background': '#1B1919',
+      'editor.foreground': '#C2C4C9',
+      'editorLineNumber.foreground': '#5A5858',
+      'editorLineNumber.activeForeground': '#9A9898',
+      'editor.lineHighlightBackground': '#292626',
       'editor.lineHighlightBorder': '#00000000',
       'editor.selectionBackground': '#5C1A2066',
       'editorCursor.foreground': '#FFFFFF',
-      'editorIndentGuide.background': '#1A0607',
-      'editorWidget.background': '#130505',
-      'editorWidget.border': '#331113',
-      'editorSuggestWidget.background': '#130505',
-      'editorSuggestWidget.border': '#331113',
-      'editorSuggestWidget.selectedBackground': '#2A0E10',
-      'editorHoverWidget.background': '#130505',
-      'editorHoverWidget.border': '#331113',
+      'editorBracketMatch.background': '#00000000',
+      'editorBracketMatch.border': '#5A5858',
+      'editorIndentGuide.background': '#2B2828',
+      'editorWidget.background': '#1E1B1C',
+      'editorWidget.border': '#353031',
+      'editorSuggestWidget.background': '#1E1B1C',
+      'editorSuggestWidget.border': '#353031',
+      'editorSuggestWidget.selectedBackground': '#2E2A2B',
+      'editorHoverWidget.background': '#1E1B1C',
+      'editorHoverWidget.border': '#353031',
+      'editorError.foreground': '#E14640',
     },
   })
 
-  monaco.languages.registerSignatureHelpProvider('cpp', {
+  monaco.languages.registerSignatureHelpProvider(VEX, {
     signatureHelpTriggerCharacters: ['(', ','],
     signatureHelpRetriggerCharacters: [')'],
     provideSignatureHelp(model, position) {
@@ -112,7 +164,7 @@ export function registerVexEditorFeatures(monaco: MonacoNamespace) {
     },
   })
 
-  monaco.languages.registerCompletionItemProvider('cpp', {
+  monaco.languages.registerCompletionItemProvider(VEX, {
     triggerCharacters: ['@'],
     provideCompletionItems(model, position) {
       const word = model.getWordUntilPosition(position)
@@ -153,7 +205,7 @@ export function registerVexEditorFeatures(monaco: MonacoNamespace) {
     },
   })
 
-  monaco.languages.registerHoverProvider('cpp', {
+  monaco.languages.registerHoverProvider(VEX, {
     provideHover(model, position) {
       const word = model.getWordAtPosition(position)
       if (!word) return null

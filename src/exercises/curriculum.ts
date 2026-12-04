@@ -1,5 +1,6 @@
 import type { Module, Lesson, Exercise, LearnCard } from './types'
 import { FR_MODULES, FR_LESSONS, FR_LEARN_CARDS, FR_EXERCISES } from './curriculum.fr'
+import { expandLearnCards } from './learnSteps'
 
 export const CURRICULUM: Module[] = [
   // ══════════════════════════════════════════════════════════════════════════
@@ -293,6 +294,12 @@ export const CURRICULUM: Module[] = [
               'vector up = {___, ___, ___};',
             ],
             answers: ['0', '1', '0'],
+            // {0, 2, 0} points up just as well; it is only longer. Marking it
+            // wrong would be marking a correct answer wrong.
+            altAnswers: [{
+              answers: ['0', { min: 1e-6, max: 1e9 }, '0'],
+              note: 'That points up too: any positive Y does. Its length is not 1, though. `{0, 1, 0}` is the length-1 version, the one you want when all you need is a direction (an up vector, a normal).',
+            }],
             hints: ['X axis value', 'Y axis value — this is the "up" direction', 'Z axis value'],
             explanation: 'In 3D, the Y axis is "up". A unit vector pointing up is `{0, 1, 0}` — zero on X and Z, one on Y.',
             vectorPreview: true,
@@ -333,10 +340,10 @@ export const CURRICULUM: Module[] = [
             codeLines: [
               '// height is a variable, so braces will not compile here.',
               'float height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
-              '@Cd = ___(height, 0.0, 1.0 - ___);',
+              '@Cd = ___(___, 0.0, 1.0 - height);',
             ],
             answers: ['set', 'height'],
-            hints: ['The function that builds a vector from variables', 'The variable declared on the line above'],
+            hints: ['The function that builds a vector from variables', 'The red channel: the height computed on the line above'],
             explanation: '`set(height, 0.0, 1.0 - height)` — the first and third slots hold a variable and an expression, so braces are out. Low points come out blue, high points come out red.',
             pointShape: 'sphere',
             pointCount: 300,
@@ -3039,11 +3046,15 @@ function localizeLesson(lesson: Lesson): Lesson {
 }
 
 export function getLocalizedCurriculum(lang: 'en' | 'fr'): Module[] {
-  if (lang === 'en') return CURRICULUM
-  return CURRICULUM.map(mod => ({
+  const mods = lang === 'en' ? CURRICULUM : CURRICULUM.map(mod => ({
     ...mod,
     title: FR_MODULES[mod.id]?.title ?? mod.title,
     lessons: mod.lessons.map(localizeLesson),
+  }))
+  // Cards rewritten as short steps replace their long form, in either language.
+  return mods.map(mod => ({
+    ...mod,
+    lessons: mod.lessons.map(l => ({ ...l, learnCards: expandLearnCards(l.learnCards, lang) })),
   }))
 }
 

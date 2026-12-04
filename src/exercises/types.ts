@@ -63,6 +63,9 @@ export interface LearnCard {
   /** Where this actually gets used in a real VFX shot — the "so what" callout. */
   inProduction?: string
   keyPoints?: string[]
+  /** Step format (see learnSteps.ts): one or two sentences instead of a body. */
+  lead?: string
+  rules?: { code: string; ok?: boolean; note: string }[]
 }
 
 export interface MCQExercise {

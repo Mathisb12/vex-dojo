@@ -184,7 +184,7 @@ export function LessonPath({
                     <>
                       <span
                         className={`w-12 h-12 rounded flex items-center justify-center flex-shrink-0 ${
-                          locked ? 'bg-vex-panel text-vex-muted-2' : live ? 'bg-[#240A0C] text-vex-text' : 'bg-[#1C0809] text-vex-text'
+                          locked ? 'bg-vex-panel text-vex-muted-2' : live ? 'bg-[#332E2F] text-vex-text' : 'bg-[#2A2627] text-vex-text'
                         }`}
                       >
                         <LessonGlyph lessonId={row.lesson.id} icon={row.lesson.icon} dim={locked} />
@@ -230,7 +230,7 @@ export function LessonPath({
             ) },
           ].map(d => (
             <button key={d.key} onClick={d.onClick} className="flex items-center gap-5 px-4 py-3.5 rounded text-left hover:bg-vex-panel-2 transition-colors">
-              <span className="w-12 h-12 rounded bg-[#1C0809] flex items-center justify-center flex-shrink-0">{d.glyph}</span>
+              <span className="w-12 h-12 rounded bg-[#2A2627] flex items-center justify-center flex-shrink-0">{d.glyph}</span>
               <span className="flex-1 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-[17px] 2xl:text-[18px] font-semibold">{d.name}</span>
                 <span className="text-[15px] text-vex-muted-2">{d.note}</span>
