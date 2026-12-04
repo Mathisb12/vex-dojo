@@ -26,7 +26,7 @@ interface Props {
   shiftX?: number
   /** Move the rendered image down by this many pixels (the link card). */
   shiftY?: number
-  /** No point count or controls hint: for still images (the link card). */
+  /** No point count or controls hint, gizmo bottom right: for still images (the link card). */
   bare?: boolean
 }
 
@@ -252,7 +252,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
     >
       <div ref={mountRef} style={fill ? { width: '100%', height: '100%' } : { width: '100%', height }} />
       {/* Beside the floating panel when there is one, as in the design. */}
-      <AxisGizmo svgRef={gizmoRef} left={shiftX > 0 ? shiftX + 16 : 14} />
+      <AxisGizmo svgRef={gizmoRef} left={shiftX > 0 ? shiftX + 16 : 14} right={bare ? 14 : undefined} />
       {!bare && (
         <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
           {points.length} points · {t('viewer.controls')}

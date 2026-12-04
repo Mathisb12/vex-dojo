@@ -116,7 +116,7 @@ const tmpQ = new THREE.Quaternion()
 const tmpV = new THREE.Vector3()
 
 /** The X/Y/Z gizmo in the corner. Call updateGizmo every frame to turn it with the camera. */
-export function AxisGizmo({ svgRef, left = 14 }: { svgRef: RefObject<SVGSVGElement>; left?: number }) {
+export function AxisGizmo({ svgRef, left = 14, right }: { svgRef: RefObject<SVGSVGElement>; left?: number; right?: number }) {
   return (
     <svg
       ref={svgRef}
@@ -124,7 +124,7 @@ export function AxisGizmo({ svgRef, left = 14 }: { svgRef: RefObject<SVGSVGEleme
       height="52"
       viewBox="-26 -26 52 52"
       className="absolute bottom-2 pointer-events-none"
-      style={{ left }}
+      style={right !== undefined ? { right } : { left }}
       aria-hidden="true"
     >
       <line x1="0" y1="0" x2="20" y2="0" stroke="#FF453A" strokeWidth="2.2" strokeLinecap="round" />
