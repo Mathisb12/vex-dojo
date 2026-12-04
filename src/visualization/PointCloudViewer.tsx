@@ -24,6 +24,8 @@ interface Props {
    * the left of the viewport, the object stays centred in what is visible.
    */
   shiftX?: number
+  /** Move the rendered image down by this many pixels (the link card). */
+  shiftY?: number
   /** No point count or controls hint: for still images (the link card). */
   bare?: boolean
 }
@@ -42,7 +44,7 @@ function makeDotTexture(): THREE.Texture {
   return tex
 }
 
-export function PointCloudViewer({ points, height = 320, showSurface = false, fill = false, shiftX = 0, bare = false }: Props) {
+export function PointCloudViewer({ points, height = 320, showSurface = false, fill = false, shiftX = 0, shiftY = 0, bare = false }: Props) {
   const { t } = useLang()
   const mountRef = useRef<HTMLDivElement>(null)
   const gizmoRef = useRef<SVGSVGElement>(null)
@@ -78,7 +80,8 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
     const camera = new THREE.PerspectiveCamera(50, sizeOf()[0] / sizeOf()[1], 0.01, 200)
     const target = placeHoudiniCamera(camera)
     const applyShift = (w: number, h: number) => {
-      if (shiftX > 0 && w > shiftX * 2) camera.setViewOffset(w, h, -shiftX / 2, 0, w, h)
+      const x = shiftX > 0 && w > shiftX * 2 ? -shiftX / 2 : 0
+      if (x || shiftY) camera.setViewOffset(w, h, x, -shiftY, w, h)
       else camera.clearViewOffset()
     }
     applyShift(...sizeOf())
@@ -188,7 +191,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
       el.removeChild(renderer.domElement)
       stateRef.current = null
     }
-  }, [height, showSurface, fill, shiftX])
+  }, [height, showSurface, fill, shiftX, shiftY])
 
   // Update geometry when points change
   useEffect(() => {
@@ -238,7 +241,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
   // The scene options are here too: changing one rebuilds the scene above
   // with an empty geometry, which has to be filled again (toggling the
   // surface used to leave the viewport blank).
-  }, [points, height, showSurface, fill, shiftX])
+  }, [points, height, showSurface, fill, shiftX, shiftY])
 
   return (
     <div
