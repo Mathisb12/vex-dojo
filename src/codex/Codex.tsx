@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLang } from '../i18n/LanguageContext'
 import { CODEX, CODEX_CATEGORIES, codexHaystack, type CodexCat, type CodexFn } from './entries'
-import { Icon } from '../components/Icon'
+import { AutoCode, Eyebrow, VexBlock } from '../components/LessonText'
 
 /** Highlights the matched run of characters so a search result explains itself. */
 function Mark({ text, q }: { text: string; q: string }) {
@@ -11,55 +11,50 @@ function Mark({ text, q }: { text: string; q: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <mark className="bg-vex-orange/25 text-vex-orange rounded px-0.5">{text.slice(i, i + q.length)}</mark>
+      <mark className="bg-vex-orange/30 text-vex-text rounded-sm px-0.5">{text.slice(i, i + q.length)}</mark>
       {text.slice(i + q.length)}
     </>
   )
 }
 
+// One label style for the whole page, the lessons' eyebrow in grey.
+const LABEL = 'text-[11px] font-bold tracking-[0.14em] uppercase text-vex-muted-2'
+
+// Two faces only: Inter Tight for everything you read, the mono for code.
 function FnCard({ fn, q, onJump }: { fn: CodexFn; q: string; onJump: (name: string) => void }) {
   const { t } = useLang()
   return (
-    <div id={`codex-${fn.name}`} className="bg-vex-surface border border-vex-border rounded p-4 flex flex-col gap-2.5 scroll-mt-4">
-      <div className="flex items-baseline gap-2 flex-wrap">
-        <code className="text-vex-orange font-mono font-bold text-sm">
+    <div id={`codex-${fn.name}`} className="bg-vex-surface rounded p-5 flex flex-col gap-3 scroll-mt-28">
+      <div className="flex items-baseline gap-3 flex-wrap">
+        <code className="font-mono font-semibold text-[16px] text-vex-text">
           <Mark text={fn.name} q={q} />
         </code>
         {!fn.run && (
-          <span
-            title={t('codex.refOnlyHint')}
-            className="text-[10px] font-mono uppercase tracking-wider text-vex-muted-2 border border-vex-border-soft rounded px-1.5 py-0.5"
-          >
+          <span title={t('codex.refOnlyHint')} className="text-[12px] text-vex-muted-2 bg-vex-button rounded-sm px-2 py-0.5">
             {t('codex.refOnly')}
           </span>
         )}
       </div>
 
-      <code className="text-vex-muted font-mono text-xs break-all">{fn.sig}</code>
+      <code className="font-mono text-[13px] text-vex-muted-2 break-all -mt-1">{fn.sig}</code>
 
-      <p className="text-vex-text/85 text-sm leading-relaxed text-pretty">{fn.fr}</p>
+      <p className="m-0 text-[15px] leading-[1.55] text-vex-text-secondary text-pretty"><AutoCode text={fn.fr} pill={false} /></p>
 
-      <div className="flex items-start gap-2">
-        <span className="text-vex-blue text-[10px] font-mono uppercase tracking-wider flex-shrink-0 mt-0.5">
-          {t('codex.when')}
-        </span>
-        <p className="text-vex-muted text-sm leading-relaxed text-pretty min-w-0">{fn.when}</p>
+      <div className="flex flex-col gap-1">
+        <span className={LABEL}>{t('codex.when')}</span>
+        <p className="m-0 text-[15px] leading-[1.55] text-vex-muted text-pretty"><AutoCode text={fn.when} pill={false} /></p>
       </div>
 
-      {fn.ex && (
-        <pre className="bg-vex-editor border border-vex-border-soft rounded px-3 py-2 text-xs font-mono text-vex-text/80 overflow-x-auto leading-relaxed">
-          {fn.ex}
-        </pre>
-      )}
+      {fn.ex && <VexBlock code={fn.ex} className="!text-[13px] !px-4 !py-3" />}
 
       {fn.see && fn.see.length > 0 && (
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-vex-muted-2 text-[10px] font-mono uppercase tracking-wider">{t('codex.seeAlso')}</span>
+        <div className="flex items-baseline gap-3 flex-wrap">
+          <span className={LABEL}>{t('codex.seeAlso')}</span>
           {fn.see.map(s => (
             <button
               key={s}
               onClick={() => onJump(s)}
-              className="text-xs font-mono text-vex-blue/80 hover:text-vex-blue hover:underline"
+              className="font-mono text-[13px] text-vex-text-secondary hover:text-vex-text underline decoration-vex-muted-4 underline-offset-4 hover:decoration-vex-text"
             >
               {s}
             </button>
@@ -112,61 +107,44 @@ export function Codex() {
 
   const runnable = CODEX.filter(f => f.run).length
 
+  const chip = (active: boolean) =>
+    `px-3 py-1.5 rounded-sm text-[14px] transition-colors ${active ? 'bg-vex-button text-vex-text' : 'text-vex-muted hover:text-vex-text'}`
+
   return (
-    <div className="flex-1 overflow-y-auto px-4 py-8 sm:px-10 sm:py-[46px]">
-      <div className="max-w-[860px] mx-auto flex flex-col gap-6">
+    <div className="flex-1 overflow-y-auto px-5 sm:px-10">
+      <div className="max-w-[960px] mx-auto pt-12 sm:pt-16 pb-16 flex flex-col gap-8">
         <div>
-          <div className="text-vex-purple text-xs font-mono font-semibold uppercase tracking-widest mb-2">
-            {t('codex.eyebrow')}
-          </div>
-          <h1 className="text-3xl font-extrabold text-vex-text mb-2 tracking-[0.02em] uppercase">{t('codex.title')}</h1>
-          <p className="text-vex-muted text-base max-w-xl text-pretty">{t('codex.subtitle')}</p>
+          <Eyebrow>{t('codex.eyebrow')}</Eyebrow>
+          <h1 className="m-0 mb-4 text-[36px] sm:text-[48px] font-extrabold leading-[1.05] tracking-[-0.01em] uppercase">{t('codex.title')}</h1>
+          <p className="m-0 text-[17px] leading-[1.55] text-vex-muted max-w-[62ch] text-pretty">{t('codex.subtitle')}</p>
         </div>
 
-        <div className="flex flex-col gap-3 sticky top-0 bg-vex-bg/95 backdrop-blur-sm py-3 -my-1 z-10">
+        <div className="flex flex-col gap-3 sticky top-0 bg-vex-bg/95 backdrop-blur-sm py-4 -my-2 z-10">
           <input
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder={t('codex.search')}
             spellCheck={false}
-            className="w-full bg-vex-surface border border-vex-border focus:border-vex-orange/60 rounded px-4 py-2.5 text-sm text-vex-text placeholder:text-vex-muted-2 focus:outline-none font-mono"
+            className="w-full bg-vex-surface rounded px-4 py-3 text-[16px] text-vex-text placeholder:text-vex-muted-2 focus:outline-none focus:shadow-[inset_0_0_0_1px_#5A5354]"
           />
-          <div className="flex gap-1.5 flex-wrap">
-            <button
-              onClick={() => setCat('all')}
-              className={`text-xs font-mono px-2.5 py-1 rounded border transition-colors ${
-                cat === 'all'
-                  ? 'bg-vex-orange/15 border-vex-orange/50 text-vex-orange'
-                  : 'border-vex-border text-vex-muted hover:text-vex-text hover:border-vex-muted-4'
-              }`}
-            >
-              {t('codex.all')} · {CODEX.length}
+          <div className="flex gap-1 flex-wrap">
+            <button onClick={() => setCat('all')} className={chip(cat === 'all')}>
+              {t('codex.all')} <span className="text-vex-muted-2">{CODEX.length}</span>
             </button>
             {CODEX_CATEGORIES.map(c => (
-              <button
-                key={c.id}
-                onClick={() => setCat(c.id)}
-                className={`text-xs font-mono px-2.5 py-1 rounded border transition-colors ${
-                  cat === c.id
-                    ? 'bg-vex-orange/15 border-vex-orange/50 text-vex-orange'
-                    : 'border-vex-border text-vex-muted hover:text-vex-text hover:border-vex-muted-4'
-                }`}
-              >
-                <Icon name={c.icon} size={13} className="mr-1.5 inline-block align-[-2px] opacity-80" />{c.label}
-              </button>
+              <button key={c.id} onClick={() => setCat(c.id)} className={chip(cat === c.id)}>{c.label}</button>
             ))}
           </div>
         </div>
 
         {results.length === 0 ? (
-          <p className="text-vex-muted text-sm py-8 text-center">{t('codex.noResults')}</p>
+          <p className="m-0 text-[15px] text-vex-muted py-8 text-center">{t('codex.noResults')}</p>
         ) : (
           grouped.map(({ cat: c, fns }) => (
-            <section key={c.id} className="flex flex-col gap-3">
-              <div className="flex items-baseline gap-2 border-b border-vex-border-soft pb-2">
-                <Icon name={c.icon} size={15} className="text-vex-orange flex-shrink-0" />
-                <h2 className="text-vex-text font-bold text-base">{c.label}</h2>
-                <span className="text-vex-muted-2 text-xs">{c.blurb}</span>
+            <section key={c.id} className="flex flex-col gap-4">
+              <div className="flex items-baseline gap-4 flex-wrap">
+                <h2 className="m-0 text-[22px] font-extrabold uppercase tracking-[0.01em]">{c.label}</h2>
+                <span className="text-[14px] text-vex-muted-2">{c.blurb}</span>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 {fns.map(f => <FnCard key={f.name} fn={f} q={query} onJump={jump} />)}
@@ -175,8 +153,8 @@ export function Codex() {
           ))
         )}
 
-        <p className="text-vex-muted-2 text-xs leading-relaxed text-pretty border-t border-vex-border-soft pt-4">
-          {t('codex.footnote')} — {runnable}/{CODEX.length} {t('codex.runnableCount')}
+        <p className="m-0 text-[13px] leading-[1.55] text-vex-muted-2 text-pretty">
+          {t('codex.footnote')} · {runnable}/{CODEX.length} {t('codex.runnableCount')}
         </p>
       </div>
     </div>
