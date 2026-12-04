@@ -24,7 +24,7 @@ function Card() {
   return (
     <div style={{ width: 1200, height: 630, position: 'relative', overflow: 'hidden', background: '#141313', color: '#fff', fontFamily: "'Inter Tight', sans-serif" }}>
       <div style={{ position: 'absolute', right: 0, top: 0, width: 640, height: 630 }}>
-        <PointCloudViewer points={points} fill bare shiftY={20} />
+        <PointCloudViewer points={points} fill bare shiftY={5} />
         {/* Melt the viewport's left edge into the page */}
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #141313 0%, rgba(20,19,19,0) 26%)', pointerEvents: 'none' }} />
       </div>
