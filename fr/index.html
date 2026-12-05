@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vex.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141313" />
+    <!--seo-head-->
+    <style>
+      html { background: #141313; }
+      /* The crawler outline: shown only if the app has not replaced it after
+         a moment (no JavaScript, or a very slow load). */
+      .seo-static { max-width: 720px; margin: 0 auto; padding: 48px 24px; color: #ADA6A7;
+        font: 16px/1.6 'Inter Tight', system-ui, sans-serif; opacity: 0; animation: seo-in 0s 2s forwards; }
+      .seo-static h1, .seo-static h2, .seo-static h3 { color: #fff; line-height: 1.2; }
+      .seo-static a { color: #FF5A67; }
+      @keyframes seo-in { to { opacity: 1; } }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"><!--seo-body--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

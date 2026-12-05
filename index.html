@@ -4,33 +4,24 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vex.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VEX Dojo — Learn Houdini VEX</title>
-    <meta name="description" content="Learn Houdini's VEX: short lessons, real code, the 3D result live in a Houdini-style viewport. Free, no signup, FR/EN. Made by Mathis Balmayer." />
     <meta name="theme-color" content="#141313" />
-
-    <!-- Open Graph (Discord, LinkedIn, Facebook, Slack…) -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="VEX Dojo" />
-    <meta property="og:title" content="VEX Dojo — Apprends le VEX de Houdini" />
-    <meta property="og:description" content="Des cours, du vrai code VEX, le résultat en 3D en direct dans un viewport Houdini. Gratuit, sans inscription, FR/EN." />
-    <meta property="og:url" content="https://vex-dojo.vercel.app/" />
-    <meta property="og:image" content="https://vex-dojo.vercel.app/og.png?v=8" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="fr_FR" />
-    <meta property="og:locale:alternate" content="en_US" />
-
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="VEX Dojo — Apprends le VEX de Houdini" />
-    <meta name="twitter:description" content="Des cours, du vrai code VEX, le résultat en 3D en direct. Gratuit, sans inscription, FR/EN." />
-    <meta name="twitter:image" content="https://vex-dojo.vercel.app/og.png?v=8" />
+    <!--seo-head-->
+    <style>
+      html { background: #141313; }
+      /* The crawler outline: shown only if the app has not replaced it after
+         a moment (no JavaScript, or a very slow load). */
+      .seo-static { max-width: 720px; margin: 0 auto; padding: 48px 24px; color: #ADA6A7;
+        font: 16px/1.6 'Inter Tight', system-ui, sans-serif; opacity: 0; animation: seo-in 0s 2s forwards; }
+      .seo-static h1, .seo-static h2, .seo-static h3 { color: #fff; line-height: 1.2; }
+      .seo-static a { color: #FF5A67; }
+      @keyframes seo-in { to { opacity: 1; } }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--seo-body--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

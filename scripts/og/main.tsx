@@ -19,6 +19,12 @@ const points: PointAttrs[] = makeDefaultPoints(900, 'sphere').map(p => ({
   Cd: hsl((1 - (p.P.y + 1) / 2) * 270, 1, 0.55),
 }))
 
+// ?lang=en renders the English card (public/og-en.png); French by default.
+const EN = new URLSearchParams(location.search).get('lang') === 'en'
+const TEXT = EN
+  ? { lines: ['LEARN', 'HOUDINI', 'VEX'], lead: ['Short lessons, real code,', 'the 3D result, live.'], meta: 'Free · no signup · EN/FR' }
+  : { lines: ['APPRENDS', 'LE VEX DE', 'HOUDINI'], lead: ['Des cours, du vrai code,', 'le résultat en 3D en direct.'], meta: 'Gratuit · sans inscription · FR/EN' }
+
 // Every gap below is one of three steps (12, 32, 56 px) so the rhythm reads.
 function Card() {
   return (
@@ -38,15 +44,15 @@ function Card() {
         </div>
 
         <h1 style={{ margin: '48px 0 0', fontWeight: 800, fontSize: 76, lineHeight: 1, letterSpacing: '-0.01em' }}>
-          APPRENDS<br />LE VEX DE<br /><span style={{ color: '#FF5A67' }}>HOUDINI</span>
+          {TEXT.lines[0]}<br />{TEXT.lines[1]}<br /><span style={{ color: '#FF5A67' }}>{TEXT.lines[2]}</span>
         </h1>
         <p style={{ margin: '28px 0 0', fontWeight: 500, fontSize: 24, lineHeight: 1.4, color: '#ADA6A7' }}>
-          Des cours, du vrai code,<br />le résultat en 3D en direct.
+          {TEXT.lead[0]}<br />{TEXT.lead[1]}
         </p>
 
         <div style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 18, lineHeight: 1.2, fontWeight: 500, color: '#948D8E' }}>
           <span style={{ fontFamily: "'IBM Plex Mono', monospace", color: '#D8D3D3' }}>vex-dojo.vercel.app</span>
-          <span>Gratuit · sans inscription · FR/EN</span>
+          <span>{TEXT.meta}</span>
         </div>
       </div>
     </div>

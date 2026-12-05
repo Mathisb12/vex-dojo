@@ -1,5 +1,6 @@
 // Captures scripts/og/index.html (served by the dev server) into public/og.png.
 // Usage: npm run dev -- --port 5174, then node scripts/og/render.mjs
+// (French card, public/og.png) and node scripts/og/render.mjs en (public/og-en.png).
 // Set CHROME to your Chrome/Edge executable if it is not in the default place.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -15,8 +16,9 @@ const candidates = [
 const chrome = candidates.find(p => existsSync(p))
 if (!chrome) throw new Error('No Chrome found: set CHROME to its path.')
 
-const url = process.env.OG_URL ?? 'http://localhost:5174/scripts/og/'
-const out = resolve('public/og.png')
+const en = process.argv[2] === 'en'
+const url = (process.env.OG_URL ?? 'http://localhost:5174/scripts/og/') + (en ? '?lang=en' : '')
+const out = resolve(en ? 'public/og-en.png' : 'public/og.png')
 
 execFileSync(chrome, [
   '--headless=new',
