@@ -20,6 +20,7 @@ export const FR_LESSONS: Record<string, { title: string; description: string }> 
   attributes: { title: 'Attributs', description: 'Lire et écrire les attributs de points avec @' },
   params: { title: 'Paramètres et sliders', description: 'Piloter un wrangle en direct avec ch(), chf() et chramp()' },
   arithmetic: { title: 'Arithmétique', description: 'Maths de base avec floats et vecteurs' },
+  modulo: { title: 'Le modulo (%)', description: "Le reste d'une division, et pourquoi il se répète" },
   'fit-remap': { title: 'fit() — remapper des plages', description: 'Transformer une plage de valeurs en une autre' },
   vectors: { title: 'length() & normalize()', description: 'Mesurer et transformer la magnitude des vecteurs' },
   'clamp-lerp': { title: 'clamp() & lerp()', description: 'Contraindre une plage, puis interpoler dedans' },
@@ -133,10 +134,9 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   },
   'learn-arith-1': {
     title: 'Les opérateurs mathématiques en VEX',
-    body: "VEX supporte les opérateurs arithmétiques standards : `+`, `-`, `*`, `/`, `%`.\n\n**Vecteurs et scalaires se mélangent naturellement.** N'importe lequel de ces opérateurs entre un vecteur et un float s'applique aux **trois composantes** — multiplication, addition, peu importe. Additionner deux vecteurs additionne composante par composante.",
+    body: "VEX supporte les opérateurs arithmétiques standards : `+`, `-`, `*`, `/`. Le reste, `%`, a son propre cours juste après.\n\n**Vecteurs et scalaires se mélangent naturellement.** N'importe lequel de ces opérateurs entre un vecteur et un float s'applique aux **trois composantes** — multiplication, addition, peu importe. Additionner deux vecteurs additionne composante par composante.",
     keyPoints: [
-      'Opérateurs : + - * / %',
-      'Le modulo % donne le reste d\'une division (7 % 3 = 1)',
+      'Opérateurs : + - * /',
       'vecteur opérateur float s\'applique aux 3 composantes',
       'vecteur + vecteur additionne composante par composante',
       '+= -= *= /= sont des raccourcis d\'affectation',
@@ -582,7 +582,66 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     ],
     explanation: 'Un seul token faisait toute la différence. `float height` ne vit qu\'à l\'intérieur de cette exécution du wrangle ; `f@height` est écrit sur chaque point et voyage en aval avec la géométrie — un autre wrangle, un nœud Color, ou un rendu peuvent tous le lire plus tard. Confondre ces deux formes est probablement l\'erreur de débutant la plus courante en VEX.',
   },
+  // ── modulo ──
+  'modop-1': {
+    title: 'Calcule le reste',
+    codeLines: [
+      "// 4 rentre deux fois dans 10 (8). Qu'est-ce qui reste ?",
+      'int r = 10 % 4;  // r = ___',
+    ],
+    hints: ['10 moins 8'],
+    explanation: '`10 % 4 = 2` : 4 × 2 = 8, et 10 − 8 laisse 2.',
+  },
+  'modop-2': {
+    title: 'Deux restes',
+    hints: ['3 rentre pile dans 9', 'Dans 2, 3 ne rentre pas du tout'],
+    explanation: "`9 % 3 = 0` : la division tombe juste, il ne reste rien. `2 % 3 = 2` : 3 ne rentre pas dans 2, donc tout reste.",
+  },
+  'modop-3': {
+    title: 'Les points 0 à 6 calculent `@ptnum % 3`. Quelles valeurs sortent ?',
+    explanation: 'Le reste monte 0, 1, 2, puis repart à 0 : tous les 3 points, la même valeur revient. Tout le secret des motifs répétés est là.',
+    choices: ['0 1 2 0 1 2 0', '0 1 2 3 4 5 6', '0 0 0 1 1 1 2', '1 2 3 1 2 3 1'],
+    choiceExplanations: {
+      1: "Ça, c'est @ptnum tel quel. % 3 le ramène à 0 tous les 3 points.",
+      2: "Ça, c'est la division entière @ptnum / 3, pas le reste.",
+      3: "Le reste d'une division par 3 n'atteint jamais 3 : il reste entre 0 et 2.",
+    },
+  },
+  'modop-4': {
+    title: 'Une grille a 100 points. Combien de valeurs différentes peut prendre `@ptnum % 4` ?',
+    explanation: "Un reste par 4 vaut toujours 0, 1, 2 ou 3 : quatre valeurs, peu importe le nombre de points. Chacune revient 25 fois.",
+    choices: ['4', '100', '25', '3'],
+    choiceExplanations: {
+      1: "Le reste n'atteint jamais 4, il ne peut donc pas prendre 100 valeurs.",
+      2: "25, c'est le nombre de fois où chaque valeur revient.",
+      3: "N'oublie pas le 0 : les valeurs sont 0, 1, 2 et 3.",
+    },
+  },
+  'modop-5': {
+    title: 'Un point sur deux',
+    prompt: 'Allume un point sur deux en rouge, avec `%` sur `@ptnum`.',
+    checks: ['Le code utilise %', 'Un point sur deux est rouge, ceux entre les deux ne le sont pas'],
+    explanation: "`@ptnum % 2` vaut 0 sur les points pairs et 1 sur les impairs : le canal rouge s'allume un point sur deux. `1 - @ptnum % 2` allume l'autre moitié.",
+  },
   // ── params ──
+  'params-s1': {
+    title: 'Ton premier slider',
+    prompt: 'Remplace le trou par `chf()` avec le nom de ton choix, `chf("rouge")` par exemple : un slider à ce nom apparaît à côté du viewport. Fais-le glisser et regarde la sphère.',
+    checks: ['Le code appelle chf(), donc le slider existe', 'Le canal rouge suit le slider, et seul le rouge est allumé'],
+    explanation: 'Un appel `chf("nom")` demande un paramètre. Dans Houdini, le bouton à droite du champ de code crée le slider ; ici, il apparaît dès que tu l\'écris. Ton code lit ensuite la valeur choisie par l\'artiste, sans qu\'il ait à toucher au VEX.',
+  },
+  'params-s2': {
+    title: 'Un slider qui soulève la sphère',
+    prompt: 'Crée un slider (nomme-le comme tu veux) et ajoute-le au Y de chaque point. La sphère doit monter et descendre sans changer de forme.',
+    checks: ['Le code appelle chf()', 'La sphère s\'est déplacée sans être aplatie', 'Le déplacement correspond au slider'],
+    explanation: 'Le même geste que pour la couleur. Un paramètre, c\'est juste un nombre que ton code demande au lieu de l\'écrire en dur : il peut piloter n\'importe quoi.',
+  },
+  'params-s3': {
+    title: 'Un slider qui règle un dégradé',
+    prompt: 'Multiplie `t` par un slider (nomme-le comme tu veux). À 0, la sphère est noire ; à 1, le haut est rouge vif.',
+    checks: ['Le code appelle chf()', 'Le haut est plus rouge que le bas', 'Le rouge le plus fort suit le slider : c\'est bien lui qui pilote'],
+    explanation: 'C\'est la forme de la plupart des outils de production : le code décide du *motif*, quelques sliders décident de *combien*. Emballe-le dans un HDA et un collègue n\'aura jamais besoin de lire le VEX.',
+  },
   'params-1': {
     title: 'Que fait réellement le déplacement d\'un slider créé depuis `chf("amplitude")` ?',
     explanation: 'Houdini relance le wrangle avec la nouvelle valeur injectée dans chaque appel `chf("amplitude")` du code — exactement comme si tu avais édité le nombre toi-même, mais en direct et sans toucher au VEX.',
@@ -616,13 +675,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'params-5': {
     title: 'Colore une sphère avec une rampe',
     prompt: 'Regarde ce que `chramp()` produit vraiment. `t` va de 0 en bas de cette sphère à 1 en haut — utilise `chramp("falloff", t)` pour en faire une valeur de luminosité, puis mélange deux couleurs avec `lerp()`.',
-    checks: ['Utilise chramp("falloff", t) pour lire la courbe', 'Le haut de la sphère est plus chaud que le bas (la forme de la rampe se voit)', 'Les couleurs suivent la courbe de la rampe, pas un mélange linéaire simple'],
+    checks: ['Utilise chramp() pour lire la courbe', 'Le haut de la sphère est plus chaud que le bas (la forme de la rampe se voit)', 'Les couleurs suivent la courbe de la rampe, pas un mélange linéaire simple'],
     explanation: '`chramp("falloff", t)` transforme la hauteur en une valeur de luminosité qui suit la forme réelle de la rampe, pas juste un mélange linéaire — cette rampe reste sombre sur le premier tiers avant de monter, donc le bas de la sphère reste nettement plus sombre qu\'un simple fondu linéaire ne le donnerait.',
   },
   'params-6': {
     title: 'Slider de luminosité en direct',
     prompt: 'Colore tous les points avec une luminosité en niveaux de gris, pilotée par un **paramètre en direct** au lieu d\'un nombre codé en dur.\n\nL\'appel `chf("brightness")` est déjà là — utilise juste `b` pour définir `@Cd`. Glisse le slider à droite et regarde la couleur changer en direct.',
-    checks: ['Lit le paramètre brightness avec chf("brightness")', 'La couleur est en niveaux de gris et correspond à la valeur du slider'],
+    checks: ['Lit un slider avec chf()', 'La couleur est en niveaux de gris et correspond à la valeur du slider'],
     explanation: 'Glisser le slider change ce que retourne `chf("brightness")`, ce qui change `b`, ce qui change la couleur de tous les points — en direct, sans éditer le code. C\'est tout l\'intérêt d\'exposer une valeur comme paramètre plutôt que de la coder en dur.',
   },
   // ── arithmetic ──
@@ -670,6 +729,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     checks: [
       'Les points sont agrandis (distance moyenne au centre augmentée)',
       'Les points sont décalés vers le haut d\'environ 0.5',
+      'La forme a survécu au décalage (pas aplatie sur une seule hauteur)',
     ],
     explanation: '`@P *= 2.0;` met à l\'échelle chaque point en s\'éloignant de l\'origine (doublant le rayon de la sphère), puis `@P.y += 0.5;` décale le tout vers le haut.',
   },
@@ -949,13 +1009,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'loop-3': {
     title: 'Surface ondulée',
     prompt: 'Crée un effet de vague sur la grille en déplaçant la position Y de chaque point avec `sin()`.\n\n- Le déplacement doit varier par point (utilise `@ptnum` ou `@P.x`)\n- La vague doit avoir des crêtes et des creux visibles\n- Donne aussi une jolie couleur aux points',
-    checks: ['Le déplacement Y varie par point (une vraie vague, pas une absence de code ou un décalage uniforme)', 'La couleur a été changée par rapport au gris par défaut'],
+    checks: ['La valeur s\'accumule dans la boucle (+=), elle n\'est pas écrasée à chaque tour', 'Le déplacement Y varie par point (une vraie vague, pas une absence de code ou un décalage uniforme)', 'La couleur a été changée par rapport au gris par défaut'],
     explanation: '`sin(@ptnum * 0.3) * 0.4` — la fréquence 0.3 contrôle la "tension" de la vague, l\'amplitude 0.4 contrôle la hauteur. Une grille montre mieux les vagues.',
   },
   'loop-4': {
     title: 'Superpose des vagues avec une boucle for',
     prompt: 'Cette fois, utilise une vraie boucle `for` : additionne 3 ondes sinusoïdales de fréquence croissante (multiplie la fréquence par le compteur de boucle `i`), puis utilise le total pour déplacer `@P.y`.',
-    checks: ['Utilise une boucle for', 'Le déplacement Y varie par point dans la grille (une vraie vague superposée, pas une absence de code)'],
+    checks: ['La valeur s\'accumule dans la boucle (+=), elle n\'est pas écrasée à chaque tour', 'Utilise une boucle for','Le déplacement Y varie par point dans la grille (une vraie vague superposée, pas une absence de code)'],
     explanation: 'La boucle `for` tourne 3 fois, ajoutant chaque fois une onde sinusoïdale de fréquence plus élevée (`0.15 * i`). Additionner des ondes comme ça, c\'est la base d\'effets plus complexes comme le bruit FBM, que tu verras plus tard.',
   },
   'loop-5': {
@@ -1078,13 +1138,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'anim-3': {
     title: 'Ta première animation',
     prompt: 'Fais **onduler cette grille dans le temps** : déplace `@P.y` avec un sinus dont la phase inclut `@Time`, et donne une couleur aux points.\n\nPuis appuie sur **▶ à côté de @Time** et regarde-la bouger — c\'est ton code qui tourne une fois par point, à chaque frame.',
-    checks: ['Le déplacement lit @Time (sinon rien ne peut bouger)', 'Le déplacement Y varie à travers la grille (une vraie vague)'],
+    checks: ['La vague s\'ajoute au Y (+=), elle ne le remplace pas', 'Le déplacement lit @Time (sinon rien ne peut bouger)','Le déplacement Y varie à travers la grille (une vraie vague)'],
     explanation: 'La phase `@P.x * 2.0 + @Time * 3.0` mélange espace et temps : la partie `@P.x` donne sa forme à la vague, la partie `@Time` la fait glisser. Scrub ou lance le contrôle @Time — dans le vrai Houdini, c\'est juste appuyer sur play sur la timeline.',
   },
   'anim-4': {
     title: 'Bruit vivant',
     prompt: 'Fais **dériver le bruit** : colore la sphère avec `noise()`, mais décale la position d\'entrée avec `@Time` pour que le motif défile quand tu appuies sur play.\n\nBonus : déplace le long de `@N` avec la même valeur pour une surface organique qui respire.',
-    checks: ['L\'entrée du noise inclut @Time (pour que le motif puisse dériver)', 'Les couleurs varient entre les points (c\'est le bruit qui les pilote)'],
+    checks: ['L\'entrée du noise inclut @Time (pour que le motif puisse dériver)', 'Les couleurs varient entre les points (c\'est le bruit qui les pilote)', 'Les points forment toujours la sphère, poussés le long de leurs normales'],
     explanation: 'Ajouter `@Time` à la position d\'entrée du bruit fait glisser le point d\'échantillonnage à travers le champ de bruit — le motif semble couler sur la surface. Cette seule astuce alimente une énorme part des effets de "surface vivante" en production.',
   },
   // ── relbbox-gradients ──
@@ -1208,13 +1268,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'ca-code-1': {
     title: 'Attribut mask de bruit',
     prompt: 'Crée un attribut **mask basé sur le bruit** et utilise-le pour contrôler à la fois le déplacement et la couleur.\n\n1. Calcule `@mask = noise(@P * 2.5)` — lisse, 0..1 par point\n2. Déplace `@P.y` de `(@mask - 0.5) * 0.8`\n3. Couleur : mélange entre deux couleurs selon `@mask`\n\nLe résultat doit sembler organique — bosselé et coloré.',
-    checks: ['Les positions Y varient (déplacement appliqué)', 'Les couleurs varient entre les points'],
+    checks: ['Le déplacement s\'ajoute au Y (+=), il ne le remplace pas', 'Les positions Y varient (déplacement appliqué)','Les couleurs varient entre les points'],
     explanation: '`(@mask - 0.5) * 0.8` centre le bruit autour de 0 pour que les points montent ET descendent. `lerp()` avec `@mask` comme t mélange en douceur les deux couleurs.',
   },
   'ca-code-2': {
     title: 'Superposition à deux attributs',
     prompt: 'Utilise **deux attributs séparés** pour créer un effet en couches :\n\n1. `@largeMask = noise(@P * 1.0)` — variation à grande échelle\n2. `@detailMask = noise(@P * 5.0)` — détail fin\n3. Combine-les : `@P.y += (@largeMask * 0.6) + (@detailMask * 0.15)`\n4. Couleur : utilise `@largeMask` pour la teinte, `@detailMask` pour la luminosité',
-    checks: ['Grande plage de déplacement Y (> 0.5)', 'Riche variation de couleur'],
+    checks: ['Le déplacement s\'ajoute au Y (+=), il ne le remplace pas', 'Grande plage de déplacement Y (> 0.5)','Riche variation de couleur'],
     explanation: 'Superposer du bruit à différentes fréquences crée du "détail fractal" — une technique courante en VFX. Le bruit large gère la forme globale, le bruit fin ajoute de la texture.',
   },
   // ── multi-step ──
@@ -1257,4 +1317,58 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     checks: ['Déplacement appliqué (plage Y > 0.3)', 'Au moins 3 régions de couleur distinctes'],
     explanation: "Un vrai shader de planète combine déplacement FBM, zones basées sur la latitude, et transitions de couleur pilotées par le bruit. C'est le genre d'effet qu'on construirait dans un pipeline de production Houdini.",
   },
+}
+
+// Comments inside starter and solution code, keyed by the English comment
+// exactly as written (from the // to the end of the line).
+export const FR_CODE_COMMENTS: Record<string, string> = {
+  '// Set @Cd to red': '// Mets @Cd en rouge',
+  '// Hint: pure red = full red, no green, no blue': '// Indice : rouge pur = rouge à fond, pas de vert, pas de bleu',
+  '// Add to the Y position': '// Ajoute à la position Y',
+  '// The sphere is BLACK — the height value never reaches @height.': "// La sphère est NOIRE : la hauteur n'arrive jamais dans @height.",
+  '// float height (local) and @height (attribute) are NOT the same.': '// float height (locale) et @height (attribut) ne sont PAS la même chose.',
+  '// Change ONE token on the line below so they line up.': '// Change UN SEUL mot sur la ligne du dessous pour les relier.',
+  '// Writing chf() with a name of your own makes the slider.': '// Écrire chf() avec un nom à toi fait apparaître le slider.',
+  '// Make a slider and add it to Y.': '// Crée un slider et ajoute-le à Y.',
+  '// t is 0 at the bottom, 1 at the top.': '// t vaut 0 en bas, 1 en haut.',
+  '// "brightness" is a live slider — drag it on the right!': '// "brightness" est un slider en direct : fais-le glisser, à droite !',
+  '// Double the size (scale @P), then shift up': '// Double la taille (multiplie @P), puis décale vers le haut',
+  '// Use fit() to remap @P.y from (-1..1) to (0..1)': '// Utilise fit() pour passer @P.y de (-1..1) à (0..1)',
+  '// Then assign the result to @Cd.x': '// Puis mets le résultat dans @Cd.x',
+  '// Set @Cd.y and @Cd.z to 0': '// Mets @Cd.y et @Cd.z à 0',
+  '// Remap @P.x from (-1..1) to (0..1), then lerp between two colors': '// Passe @P.x de (-1..1) à (0..1), puis lerp entre deux couleurs',
+  '// 1. dot(@N, up) → alignment from -1 to 1': '// 1. dot(@N, up) → alignement de -1 à 1',
+  '// 2. fit() that into 0..1': '// 2. fit() pour le ramener entre 0 et 1',
+  '// Use @P.y to distinguish top from bottom': '// Utilise @P.y pour distinguer le haut du bas',
+  '// top color': '// couleur du haut',
+  '// bottom color': '// couleur du bas',
+  '// Displace Y with a sine wave': '// Déplace Y avec une sinusoïde',
+  '// Tip: sin(@ptnum * frequency) * amplitude': '// Astuce : sin(@ptnum * fréquence) * amplitude',
+  '// Sum 3 sine waves of increasing frequency with a for loop': '// Additionne 3 sinusoïdes de fréquence croissante avec une boucle for',
+  '// Unique random value per point': '// Une valeur aléatoire unique par point',
+  '// Random Y displacement: range -0.3 to +0.3': '// Déplacement Y aléatoire : de -0.3 à +0.3',
+  '// Hint: rand() returns 0..1, so (rand() - 0.5) * 0.6 gives -0.3..0.3': '// Indice : rand() renvoie 0..1, donc (rand() - 0.5) * 0.6 donne -0.3..0.3',
+  "// Get smooth noise at this point's position": '// Un bruit doux à la position de ce point',
+  '// Displace and color...': '// Déplace et colore...',
+  '// Phase = space + time. Try sin(@P.x * 2.0 + @Time * 3.0)': '// Phase = espace + temps. Essaie sin(@P.x * 2.0 + @Time * 3.0)',
+  '// noise(@P * frequency + @Time) drifts over time': '// noise(@P * fréquence + @Time) dérive avec le temps',
+  '// t = 0 at the bottom of the sphere, 1 at the top': '// t = 0 en bas de la sphère, 1 en haut',
+  '// t = 0..1 across all points': '// t = 0..1 sur l’ensemble des points',
+  '// XOR: bright when (sx + sz) is even': '// XOR : clair quand (sx + sz) est pair',
+  '// Step 1: compute the mask': '// Étape 1 : calcule le masque',
+  '// Step 2: displace Y': '// Étape 2 : déplace Y',
+  '// Step 3: color based on mask': '// Étape 3 : couleur selon le masque',
+  '// Large-scale noise': '// Bruit à grande échelle',
+  '// Fine detail noise': '// Bruit de détail fin',
+  '// Layered displacement': '// Déplacement en couches',
+  '// Color': '// Couleur',
+  '// @ptnum % 2 is 0, 1, 0, 1…': '// @ptnum % 2 vaut 0, 1, 0, 1…',
+  '// 4 goes into 10 twice (8). What is left?': "// 4 rentre deux fois dans 10 (8). Qu'est-ce qui reste ?",
+  '// Your planet, your rules.': '// Ta planète, tes règles.',
+  '// Latitude hint: float lat = @P.y / length(@P); // -1 (south) to 1 (north)': '// Indice latitude : float lat = @P.y / length(@P); // -1 (sud) à 1 (nord)',
+  '// Displacement': '// Déplacement',
+  '// Color zones': '// Zones de couleur',
+  '// poles: ice': '// pôles : glace',
+  '// mountains': '// montagnes',
+  '// ocean/land': '// océan/terre',
 }

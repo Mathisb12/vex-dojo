@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import Editor from '@monaco-editor/react'
 import { PointCloudViewer } from '../visualization/PointCloudViewer'
 import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evaluator'
-import { detectChannelParams, referencesTime } from '../interpreter/channels'
+import { channelsFromCode, channelValues, referencesTime, stripComments, valuesForChecks } from '../interpreter/channels'
 import type { CodeExercise } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
 import { CARET_OPTIONS, registerVexEditorFeatures } from './vexMonacoLanguage'
@@ -34,15 +34,19 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
   const [missed, setMissed] = useState(false)
   const [hintUsed, setHintUsed] = useState(false)
   const [isPending, setIsPending] = useState(false)
-  const [chValues, setChValues] = useState<Record<string, number>>(() =>
-    Object.fromEntries((exercise.chParams ?? []).map(p => [p.name, p.default]))
-  )
+  // Values the player has dragged to, by slider name. A slider not in here
+  // sits at its starting value.
+  const [chValues, setChValues] = useState<Record<string, number>>({})
   const basePoints = useRef(makeDefaultPoints(exercise.pointCount, exercise.pointShape))
 
   // Houdini's "spare parameters", automated: any ch()/chf()/chi() the player
-  // types spawns a live slider, and @Time/@Frame spawns the playback control.
-  const autoParams = useMemo(() => detectChannelParams(code, exercise.chParams ?? []), [code, exercise.chParams])
-  const allParams = useMemo(() => [...(exercise.chParams ?? []), ...autoParams], [exercise.chParams, autoParams])
+  // types spawns a live slider, named as they named it, and @Time/@Frame
+  // spawns the playback control. Nothing appears before the code asks for it.
+  const channels = useMemo(
+    () => channelsFromCode(code, exercise.chParams ?? [], exercise.chRamps ?? []),
+    [code, exercise.chParams, exercise.chRamps],
+  )
+  const allParams = channels.params
   const usesTime = useMemo(() => referencesTime(code), [code])
   const [timeVal, setTimeVal] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -90,7 +94,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
   useEffect(() => {
     basePoints.current = makeDefaultPoints(exercise.pointCount, exercise.pointShape)
     setCode(initialCode)
-    setChValues(Object.fromEntries((exercise.chParams ?? []).map(p => [p.name, p.default])))
+    setChValues({})
     setPlaying(false)
     setTime(0)
     setRan(false)
@@ -107,8 +111,8 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
       Cd: { ...p.Cd },
       N: { ...p.N },
     }))
-    const ramps = Object.fromEntries((exercise.chRamps ?? []).map(r => [r.name, r.stops]))
-    const result = runVex(src, pts, chVals, ramps, { Time: timeRef.current })
+    const ch = channelsFromCode(src, exercise.chParams ?? [], exercise.chRamps ?? [])
+    const result = runVex(src, pts, channelValues(ch, chVals), ch.ramps, { Time: timeRef.current })
     setPoints(result.points)
     setOutput(result.output)
     setError(result.error)
@@ -116,7 +120,9 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
 
     if (!result.error) {
       const checkResults = exercise.checks.map(c => {
-        try { return c.test(result.points, result.output, src, chVals) }
+        // Checks read the code without its comments: a % or a chf() that is
+        // only mentioned in a comment does not count.
+        try { return c.test(result.points, result.output, stripComments(src), valuesForChecks(ch, chVals)) }
         catch { return false }
       })
       setChecks(checkResults)
@@ -146,7 +152,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
 
   const resetAll = () => {
     setCode(initialCode)
-    setChValues(Object.fromEntries((exercise.chParams ?? []).map(p => [p.name, p.default])))
+    setChValues({})
     setRan(false)
     setAllPass(false)
     setShowSolution(false)
@@ -261,9 +267,9 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
         <div className="relative lg:absolute lg:right-4 lg:top-4 lg:w-[300px] lg:max-h-[calc(100%-2rem)] overflow-y-auto overflow-x-hidden">
           <ChannelSliders
             params={allParams}
-            values={chValues}
+            values={channelValues(channels, chValues)}
             onChange={(name, value) => setChValues(v => ({ ...v, [name]: value }))}
-            hint={autoParams.length > 0 ? t('chparams.houdiniNote') : undefined}
+            hint={allParams.length > 0 ? t('chparams.houdiniNote') : undefined}
             time={usesTime ? {
               value: timeVal,
               playing,

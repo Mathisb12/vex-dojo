@@ -406,6 +406,56 @@ export const LEARN_STEPS: Record<string, Steps> = {
       },
     ],
   },
+
+  // ─── Modulo ───────────────────────────────────────────────────────────────
+  'learn-mod-op': {
+    en: [
+      {
+        title: 'The remainder of a division',
+        lead: '`%` gives what is left after dividing in whole times. 3 fits into 7 twice (6), so 1 is left.',
+        rules: [
+          { code: '7 % 3', note: '1: 3 × 2 = 6, 1 left' },
+          { code: '9 % 3', note: '0: the division is exact' },
+          { code: '2 % 3', note: '2: 3 does not fit, all of it is left' },
+          { code: '5.5 % 2.0', note: '1.5: works on decimals too' },
+        ],
+      },
+      {
+        title: 'It goes round in a loop',
+        lead: 'As the number climbs, the remainder starts again at 0 every few steps. That is what makes things repeat.',
+        code: '// @ptnum:      0 1 2 3 4 5 6\n// @ptnum % 3:  0 1 2 0 1 2 0\nint group = @ptnum % 3;',
+      },
+      {
+        title: 'Even or odd',
+        lead: '`% 2` is 0 on even numbers and 1 on odd ones: one point in two.',
+        code: '// red on odd points, black on even ones\n@Cd = set(@ptnum % 2, 0, 0);',
+        prod: 'Stripes, checkerboards, keeping one point in ten: they all start with a `%`.',
+      },
+    ],
+    fr: [
+      {
+        title: "Le reste d'une division",
+        lead: "`%` donne ce qui reste après une division en nombre entier de fois. 3 rentre deux fois dans 7 (6), il reste donc 1.",
+        rules: [
+          { code: '7 % 3', note: '1 : 3 × 2 = 6, il reste 1' },
+          { code: '9 % 3', note: '0 : la division tombe juste' },
+          { code: '2 % 3', note: '2 : 3 ne rentre pas, tout reste' },
+          { code: '5.5 % 2.0', note: '1.5 : marche aussi avec les décimaux' },
+        ],
+      },
+      {
+        title: 'Ça tourne en boucle',
+        lead: 'Quand le nombre monte, le reste repart à 0 à intervalles réguliers. C\'est ce qui fait que les choses se répètent.',
+        code: '// @ptnum :      0 1 2 3 4 5 6\n// @ptnum % 3 :  0 1 2 0 1 2 0\nint group = @ptnum % 3;',
+      },
+      {
+        title: 'Pair ou impair',
+        lead: '`% 2` vaut 0 sur les nombres pairs et 1 sur les impairs : un point sur deux.',
+        code: '// rouge sur les points impairs, noir sur les pairs\n@Cd = set(@ptnum % 2, 0, 0);',
+        prod: 'Des rayures, un damier, ne garder qu\'un point sur dix : tout ça commence par un `%`.',
+      },
+    ],
+  },
 }
 
 /** Replace each card that has steps with one card per step. */

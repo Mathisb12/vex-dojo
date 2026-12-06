@@ -1,5 +1,5 @@
 import type { Module, Lesson, Exercise, LearnCard } from './types'
-import { FR_MODULES, FR_LESSONS, FR_LEARN_CARDS, FR_EXERCISES } from './curriculum.fr'
+import { FR_MODULES, FR_LESSONS, FR_LEARN_CARDS, FR_EXERCISES, FR_CODE_COMMENTS } from './curriculum.fr'
 import { expandLearnCards } from './learnSteps'
 
 export const CURRICULUM: Module[] = [
@@ -194,7 +194,7 @@ export const CURRICULUM: Module[] = [
             answers: [['string label'], '"tip"'],
             altAnswers: [{
               answers: [['s@label'], '"tip"'],
-              note: 'Also valid " — " `s@label` makes a string **attribute** on the geometry instead of a local variable. Note the `s@` prefix: a bare `@label` would be a float, so strings always have to say their type.',
+              note: 'Also valid: `s@label` makes a string **attribute** on the geometry instead of a local variable. Note the `s@` prefix: a bare `@label` would be a float, so strings always have to say their type.',
             }],
             hints: ['Type keyword for text, then the name', 'The text value — don\'t forget the double quotes'],
             explanation: '`string label = "tip";` — strings hold text and must be wrapped in double quotes `"..."`.',
@@ -625,18 +625,18 @@ export const CURRICULUM: Module[] = [
             kind: 'code',
             id: 'params-s1',
             title: 'Make your first slider',
-            prompt: 'Nothing has created a slider yet. You are going to.\n\nReplace the blank with `chf("red")`. The moment you type it, a slider named **red** appears beside the viewport — that is Houdini\'s "Create spare parameters" button, done for you.\n\nThen drag it and watch the sphere.',
-            starterCode: '// Typing chf("red") is what makes the slider exist.\n@Cd = set(___, 0, 0);\n',
+            prompt: 'Replace the blank with `chf()` and a name of your choice, `chf("red")` for instance: a slider with that name appears beside the viewport. Drag it and watch the sphere.',
+            starterCode: '// Writing chf() with a name of your own makes the slider.\n@Cd = set(___, 0, 0);\n',
             solutionCode: '@Cd = set(chf("red"), 0, 0);\n',
             checks: [
               {
-                description: 'The code calls chf("red"), so the slider exists',
-                test: (_pts, _out, code) => /chf\s*\(\s*["']red["']\s*\)/.test(code),
+                description: 'The code calls chf(), so the slider exists',
+                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'The red channel follows the slider, and only red is lit',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["']red["']\s*\)/.test(code)) return false
+                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const want = chValues?.red ?? 0
                   return pts.every(p => Math.abs(p.Cd.x - want) < 0.05 && p.Cd.y < 0.05 && p.Cd.z < 0.05)
                 },
@@ -646,20 +646,20 @@ export const CURRICULUM: Module[] = [
             pointCount: 200,
             startWithStarter: true,
             chParams: [{ name: 'red', label: 'red', min: 0, max: 1, default: 0.75 }],
-            explanation: 'A `chf("name")` call is a request for a parameter. Houdini answers it with a knob on the node, and your code reads whatever the artist leaves it on — no editing the VEX.',
+            explanation: 'A `chf("name")` call is a request for a parameter. In Houdini, the button beside the code field creates the slider; here it appears as you type. Your code then reads whatever the artist leaves it on, with no editing the VEX.',
             xp: 20,
           },
           {
             kind: 'code',
             id: 'params-s2',
             title: 'A slider that lifts the sphere',
-            prompt: 'Same idea, on position instead of colour. Make a slider called **lift** and add it to the Y of every point.\n\nDrag it: the sphere should rise and fall without the shape changing.',
-            starterCode: '// Make a slider called "lift" and add it to Y.\n@P.y += ___;\n',
+            prompt: 'Make a slider (name it as you like) and add it to the Y of every point. The sphere should rise and fall without changing shape.',
+            starterCode: '// Make a slider and add it to Y.\n@P.y += ___;\n',
             solutionCode: '@P.y += chf("lift");\n',
             checks: [
               {
-                description: 'The code calls chf("lift")',
-                test: (_pts, _out, code) => /chf\s*\(\s*["']lift["']\s*\)/.test(code),
+                description: 'The code calls chf()',
+                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'The sphere moved, it was not flattened',
@@ -671,7 +671,7 @@ export const CURRICULUM: Module[] = [
               {
                 description: 'How far it moved matches the slider',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["']lift["']\s*\)/.test(code)) return false
+                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const want = chValues?.lift ?? 0
                   const avg = pts.reduce((s, p) => s + p.P.y, 0) / pts.length
                   return Math.abs(avg - want) < 0.15
@@ -689,13 +689,13 @@ export const CURRICULUM: Module[] = [
             kind: 'code',
             id: 'params-s3',
             title: 'A slider that controls a gradient',
-            prompt: 'The height already gives a 0-to-1 value in `t`. Add a slider called **strength** that scales it, so the artist can dial the gradient from off to full.\n\nAt 0 the sphere goes black; at 1 the top is fully red.',
+            prompt: 'Multiply `t` by a slider (name it as you like). At 0 the sphere is black, at 1 the top is fully red.',
             starterCode: '// t is 0 at the bottom, 1 at the top.\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(t * ___, 0, 0);\n',
             solutionCode: 'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n@Cd = set(t * chf("strength"), 0, 0);\n',
             checks: [
               {
-                description: 'The code calls chf("strength")',
-                test: (_pts, _out, code) => /chf\s*\(\s*["']strength["']\s*\)/.test(code),
+                description: 'The code calls chf()',
+                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'The top is redder than the bottom',
@@ -710,7 +710,7 @@ export const CURRICULUM: Module[] = [
               {
                 description: 'The strongest red matches the slider, so the knob really drives it',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["']strength["']\s*\)/.test(code)) return false
+                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const want = chValues?.strength ?? 0
                   return Math.abs(Math.max(...pts.map(p => p.Cd.x)) - want) < 0.12
                 },
@@ -775,13 +775,13 @@ export const CURRICULUM: Module[] = [
             solutionCode: 'float b = chf("brightness");\n@Cd = set(b, b, b);\n',
             checks: [
               {
-                description: 'Reads the brightness parameter with chf("brightness")',
-                test: (_pts, _out, code) => /chf\s*\(\s*["']brightness["']\s*\)/.test(code),
+                description: 'Reads a slider with chf()',
+                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'Color is grayscale and matches the slider value',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["']brightness["']\s*\)/.test(code)) return false
+                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const expected = chValues?.brightness ?? 0
                   return pts.every(p =>
                     Math.abs(p.Cd.x - p.Cd.y) < 0.05 &&
@@ -823,11 +823,10 @@ export const CURRICULUM: Module[] = [
             kind: 'learn',
             id: 'learn-arith-1',
             title: 'Math operators in VEX',
-            body: 'VEX supports the standard arithmetic operators: `+`, `-`, `*`, `/`, `%`.\n\n**Vectors and scalars mix naturally.** Any of these operators between a vector and a float applies to **all three components** — multiplying, adding, whatever. Adding two vectors adds component-by-component.',
-            codeExample: 'float a = 3.0;\nfloat b = a * 2.0;    // b = 6.0\nfloat c = a % 2.0;    // c = 1.0 (modulo: the remainder)\n\nvector v = {1, 2, 3};\nvector w = v * 2.0;   // {2, 4, 6}\nvector u = v + 1.0;   // {2, 3, 4} — scalar broadcasts to all 3\nvector s = v + {0, 1, 0}; // {1, 3, 3}',
+            body: 'VEX supports the standard arithmetic operators: `+`, `-`, `*`, `/`. The remainder, `%`, gets its own lesson next.\n\n**Vectors and scalars mix naturally.** Any of these operators between a vector and a float applies to **all three components** — multiplying, adding, whatever. Adding two vectors adds component-by-component.',
+            codeExample: 'float a = 3.0;\nfloat b = a * 2.0;    // b = 6.0\n\nvector v = {1, 2, 3};\nvector w = v * 2.0;   // {2, 4, 6}\nvector u = v + 1.0;   // {2, 3, 4} — scalar broadcasts to all 3\nvector s = v + {0, 1, 0}; // {1, 3, 3}',
             keyPoints: [
-              'Operators: + - * / %',
-              '% is modulo — the remainder of a division (7 % 3 = 1)',
+              'Operators: + - * /',
               'vector op float applies to all 3 components',
               'vector + vector adds component-by-component',
               '+= -= *= /= are shorthand assignment operators',
@@ -863,20 +862,6 @@ export const CURRICULUM: Module[] = [
           },
           {
             kind: 'fill',
-            id: 'arith-6',
-            title: 'Use the modulo operator, and compute its result',
-            codeLines: [
-              '// Fill in the operator that computes a remainder,',
-              '// then the value it produces for 7 and 3.',
-              'float r = 7.0 ___ 3.0;  // r = ___',
-            ],
-            answers: ['%', '1'],
-            hints: ['The remainder operator (not the result)', 'The remainder of 7 divided by 3'],
-            explanation: '`7 % 3 = 1` — 3 goes into 7 twice (6), leaving a remainder of 1. Modulo is very useful for repeating patterns, which you\'ll use a lot later.',
-            xp: 15,
-          },
-          {
-            kind: 'fill',
             id: 'arith-2',
             title: 'Double every position — use the `*=` shorthand operator (not `= @P *`)',
             codeLines: [
@@ -904,19 +889,6 @@ export const CURRICULUM: Module[] = [
             pointShape: 'sphere',
             pointCount: 150,
             xp: 15,
-          },
-          {
-            kind: 'mcq',
-            id: 'arith-8',
-            title: 'What does `5 % 2` evaluate to?',
-            explanation: '5 divided by 2 is 2 with a remainder of 1 (2×2=4, 5-4=1). Modulo always gives you that leftover remainder.',
-            choices: [
-              { text: '1', correct: true },
-              { text: '2.5', correct: false },
-              { text: '0', correct: false },
-              { text: '10', correct: false },
-            ],
-            xp: 10,
           },
           {
             kind: 'code',
@@ -958,7 +930,129 @@ export const CURRICULUM: Module[] = [
         ],
       },
 
-      // ── Lesson 2: fit() — remapping ranges ──────────────────────────────────
+      // ── Lesson 2: modulo ─────────────────────────────────────────────────────
+      {
+        id: 'modulo',
+        title: 'Modulo (%)',
+        icon: '%',
+        description: 'The remainder of a division, and why it repeats',
+        learnCards: [
+          {
+            kind: 'learn',
+            id: 'learn-mod-op',
+            title: 'Modulo',
+            body: '`%` gives the remainder of a division. As the number climbs, the remainder starts again at 0, which is what makes patterns repeat.',
+            codeExample: 'int r = 7 % 3;        // 1\n@Cd = set(@ptnum % 2, 0, 0);  // one point in two',
+          },
+        ],
+        exercises: [
+          {
+            kind: 'fill',
+            id: 'modop-1',
+            title: 'Compute the remainder',
+            codeLines: [
+              '// 4 goes into 10 twice (8). What is left?',
+              'int r = 10 % 4;  // r = ___',
+            ],
+            answers: ['2'],
+            hints: ['10 minus 8'],
+            explanation: '`10 % 4 = 2`: 4 × 2 = 8, and 10 − 8 leaves 2.',
+            xp: 10,
+          },
+          {
+            kind: 'mcq',
+            id: 'arith-8',
+            title: 'What does `5 % 2` evaluate to?',
+            explanation: '5 divided by 2 is 2 with a remainder of 1 (2×2=4, 5-4=1). Modulo always gives you that leftover remainder.',
+            choices: [
+              { text: '1', correct: true },
+              { text: '2.5', correct: false },
+              { text: '0', correct: false },
+              { text: '10', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'modop-2',
+            title: 'Two remainders',
+            codeLines: [
+              'int a = 9 % 3;  // a = ___',
+              'int b = 2 % 3;  // b = ___',
+            ],
+            answers: ['0', '2'],
+            hints: ['3 goes into 9 exactly', '3 does not go into 2 at all'],
+            explanation: '`9 % 3 = 0`: the division is exact, nothing is left. `2 % 3 = 2`: 3 does not fit into 2, so all of it is left.',
+            xp: 15,
+          },
+          {
+            kind: 'fill',
+            id: 'arith-6',
+            title: 'Use the modulo operator, and compute its result',
+            codeLines: [
+              '// Fill in the operator that computes a remainder,',
+              '// then the value it produces for 7 and 3.',
+              'float r = 7.0 ___ 3.0;  // r = ___',
+            ],
+            answers: ['%', '1'],
+            hints: ['The remainder operator (not the result)', 'The remainder of 7 divided by 3'],
+            explanation: '`7 % 3 = 1` — 3 goes into 7 twice (6), leaving a remainder of 1. Modulo is very useful for repeating patterns, which you\'ll use a lot later.',
+            xp: 15,
+          },
+          {
+            kind: 'mcq',
+            id: 'modop-3',
+            title: 'Points 0 to 6 run `@ptnum % 3`. Which values come out?',
+            explanation: 'The remainder climbs 0, 1, 2, then starts again at 0: every 3 points the same value comes back. That is the whole trick behind repeating patterns.',
+            choices: [
+              { text: '0 1 2 0 1 2 0', correct: true },
+              { text: '0 1 2 3 4 5 6', correct: false, explanation: 'That is @ptnum itself. % 3 brings it back to 0 every 3 points.' },
+              { text: '0 0 0 1 1 1 2', correct: false, explanation: 'That is the whole-number division @ptnum / 3, not the remainder.' },
+              { text: '1 2 3 1 2 3 1', correct: false, explanation: 'A remainder of a division by 3 never reaches 3: it stays between 0 and 2.' },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'mcq',
+            id: 'modop-4',
+            title: 'A grid has 100 points. How many different values can `@ptnum % 4` take?',
+            explanation: 'A remainder by 4 is always 0, 1, 2 or 3: four values, however many points there are. Each one comes back 25 times.',
+            choices: [
+              { text: '4', correct: true },
+              { text: '100', correct: false, explanation: 'The remainder never reaches 4, so it cannot take 100 values.' },
+              { text: '25', correct: false, explanation: '25 is how many times each value comes back.' },
+              { text: '3', correct: false, explanation: 'Do not forget 0: the values are 0, 1, 2 and 3.' },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'code',
+            id: 'modop-5',
+            title: 'One point in two',
+            prompt: 'Light every other point red, using `%` on `@ptnum`.',
+            starterCode: '// @ptnum % 2 is 0, 1, 0, 1…\n@Cd = set(___, 0, 0);\n',
+            solutionCode: '@Cd = set(@ptnum % 2, 0, 0);\n',
+            checks: [
+              {
+                description: 'The code uses %',
+                test: (_pts, _out, code) => /%/.test(code),
+              },
+              {
+                // Either parity is right: odd points lit or even points lit.
+                description: 'Every other point is red, the ones between are not',
+                test: (pts) => pts.length > 2 && pts.every((p, i) => i === 0 || (p.Cd.x > 0.5) !== (pts[i - 1].Cd.x > 0.5)),
+              },
+            ],
+            pointShape: 'grid',
+            pointCount: 100,
+            startWithStarter: true,
+            explanation: '`@ptnum % 2` is 0 on even points and 1 on odd ones, so the red channel switches on every other point. `1 - @ptnum % 2` lights the other half.',
+            xp: 20,
+          },
+        ],
+      },
+
+      // ── Lesson 3: fit() — remapping ranges ──────────────────────────────────
       {
         id: 'fit-remap',
         title: 'fit() — remapping ranges',
@@ -2176,7 +2270,7 @@ export const CURRICULUM: Module[] = [
                 // Accumulation is the lesson here. Inside a loop `x = v` and
                 // `x += v` both vary per point, so the result cannot tell them
                 // apart — the operator has to be read from the code.
-                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                description: 'The wave is added to Y (+=), not written over it',
                 test: (_pts, _out, code) => /\+=/.test(code),
               },
               {
@@ -2324,8 +2418,8 @@ export const CURRICULUM: Module[] = [
             solutionCode: 'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\nfloat g = chramp("falloff", t);\n@Cd = lerp({0.1, 0.2, 0.6}, {1.0, 0.6, 0.1}, g);\n',
             checks: [
               {
-                description: 'Uses chramp("falloff", t) to sample the ramp',
-                test: (_pts, _out, code) => /chramp\s*\(\s*["']falloff["']\s*,/.test(code),
+                description: 'Uses chramp() to sample the ramp',
+                test: (_pts, _out, code) => /chramp\s*\(\s*["'][^"']+["']\s*,/.test(code),
               },
               {
                 description: 'Top of the sphere is warmer than the bottom (the ramp\'s shape shows)',
@@ -2778,7 +2872,7 @@ export const CURRICULUM: Module[] = [
                 // Accumulation is the lesson here. Inside a loop `x = v` and
                 // `x += v` both vary per point, so the result cannot tell them
                 // apart — the operator has to be read from the code.
-                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                description: 'The displacement is added to Y (+=), not written over it',
                 test: (_pts, _out, code) => /\+=/.test(code),
               },
               {
@@ -2815,7 +2909,7 @@ export const CURRICULUM: Module[] = [
                 // Accumulation is the lesson here. Inside a loop `x = v` and
                 // `x += v` both vary per point, so the result cannot tell them
                 // apart — the operator has to be read from the code.
-                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                description: 'The displacement is added to Y (+=), not written over it',
                 test: (_pts, _out, code) => /\+=/.test(code),
               },
               {
@@ -3031,7 +3125,19 @@ function localizeExercise(ex: Exercise): Exercise {
     prompt: t.prompt ?? ex.prompt,
     explanation: t.explanation ?? ex.explanation,
     checks: ex.checks.map((c, i) => ({ ...c, description: t.checks?.[i] ?? c.description })),
+    starterCode: translateComments(ex.starterCode),
+    solutionCode: translateComments(ex.solutionCode),
   }
+}
+
+/** Swap each `// comment` in a code sample for its French version, if there is one. */
+function translateComments(code: string): string {
+  return code.split('\n').map(line => {
+    const at = line.indexOf('//')
+    if (at < 0) return line
+    const fr = FR_CODE_COMMENTS[line.slice(at)]
+    return fr ? line.slice(0, at) + fr : line
+  }).join('\n')
 }
 
 function localizeLesson(lesson: Lesson): Lesson {
