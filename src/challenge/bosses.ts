@@ -20,6 +20,10 @@ export interface Boss {
   shape: PointShape
   count: number
   chParams?: ChParamSpec[]
+  /** A mid-section boss comes right after this lesson; otherwise it closes its section. */
+  afterLesson?: string
+  /** The last boss: the whole course at once. */
+  final?: boolean
 }
 
 // ─── helpers for the checks ────────────────────────────────────────────────
@@ -40,7 +44,44 @@ const firstRow = (pts: Pts) => pts.filter(p => Math.abs(p.P.z - pts[0].P.z) < 1e
 const SLIDER = /\bch[fi]?\s*\(\s*["'][^"']+["']\s*\)/
 
 export const BOSSES: Boss[] = [
-  // ─── 1. Basics: variables, floats, vectors, attributes, sliders ──────────
+  // ─── 1a. Basics, after "Vectors": floats, components, vectors, set() ─────
+  // No attributes lesson yet, no sliders: only @P, @Cd, @ptnum and @numpt,
+  // which the lessons up to Vectors already use.
+  {
+    id: 'boss-basics-mid',
+    moduleId: 'basics',
+    afterLesson: 'vector-intro',
+    title: { en: 'The pebble', fr: 'Le galet' },
+    prompt: {
+      en: 'Turn the sphere into a pebble:\n\n- **Flatten**: half as tall, twice as wide along X. Z does not change.\n- **Place**: its centre at height 1.\n- **Colour**: from blue `{0, 0, 1}` on the first point to red `{1, 0, 0}` on the last, following `@ptnum`, with `set()`. Careful with the division.',
+      fr: 'Transforme la sphère en galet :\n\n- **Aplatis** : deux fois moins haut, deux fois plus large en X. Z ne change pas.\n- **Pose** : son centre à la hauteur 1.\n- **Colore** : du bleu `{0, 0, 1}` sur le premier point au rouge `{1, 0, 0}` sur le dernier, en suivant `@ptnum`, avec `set()`. Attention à la division.',
+    },
+    solution: '@P.x *= 2;\n@P.y *= 0.5;\n@P.y += 1;\nfloat total = @numpt;\nfloat t = @ptnum / total;\n@Cd = set(t, 0, 1 - t);\n',
+    explanation: {
+      en: 'Each component is a float you can scale on its own. The centre moves after the squash, so it lands at 1. `@ptnum / @numpt` divides two ints and gives 0 everywhere: storing the count in a `float` first makes it a float division.',
+      fr: 'Chaque composante est un float qu’on peut multiplier à part. Le centre monte après l’aplatissement, donc il arrive à 1. `@ptnum / @numpt` divise deux int et donne 0 partout : ranger le nombre de points dans un `float` d’abord en fait une division de floats.',
+    },
+    checks: [
+      {
+        en: 'Half as tall, twice as wide along X, Z unchanged', fr: 'Deux fois moins haut, deux fois plus large en X, Z inchangé',
+        test: pts => {
+          const ys = pts.map(p => p.P.y), mid = (Math.max(...ys) + Math.min(...ys)) / 2
+          return pts.every(p => Math.abs((p.P.x / 2) ** 2 + ((p.P.y - mid) / 0.5) ** 2 + p.P.z ** 2 - 1) < 0.03)
+        },
+      },
+      {
+        en: 'Its centre is at height 1', fr: 'Son centre est à la hauteur 1',
+        test: pts => { const ys = pts.map(p => p.P.y); return Math.abs((Math.max(...ys) + Math.min(...ys)) / 2 - 1) < 0.03 },
+      },
+      {
+        en: 'Blue on the first point, red on the last, in between along @ptnum', fr: 'Bleu au premier point, rouge au dernier, entre les deux selon @ptnum',
+        test: pts => pts.every(p => Math.abs(p.Cd.x - p.ptnum / p.numpt) < 0.02 && p.Cd.y < 0.02 && Math.abs(p.Cd.z - (1 - p.Cd.x)) < 0.02),
+      },
+    ],
+    shape: 'sphere', count: 300,
+  },
+
+  // ─── 1b. Basics: variables, floats, vectors, attributes, sliders ─────────
   {
     id: 'boss-basics',
     moduleId: 'basics',
@@ -81,7 +122,44 @@ export const BOSSES: Boss[] = [
     chParams: [{ name: 'lift', label: 'lift', min: 0, max: 2, default: 0.5, step: 0.01 }],
   },
 
-  // ─── 2. Math: arithmetic, fit, normalize, lerp, clamp, dot ──────────────
+  // ─── 2a. Math, after length() & normalize(): arithmetic, %, fit, length ──
+  {
+    id: 'boss-math-mid',
+    moduleId: 'math',
+    afterLesson: 'vectors',
+    title: { en: 'The volcano', fr: 'Le volcan' },
+    prompt: {
+      en: 'Raise a volcano on this flat grid:\n\n- **Cone**: each point rises to 1 at the centre, down to 0 at a distance of 1, in a straight line. Further out it stays at 0: `length()` and `fit()`.\n- **Colour**: orange `{1, 0.5, 0}` times the height: bright on top, black on the floor.\n- **Grain**: one point in two (`%`) is half as bright.',
+      fr: 'Monte un volcan sur cette grille plate :\n\n- **Cône** : chaque point monte à 1 au centre et redescend à 0 à une distance de 1, en ligne droite. Plus loin, il reste à 0 : `length()` et `fit()`.\n- **Couleur** : l’orange `{1, 0.5, 0}` multiplié par la hauteur : clair en haut, noir au sol.\n- **Grain** : un point sur deux (`%`) est deux fois plus sombre.',
+    },
+    solution: 'float d = length(@P);\n@P.y = fit(d, 0, 1, 1, 0);\n@Cd = {1, 0.5, 0} * @P.y;\n@Cd *= 1 - 0.5 * (@ptnum % 2);\n',
+    explanation: {
+      en: '`length(@P)` is the distance to the centre. `fit(d, 0, 1, 1, 0)` turns 0–1 into 1–0 and stops at the edges, so the floor stays flat. `@ptnum % 2` is 0, 1, 0, 1…, so `1 - 0.5 * (@ptnum % 2)` is 1, 0.5, 1, 0.5…',
+      fr: '`length(@P)` est la distance au centre. `fit(d, 0, 1, 1, 0)` change 0–1 en 1–0 et s’arrête aux bords, donc le sol reste plat. `@ptnum % 2` vaut 0, 1, 0, 1…, donc `1 - 0.5 * (@ptnum % 2)` vaut 1, 0.5, 1, 0.5…',
+    },
+    checks: [
+      {
+        en: '1 at the centre, 0 from a distance of 1, straight in between', fr: '1 au centre, 0 à partir d’une distance de 1, en ligne droite entre les deux',
+        test: pts => pts.every(p => Math.abs(p.P.y - Math.min(1, Math.max(0, 1 - rxz(p)))) < 0.01) && pts.some(p => p.P.y > 0.9),
+      },
+      {
+        en: 'Orange times the height', fr: 'L’orange multiplié par la hauteur',
+        test: pts => pts.every(p => p.Cd.z < 0.01 && Math.abs(p.Cd.y - 0.5 * p.Cd.x) < 0.01
+          && (Math.abs(p.Cd.x - p.P.y) < 0.01 || Math.abs(p.Cd.x - p.P.y / 2) < 0.01)),
+      },
+      {
+        en: 'One point in two is half as bright', fr: 'Un point sur deux est deux fois plus sombre',
+        test: pts => {
+          const lit = pts.filter(p => p.P.y > 0.05)
+          const dim = (p: Pt) => Math.abs(p.Cd.x - p.P.y / 2) < 0.01
+          return lit.some(dim) && lit.some(p => !dim(p)) && lit.every(p => dim(p) === dim(lit[0]) === (p.ptnum % 2 === lit[0].ptnum % 2))
+        },
+      },
+    ],
+    shape: 'grid', count: 900,
+  },
+
+  // ─── 2b. Math: arithmetic, fit, normalize, lerp, clamp, dot ─────────────
   {
     id: 'boss-math',
     moduleId: 'math',
@@ -309,6 +387,7 @@ export const BOSSES: Boss[] = [
   {
     id: 'boss-combined',
     moduleId: 'combined',
+    final: true,
     title: { en: 'The striped planet', fr: 'La planète rayée' },
     prompt: {
       en: 'Everything at once, on this sphere:\n\n- **Relief**: FBM, built with a loop, pushes each point in or out along its direction.\n- **Bands**: colour it in bands by latitude, alternating two colours with `%`.\n- **Ice caps**: everything near the poles (latitude beyond 0.85, north and south) turns white.',

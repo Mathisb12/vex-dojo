@@ -13,18 +13,20 @@ type Phase = { kind: 'list' } | { kind: 'boss'; idx: number; start: number } | {
 
 const TXT = {
   en: {
-    kicker: 'END-OF-SECTION BOSSES', title: 'Prove it.', lead: 'One boss per section: a single wrangle that proves you understood.',
+    kicker: 'BOSSES', title: 'Prove it.', lead: 'One boss at the end of each section, one halfway through the two long ones, and a final challenge. Each is a single wrangle that proves you understood.',
     rules: 'No hints, no solution. Each requirement is checked on the geometry.',
     covers: 'Covers', todo: 'Not beaten yet', beaten: 'Beaten', firstTry: 'first try', sections: 'Sections', boss: 'BOSS',
     won: 'BOSS BEATEN', time: 'Time', bestTime: 'Best', newBest: 'New best time', next: 'NEXT BOSS', all: 'ALL SECTIONS',
     note: 'Prototype: not linked from the course yet.', cleanYes: 'First try', cleanNo: 'After a few tries',
+    after: 'after', end: 'end of section', final: 'FINAL CHALLENGE', whole: 'The whole course',
   },
   fr: {
-    kicker: 'BOSS DE FIN DE SECTION', title: 'Prouve-le.', lead: 'Un boss par section : un seul wrangle qui prouve que tu as compris.',
+    kicker: 'LES BOSS', title: 'Prouve-le.', lead: 'Un boss à la fin de chaque section, un au milieu des deux plus longues, et un défi final. Chacun est un seul wrangle qui prouve que tu as compris.',
     rules: 'Pas d’indice, pas de solution. Chaque exigence est vérifiée sur la géométrie.',
     covers: 'Couvre', todo: 'Pas encore vaincu', beaten: 'Vaincu', firstTry: 'du premier coup', sections: 'Sections', boss: 'BOSS',
     won: 'BOSS VAINCU', time: 'Temps', bestTime: 'Record', newBest: 'Nouveau record', next: 'BOSS SUIVANT', all: 'TOUTES LES SECTIONS',
     note: 'Prototype : pas encore relié au parcours.', cleanYes: 'Du premier coup', cleanNo: 'Après quelques essais',
+    after: 'après', end: 'fin de section', final: 'DÉFI FINAL', whole: 'Tout le parcours',
   },
 }
 
@@ -46,6 +48,20 @@ export function FinalChallenge() {
   }, [phase.kind])
 
   const sectionOf = (b: Boss) => modules.find(m => m.id === b.moduleId)
+  /** Where the boss sits: "BASICS · AFTER VECTORS", "BASICS · END OF SECTION", "FINAL CHALLENGE". */
+  const placeOf = (b: Boss) => {
+    if (b.final) return T.final
+    const sec = sectionOf(b)
+    const after = b.afterLesson && sec?.lessons.find(l => l.id === b.afterLesson)
+    return `${sec?.title ?? ''} · ${after ? `${T.after} « ${after.title} »` : T.end}`.toUpperCase()
+  }
+  /** The lessons a boss draws on: its section up to where it sits. */
+  const coversOf = (b: Boss) => {
+    if (b.final) return T.whole
+    const lessons = sectionOf(b)?.lessons ?? []
+    const stop = b.afterLesson ? lessons.findIndex(l => l.id === b.afterLesson) + 1 : lessons.length
+    return lessons.slice(0, stop).map(l => l.title).join(' · ')
+  }
   const open = (idx: number) => { setNow(Date.now()); setPhase({ kind: 'boss', idx, start: Date.now() }) }
 
   function win(idx: number, start: number, clean: boolean) {
@@ -75,7 +91,7 @@ export function FinalChallenge() {
         <div className="flex items-center gap-5 px-5 sm:px-8 h-14 flex-shrink-0 border-b border-vex-border-faint">
           <button onClick={() => setPhase({ kind: 'list' })} className="text-[14px] text-vex-muted hover:text-vex-text">← {T.sections}</button>
           <span className="text-[12px] font-bold tracking-[0.14em] text-vex-orange truncate">
-            {T.boss} · {sectionOf(boss)?.title.toUpperCase()}
+            {boss.final ? T.final : `${T.boss} · ${placeOf(boss)}`}
           </span>
           <span className="ml-auto font-mono text-[18px] tabular-nums">{fmt((now - phase.start) / 1000)}</span>
           {langSwitch}
@@ -93,7 +109,7 @@ export function FinalChallenge() {
     return (
       <div className="min-h-screen bg-vex-bg text-vex-text">
         <div className="mx-auto w-full max-w-[880px] px-6 sm:px-10 py-16 sm:py-24">
-          <div className="text-[13px] font-bold tracking-[0.14em] text-vex-orange mb-5">{T.won} · {sectionOf(boss)?.title.toUpperCase()}</div>
+          <div className="text-[13px] font-bold tracking-[0.14em] text-vex-orange mb-5">{T.won} · {placeOf(boss)}</div>
           <h1 className="text-[56px] sm:text-[76px] font-extrabold tracking-[-0.045em] leading-[0.95] uppercase mb-8">{boss.title[lang]}</h1>
           <div className="grid sm:grid-cols-3 gap-px bg-vex-border-soft rounded overflow-hidden mb-10">
             <div className="bg-vex-surface px-6 py-5"><div className="text-[12px] font-bold tracking-[0.14em] text-vex-muted-2 mb-2">{T.time.toUpperCase()}</div><div className="font-mono text-[28px]">{fmt(phase.time)}</div></div>
@@ -122,16 +138,15 @@ export function FinalChallenge() {
         <p className="text-[15px] text-vex-muted-2 max-w-[600px] mb-12">{T.rules}</p>
         <ol className="flex flex-col gap-px bg-vex-border-soft rounded overflow-hidden">
           {BOSSES.map((b, i) => {
-            const sec = sectionOf(b)
             const rec = records[b.id]
             return (
-              <li key={b.id}>
-                <button onClick={() => open(i)} className="w-full text-left bg-vex-surface hover:bg-[#252122] px-6 sm:px-8 py-6 flex items-center gap-6 transition-colors">
-                  <span className="font-mono text-[14px] text-vex-muted-2 w-6 flex-shrink-0">{String(i + 1).padStart(2, '0')}</span>
+              <li key={b.id} className={b.final ? 'bg-vex-bg pt-3' : ''}>
+                <button onClick={() => open(i)} className={`w-full text-left bg-vex-surface hover:bg-[#252122] px-6 sm:px-8 py-6 flex items-center gap-6 transition-colors ${b.final ? 'border-l-2 border-vex-orange py-8' : ''}`}>
+                  <span className="font-mono text-[14px] text-vex-muted-2 w-6 flex-shrink-0">{b.final ? '◆' : String(i + 1).padStart(2, '0')}</span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[12px] font-bold tracking-[0.14em] text-vex-muted-2 mb-1.5">{sec?.title.toUpperCase()}</span>
+                    <span className={`block text-[12px] font-bold tracking-[0.14em] mb-1.5 ${b.final ? 'text-vex-orange' : 'text-vex-muted-2'}`}>{placeOf(b)}</span>
                     <span className="block text-[22px] font-extrabold tracking-[-0.01em] uppercase leading-tight">{b.title[lang]}</span>
-                    <span className="block text-[14px] text-vex-muted mt-1.5">{T.covers} : {sec?.lessons.map(l => l.title).join(' · ')}</span>
+                    <span className="block text-[14px] text-vex-muted mt-1.5">{T.covers} : {coversOf(b)}</span>
                   </span>
                   <span className={`text-[13px] text-right flex-shrink-0 ${rec ? 'text-vex-green' : 'text-vex-muted-2'}`}>
                     {rec ? <>{T.beaten} · <span className="font-mono">{fmt(rec.best)}</span>{rec.clean && <span className="block text-vex-muted">{T.firstTry}</span>}</> : T.todo}
