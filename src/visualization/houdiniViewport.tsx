@@ -6,8 +6,7 @@ import * as THREE from 'three'
 // to the horizon and fades with distance, and the axis gizmo in a corner
 // rather than arrows planted at the origin. Shared by every 3D view.
 
-/** Behind the canvas until the first frame draws: the sky's ground colour. */
-export const VIEWPORT_BG = '#16181B'
+export { VIEWPORT_BG } from './viewportColors'
 
 // Dark greys, not black, so black points still read against them; the band
 // at the horizon is a little lighter and bluer, as in Houdini.

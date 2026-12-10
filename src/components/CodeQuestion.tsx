@@ -1,23 +1,27 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import Editor from '@monaco-editor/react'
-import { PointCloudViewer } from '../visualization/PointCloudViewer'
+import { VexEditor as Editor } from '../editor/VexEditor'
+import { PointCloudViewer } from '../visualization/lazy'
 import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evaluator'
 import { channelsFromCode, channelValues, referencesTime, stripComments, valuesForChecks } from '../interpreter/channels'
 import type { CodeExercise } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
 import { CARET_OPTIONS, registerVexEditorFeatures } from './vexMonacoLanguage'
-import { Eyebrow, PrimaryButton, Rich } from './LessonText'
+import { Eyebrow, PrimaryButton, Rich, RichBody } from './LessonText'
 import { ChannelSliders } from './ChannelSliders'
 
 interface Props {
   exercise: CodeExercise
   icon: string
   onComplete: (xp: number, clean: boolean) => void
+  /** A boss has no solution to peek at. */
+  noSolution?: boolean
 }
 
-export function CodeQuestion({ exercise, icon, onComplete }: Props) {
+export function CodeQuestion({ exercise, icon, onComplete, noSolution }: Props) {
   const { t } = useLang()
   const placeholder = t('code.placeholder')
+  const [promptHead, ...promptRest] = exercise.prompt.split(/\n{2,}/)
+  const promptBody = promptRest.join('\n\n')
   // "Fix this broken code" exercises open with the starter already loaded —
   // running it as-is (and watching checks fail) is part of the lesson.
   const initialCode = exercise.startWithStarter ? exercise.starterCode : placeholder
@@ -178,7 +182,9 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
       <div className="relative lg:absolute lg:left-4 lg:top-4 lg:max-h-[calc(100%-2rem)] lg:w-[460px] bg-vex-panel/95 lg:border border-vex-border-soft lg:rounded flex flex-col overflow-y-auto">
         <div className="px-6 pt-6 pb-4">
           <Eyebrow>{t('lesson.code')}</Eyebrow>
-          <p className="m-0 text-[17px] font-semibold leading-[1.45] text-pretty"><Rich text={exercise.prompt} /></p>
+          {/* The first paragraph is the ask; any lists or notes after it read as body text. */}
+          <p className="m-0 text-[17px] font-semibold leading-[1.45] text-pretty"><Rich text={promptHead} /></p>
+          {promptBody && <RichBody text={promptBody} className="mt-3 text-[15px] leading-[1.5] text-vex-text-secondary" />}
         </div>
 
         <div className="mx-4 rounded overflow-hidden border border-vex-border-soft flex-shrink-0">
@@ -256,7 +262,7 @@ export function CodeQuestion({ exercise, icon, onComplete }: Props) {
             {!hintUsed && !showSolution && !exercise.startWithStarter && (
               <button onClick={handleHint} className={ghost}>{t('code.showHint')}</button>
             )}
-            {!showSolution && <button onClick={handleSolution} className={ghost}>{t('common.showSolution')}</button>}
+            {!showSolution && !noSolution && <button onClick={handleSolution} className={ghost}>{t('common.showSolution')}</button>}
             <button onClick={resetAll} className={`${ghost} ml-auto`}>{t('common.reset')}</button>
           </div>
         )}

@@ -130,7 +130,7 @@ export function LessonPath({
                   <div className="w-52 h-1 rounded-sm bg-vex-border">
                     <div className="h-full rounded-sm bg-vex-text" style={{ width: `${(current.done / current.total) * 100}%` }} />
                   </div>
-                  <span className="font-mono text-[14px] text-vex-muted">{current.done} / {current.total}</span>
+                  <span className="font-mono text-[14px] text-vex-muted whitespace-nowrap">{current.done} / {current.total}</span>
                 </div>
               </div>
               <button
@@ -195,7 +195,7 @@ export function LessonPath({
                       {locked ? (
                         <span className="text-vex-muted-4"><Lock /></span>
                       ) : (
-                        <span className={`font-mono text-[15px] ${live ? 'text-vex-text' : 'text-vex-muted-2'}`}>
+                        <span className={`font-mono text-[15px] whitespace-nowrap ${live ? 'text-vex-text' : 'text-vex-muted-2'}`}>
                           {row.done} / {row.total}
                         </span>
                       )}

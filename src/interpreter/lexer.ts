@@ -91,14 +91,16 @@ export function lex(src: string): Token[] {
     }
 
     // Strings
-    if (c === '"') {
+    // Strings: VEX takes "..." and '...' alike.
+    if (c === '"' || c === "'") {
+      const quote = c
       advance()
       let str = ''
-      while (i < src.length && peek() !== '"') {
+      while (i < src.length && peek() !== quote) {
         if (peek() === '\\') { advance(); str += advance() }
         else str += advance()
       }
-      if (peek() === '"') advance()
+      if (peek() === quote) advance()
       tokens.push({ kind: 'STRING_LIT', value: str, line: startLine, col: startCol })
       continue
     }

@@ -124,6 +124,7 @@ export function Codex() {
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder={t('codex.search')}
+            aria-label={t('codex.search')}
             spellCheck={false}
             className="w-full bg-vex-surface rounded px-4 py-3 text-[16px] text-vex-text placeholder:text-vex-muted-2 focus:outline-none focus:shadow-[inset_0_0_0_1px_#5A5354]"
           />

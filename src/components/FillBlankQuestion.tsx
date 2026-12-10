@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import type { FillBlankExercise, BlankAnswer } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
-import { PointCloudViewer } from '../visualization/PointCloudViewer'
-import { VectorArrowViewer } from '../visualization/VectorArrowViewer'
+import { PointCloudViewer, VectorArrowViewer } from '../visualization/lazy'
 import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evaluator'
 import { detectChannelParams } from '../interpreter/channels'
 import { Eyebrow, PrimaryButton, Rich, VexLine } from './LessonText'
@@ -18,21 +17,28 @@ interface Props {
 // equivalent spellings (.5, 0.5, -.5, 1., 1.0) all count as the same value.
 const NUMERIC_LITERAL = /^[+-]?(\d+\.?\d*|\.\d+)$/
 
+// VEX is case-sensitive (@p is not @P), so case is kept. Spacing is not:
+// `int  count`, `i+=1` and `i += 1` are the same code, so runs of spaces
+// collapse and spaces that touch an operator vanish.
+const canon = (s: string) => s.trim().replace(/\s+/g, ' ').replace(/ ?([^\w@ ]) ?/g, '$1')
+// "tip" and 'tip' are the same VEX string.
+const sameString = (a: string, b: string) => /^(["']).*\1$/.test(a) && /^(["']).*\1$/.test(b) && a.slice(1, -1) === b.slice(1, -1)
+
 function matchesSingle(input: string, expected: string): boolean {
-  if (input === expected) return true
+  if (input === expected || sameString(input, expected)) return true
   if (NUMERIC_LITERAL.test(input) && NUMERIC_LITERAL.test(expected)) {
     return parseFloat(input) === parseFloat(expected)
   }
   return false
 }
 
-function matchesAnswer(userInput: string, expected: BlankAnswer): boolean {
-  const input = userInput.trim().toLowerCase()
-  if (typeof expected === 'string') return matchesSingle(input, expected.trim().toLowerCase())
-  if (Array.isArray(expected)) return expected.some(e => matchesSingle(input, e.trim().toLowerCase()))
+export function matchesAnswer(userInput: string, expected: BlankAnswer): boolean {
+  const input = canon(userInput)
+  if (typeof expected === 'string') return matchesSingle(input, canon(expected))
+  if (Array.isArray(expected)) return expected.some(e => matchesSingle(input, canon(e)))
   // numeric range, or one of the named constants that lands inside it
-  if (expected.also?.some(e => input === e.trim().toLowerCase())) return true
-  const num = parseFloat(input)
+  if (expected.also?.some(e => input === canon(e))) return true
+  const num = NUMERIC_LITERAL.test(input) ? parseFloat(input) : NaN
   return !Number.isNaN(num) && num >= expected.min && num <= expected.max
 }
 
@@ -143,6 +149,7 @@ export function FillBlankQuestion({ exercise, icon, onComplete }: Props) {
                     key={`b${idx}`}
                     ref={el => { inputRefs.current[idx] = el }}
                     type="text"
+                    aria-label={`${t('a11y.blank')} ${idx + 1}`}
                     value={answers[idx] ?? ''}
                     onChange={e => {
                       const next = [...answers]

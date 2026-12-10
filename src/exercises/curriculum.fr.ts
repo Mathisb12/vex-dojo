@@ -16,6 +16,7 @@ export const FR_MODULES: Record<string, { title: string }> = {
 export const FR_LESSONS: Record<string, { title: string; description: string }> = {
   intro: { title: "Qu'est-ce que VEX ?", description: 'Comprendre la place de VEX dans Houdini' },
   variables: { title: 'Nombres et texte', description: 'Déclarer des variables int, float et string' },
+  floats: { title: 'Les floats', description: 'Les nombres décimaux : hauteurs, couleurs, tailles' },
   'vector-intro': { title: 'Vecteurs', description: 'Déclarer et manipuler des valeurs vector' },
   attributes: { title: 'Attributs', description: 'Lire et écrire les attributs de points avec @' },
   params: { title: 'Paramètres et sliders', description: 'Piloter un wrangle en direct avec ch(), chf() et chramp()' },
@@ -26,8 +27,11 @@ export const FR_LESSONS: Record<string, { title: string; description: string }> 
   'clamp-lerp': { title: 'clamp() & lerp()', description: 'Contraindre une plage, puis interpoler dedans' },
   'dot-cross': { title: 'dot() & cross()', description: 'Mesurer un alignement et trouver des directions perpendiculaires' },
   conditionals: { title: 'Si / Sinon', description: 'Brancher la logique selon des conditions' },
-  loops: { title: 'Boucles', description: 'for, while, break & continue' },
-  'noise-basics': { title: 'Bruit et aléatoire', description: 'rand, noise, et motifs organiques' },
+  loops: { title: 'La boucle for', description: 'Répéter du code un nombre de fois donné' },
+  'while-loops': { title: 'while, break et continue', description: "Boucler jusqu'à ce que quelque chose arrive" },
+  'sin-waves': { title: 'Des vagues avec sin()', description: 'Faire monter et descendre les points' },
+  'noise-basics': { title: 'rand() : le hasard maîtrisé', description: 'Une valeur aléatoire stable pour chaque point' },
+  'noise-smooth': { title: 'noise() : des variations organiques', description: 'Du hasard doux, fréquence et contraste' },
   animation: { title: 'Anime avec @Time', description: 'Fais bouger tes wrangles' },
   'relbbox-gradients': { title: 'relbbox() — des dégradés propres', description: 'Des dégradés 0–1 insensibles à la taille de l\'objet' },
   circles: { title: 'Cercles et spirales', description: 'Placer des points avec cos/sin' },
@@ -37,6 +41,10 @@ export const FR_LESSONS: Record<string, { title: string; description: string }> 
 }
 
 export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPoints?: string[]; inProduction?: string }> = {
+  'learn-float-1': {
+    title: 'Les floats : les nombres de la 3D',
+    body: "Un float est un nombre à virgule. Chaque composante d'une position ou d'une couleur est un float : `@P.y` est une hauteur, `@Cd.x` une quantité de rouge. Lis-en une avec `.x`, `.y` ou `.z`, change-la avec `=`, `+=` ou `*=`. Divise avec au moins un float, sinon les décimales sont perdues : `1 / 2` vaut 0, `1.0 / 2` vaut 0.5.",
+  },
   'learn-vec-set': {
     title: 'Les constantes entre accolades, les variables dans set()',
     inProduction: "C'est la première erreur que presque tout le monde rencontre dans un wrangle. Tu calcules une valeur, tu essaies de la mettre dans une couleur avec des accolades, Houdini refuse — et la correction est toujours la même : remplacer les accolades par `set()`.",
@@ -145,12 +153,12 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   'learn-fit-1': {
     inProduction: '`fit()` est la colle entre n\'importe quoi et n\'importe quoi d\'autre. Le bruit sort entre −1 et 1, une opacité veut 0 à 1, une échelle veut 0.5 à 3 — `fit()` est la ligne qui les relie, et c\'est probablement la fonction que tu taperas le plus souvent.',
     title: 'Remapper des valeurs avec fit()',
-    body: "`fit(x, omin, omax, nmin, nmax)` est l'une des fonctions VEX les plus utiles.\n\nElle **remappe** une valeur d'une plage vers une autre. Si `x` est dans `[omin, omax]`, le résultat est dans `[nmin, nmax]`.\n\nExemple : la position Y va de -1 à 1. Tu veux l'utiliser comme couleur (0 à 1). `fit(@P.y, -1, 1, 0, 1)` fait exactement ça.\n\nDeux raccourcis existent pour le cas courant où l'entrée est déjà entre 0 et 1 : `fit01(x, nmin, nmax)` est exactement `fit(x, 0, 1, nmin, nmax)`, `fit10(x, nmin, nmax)` fait pareil mais avec la direction d'entrée inversée. **Aucune des deux ne limite la valeur** — si `x` sort de la plage supposée, le résultat extrapole simplement hors de `[nmin, nmax]`. Si tu veux forcer l'entrée dans la plage d'abord, combine avec `clamp()`.",
+    body: "`fit(x, omin, omax, nmin, nmax)` est l'une des fonctions VEX les plus utiles.\n\nElle **remappe** une valeur d'une plage vers une autre. Si `x` est dans `[omin, omax]`, le résultat est dans `[nmin, nmax]`.\n\nExemple : la position Y va de -1 à 1. Tu veux l'utiliser comme couleur (0 à 1). `fit(@P.y, -1, 1, 0, 1)` fait exactement ça.\n\nDeux raccourcis existent pour le cas courant où l'entrée est déjà entre 0 et 1 : `fit01(x, nmin, nmax)` est exactement `fit(x, 0, 1, nmin, nmax)`, `fit10(x, nmin, nmax)` fait pareil mais avec la direction d'entrée inversée. **Les trois limitent la valeur** : un `x` hors de la plage supposée donne le bord le plus proche de `[nmin, nmax]`. `efit()` est la version qui continue au-delà.",
     keyPoints: [
       'fit(x, omin, omax, nmin, nmax) remappe une plage',
       'Utile pour transformer des positions en valeurs de couleur',
       'fit01(x, nmin, nmax) est exactement fit(x, 0, 1, nmin, nmax)',
-      'fit/fit01/fit10 ne limitent jamais — combine avec clamp() si besoin',
+      'fit/fit01/fit10 limitent à la nouvelle plage — efit() non',
     ],
   },
   'learn-vec-1': {
@@ -167,7 +175,7 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   'learn-clamp-lerp-1': {
     inProduction: '`clamp()` est un garde-fou : il empêche un pic de bruit d\'envoyer un point en orbite. `lerp()` est la base de toute transition — un fondu, un morph, un balayage ne sont qu\'un mélange de 0 à 1 entre deux états.',
     title: 'clamp() et lerp()',
-    body: "`clamp(x, min, max)` force une valeur à rester dans une plage donnée — tout ce qui est sous `min` devient `min`, tout ce qui est au-dessus de `max` devient `max`. C'est le moyen le plus simple de ramener une distance (ou n'importe quelle valeur non bornée) dans une plage propre de 0 à 1 avant de l'utiliser comme couleur.\n\n`lerp(a, b, t)` **interpole** entre deux valeurs. À `t=0` on obtient `a`, à `t=1` on obtient `b`, entre les deux un mélange. Fonctionne sur les floats et les vecteurs. Comme `fit()`/`fit01()`, `lerp()` ne limite **pas** `t` — si tu passes `t=1.5`, ça dépasse `b`. `clamp()` est la seule de ces fonctions qui force vraiment une valeur dans une plage.",
+    body: "`clamp(x, min, max)` force une valeur à rester dans une plage donnée — tout ce qui est sous `min` devient `min`, tout ce qui est au-dessus de `max` devient `max`. C'est le moyen le plus simple de ramener une distance (ou n'importe quelle valeur non bornée) dans une plage propre de 0 à 1 avant de l'utiliser comme couleur.\n\n`lerp(a, b, t)` **interpole** entre deux valeurs. À `t=0` on obtient `a`, à `t=1` on obtient `b`, entre les deux un mélange. Fonctionne sur les floats et les vecteurs. Contrairement à `fit()`, `lerp()` ne limite **pas** `t` — si tu passes `t=1.5`, ça dépasse `b`.",
     keyPoints: [
       'clamp(x, min, max) garde une valeur dans [min, max]',
       'lerp(a, b, t) → interpole entre a et b',
@@ -769,9 +777,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'fit-4': {
     title: 'Que retourne `fit01(1.5, 0, 10)` ?',
-    explanation: '`fit01()` ne limite **pas** son entrée — elle suppose juste que tu lui passes du 0–1 et remappe de façon linéaire quoi qu\'il arrive. Avec `x=1.5` (déjà au-delà de la plage supposée), le résultat extrapole aussi hors de la plage cible : `0 + 1.5 × (10-0) = 15`. Si tu veux forcer l\'entrée dans 0–1 d\'abord, combine avec `clamp()`.',
+    explanation: '`fit01()` limite : une entrée au-delà de 1 compte comme 1, donc le résultat s\'arrête en haut de la plage, à 10. `fit()` et `fit10()` font pareil. Si tu veux que ça continue (15 ici), utilise `efit(1.5, 0, 1, 0, 10)` : la seule fonction de remap qui ne limite pas.',
     choices: [
-      '15 — fit01 extrapole hors de la plage cible, elle ne limite pas',
+      '15 — fit01 continue au-delà de la plage cible',
       '10 — fit01 limite x à 1 d\'abord',
       '0 — fit01 limite x à 0 d\'abord',
       'Une erreur d\'exécution, puisque x sort de 0–1',
@@ -831,11 +839,11 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     codeLines: [
       "// Longueur du vecteur position = distance depuis l'origine",
       'float dist = ___(@P);',
-      '// Utilise dist pour estomper la couleur : proche=lumineux, loin=sombre',
+      '// dist sert de niveau de gris : plus loin, plus clair',
       '@Cd = set(___, dist, dist);',
     ],
     hints: ['Fonction intégrée qui retourne la magnitude', 'La variable qu\'on vient de calculer'],
-    explanation: '`length(@P)` donne la distance depuis l\'origine. L\'utiliser aussi pour le canal rouge donne un dégradé neutre, en niveaux de gris.',
+    explanation: '`length(@P)` donne la distance depuis l\'origine. La même valeur sur les trois canaux donne un gris : sombre près du centre, clair loin de lui.',
   },
   // ── clamp-lerp ──
   'cl-1': {
@@ -867,7 +875,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'cl-5': {
     title: 'Est-ce que `lerp(a, b, 1.5)` limite automatiquement t entre a et b ?',
-    explanation: 'Non — `lerp()` applique toujours le calcul tel quel. `t=1.5` dépasse `b`. Si tu veux que le résultat reste dans `[a, b]`, applique `clamp()` toi-même — aucune des fonctions de remap de VEX (`fit`/`fit01`/`fit10`/`lerp`) ne limite d\'elle-même.',
+    explanation: 'Non — `lerp()` applique toujours le calcul tel quel. `t=1.5` dépasse `b`. Si tu veux que le résultat reste dans `[a, b]`, applique `clamp()` à t toi-même. Attention : `fit()`, elle, limite bien.',
     choices: [
       'Non — ça dépasse b. Combine avec clamp() si tu veux rester dans la plage',
       'Oui — t est toujours limité à 0–1 automatiquement',
@@ -1006,10 +1014,160 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     hints: ['Mot-clé de boucle', "Incrémente le compteur de 1"],
     explanation: '`for (int i = 1; i <= 5; i++)` itère i = 1, 2, 3, 4, 5. Chaque itération ajoute i à sum.',
   },
+  'for-3': {
+    title: 'Combien de fois cette boucle tourne-t-elle ?  `for (int i = 2; i < 8; i += 2)`',
+    explanation: "i part de 2 et monte de 2 : il vaut 2, 4 puis 6. À 8, `i < 8` est faux et la boucle s'arrête. Trois tours.",
+    choices: ['3 (i = 2, 4, 6)', '4 (i = 2, 4, 6, 8)', '6', '8'],
+  },
+  'for-4': {
+    title: 'Compte à rebours',
+    codeLines: [
+      '// affiche 5, 4, 3, 2, 1',
+      'for (int i = 5; i ___ 0; i___) {',
+      '    printf("%d\\n", i);',
+      '}',
+    ],
+    hints: ['Continue tant que i est au-dessus de 0', 'Enlève 1 à i après chaque tour'],
+    explanation: "`i > 0` fait tourner la boucle jusqu'à 1, et `i--` enlève 1 à i après chaque tour. `i >= 0` afficherait aussi 0.",
+  },
+  'for-5': {
+    title: 'Que vaut `n` après cette boucle ?  `int n = 0; for (int i = 0; i < 3; i++) { n += 2; }`',
+    explanation: "La boucle tourne 3 fois (i = 0, 1, 2) et ajoute 2 à chaque fois : 2 + 2 + 2 = 6. n est déclaré avant la boucle, il garde donc sa valeur d'un tour à l'autre.",
+    choices: ['6', '3', '2 — n repart de 0 à chaque tour', '8'],
+  },
+  'sin-1': {
+    title: 'Dans `@P.y += sin(@P.x * 4.0) * 0.3;`, que règle le 0.3 ?',
+    explanation: "sin() oscille entre -1 et 1. Multiplier le résultat par 0.3 le fait osciller entre -0.3 et 0.3 : c'est la hauteur des vagues. Le 4.0 à l'intérieur règle le nombre de vagues.",
+    choices: ['La hauteur des vagues', 'Le nombre de vagues', "L'endroit où commence la première vague", 'Rien : sin() reste toujours entre -1 et 1'],
+  },
+  'sin-2': {
+    title: 'Des degrés aux radians',
+    codeLines: [
+      "// sin() veut des radians : convertis d'abord 90 degrés",
+      'float s = sin(___(90));',
+      '// s vaut 1',
+    ],
+    hints: ['La fonction qui transforme des degrés en radians'],
+    explanation: '`radians(90)` vaut π/2, et `sin(π/2)` vaut 1. Écrire `sin(90)` donne environ 0.89 : Houdini le lit comme 90 radians.',
+  },
+  'sin-3': {
+    title: 'Quelle ligne fait des ronds qui partent du centre ?',
+    explanation: "`length(@P)` est la distance au centre, la même tout autour d'un cercle : les vagues forment des anneaux. `sin(@P.x …)` fait des vagues droites le long de x.",
+    choices: ['`@P.y += sin(length(@P) * 8.0) * 0.2;`', '`@P.y += sin(@P.x * 8.0) * 0.2;`', '`@P.y += length(@P) * 0.2;`', '`@P.y += sin(8.0) * 0.2;`'],
+  },
+  'rand-1': {
+    title: 'Entre quelles valeurs se trouve `rand(@ptnum) * 0.5 - 0.25` ?',
+    explanation: 'rand() donne 0 à 1. Fois 0.5 : 0 à 0.5. Moins 0.25 : -0.25 à 0.25, centré sur 0, donc les points bougent dans les deux sens.',
+    choices: ['-0.25 et 0.25', '0 et 0.5', '-0.5 et 0.5', '0 et 0.25'],
+  },
+  'rand-2': {
+    title: 'Une taille au hasard de 0.5 à 2',
+    codeLines: [
+      '// rand() donne 0 à 1 : remappe-le de 0.5 à 2',
+      'f@pscale = fit01(rand(@ptnum), ___, ___);',
+    ],
+    hints: ['La plus petite taille', 'La plus grande taille'],
+    explanation: '`fit01(x, 0.5, 2)` transforme 0 en 0.5 et 1 en 2. Chaque point a sa propre taille, la même à chaque rendu.',
+  },
+  'anim-5': {
+    title: 'À 24 images par seconde, que vaut `@Time` à la frame 25 ?',
+    explanation: "La frame 1 correspond au temps 0. Vingt-quatre frames plus tard, une seconde s'est écoulée : à la frame 25, `@Time` vaut 1.",
+    choices: ['1', '25', '24', '0'],
+  },
+  'anim-6': {
+    title: 'Cinq fois plus lent',
+    codeLines: [
+      "// un bruit qui dérive cinq fois plus lentement qu'avec @Time seul",
+      'float n = noise(@P * 2.0 + @Time * ___);',
+      '@Cd = set(n, n, n);',
+    ],
+    hints: ['Un cinquième, écrit en décimal'],
+    explanation: "`@Time * 0.2` avance à un cinquième de la vitesse. Attention : `1/5` vaudrait 0 en VEX, deux int donnent une division entière, et le bruit ne bougerait plus.",
+  },
+  'circ-3': {
+    title: 'Sur 100 points, que donne `@ptnum / @numpt` ?',
+    explanation: '@ptnum et @numpt sont deux int, la division est donc entière : 0 sur tous les points (99 / 100 vaut 0). Écris `@ptnum / float(@numpt)` pour obtenir 0 à 0.99.',
+    choices: ['0 sur tous les points : ce sont deux int', '0 à 0.99', '0 à 1', '1 sur tous les points'],
+  },
+  'circ-4': {
+    title: 'Une spirale de trois tours',
+    codeLines: [
+      'float t = @ptnum / float(@numpt);',
+      'float angle = t * 2 * M_PI * ___;   // 3 tours complets',
+      '@P = set(cos(angle), 0, sin(angle)) * t;',
+    ],
+    hints: ['Combien de tours ?'],
+    explanation: "`t * 2 * M_PI` fait un tour quand t va de 0 à 1. Multiplie par 3 pour trois tours. Multiplier le cercle par t fait grandir le rayon : une spirale.",
+  },
+  'ca-2': {
+    title: "`@mycolor = {1, 0.5, 0.2};` Qu'est-ce qui finit dans l'attribut mycolor ?",
+    explanation: "Sans lettre, un nouvel attribut est un float : Houdini ne garde que la première valeur, 1, et prévient d'une conversion implicite de vector en float. Écris `v@mycolor` pour garder les trois.",
+    choices: ['Un float : 1', 'Un vector : {1, 0.5, 0.2}', "Rien : le wrangle plante et s'arrête", 'Trois attributs float'],
+  },
+  'ca-fill-2': {
+    title: 'Stocker une direction',
+    codeLines: [
+      '// un nouvel attribut vector : une lettre devant le @',
+      '___@dir = normalize(@P);',
+    ],
+    hints: ['La lettre des vectors'],
+    explanation: '`v@dir` crée un attribut vector. Sans le v, dir serait un float et ne garderait que le x de la direction.',
+  },
+  'comb-2': {
+    title: "Sur une sphère centrée sur l'origine, que vaut `@P.y / length(@P)` à l'équateur ?",
+    explanation: "À l'équateur @P.y vaut 0, donc le tout vaut 0. Ça vaut 1 au pôle nord et -1 au pôle sud, quel que soit le rayon.",
+    choices: ['0', '1', '-1', 'Ça dépend du rayon'],
+  },
+  'comb-3': {
+    title: 'Dans la boucle FBM, que fait `amp *= 0.5;` ?',
+    explanation: "amp est la force de chaque couche. La diviser par deux à chaque tour rend chaque octave moitié moins forte que la précédente : le détail fin ajoute de la texture sans noyer les grandes formes. C'est la ligne `pos *= 2.0` qui rend chaque couche plus fine.",
+    choices: ['Chaque octave est moitié moins forte que la précédente', 'Chaque octave est deux fois plus fine', 'La forme devient deux fois plus petite', "La boucle s'arrête à mi-chemin"],
+  },
+  'flt-1': {
+    title: "Laquelle de ces valeurs n'est PAS un float ?",
+    explanation: "`3` n'a pas de point décimal : c'est un int. `3.0`, `.5` (0.5) et `0.0` sont des floats. Écris le point quand tu veux un float.",
+    choices: ['3', '3.0', '.5', '0.0'],
+  },
+  'flt-2': {
+    title: "Lire la hauteur d'un point",
+    codeLines: [
+      '// la hauteur est la composante Y de la position',
+      'float h = @P.___;',
+    ],
+    hints: ["Le haut, c'est l'axe Y"],
+    explanation: "`@P.y` est la hauteur du point, un float. `.x` et `.z` donnent les deux autres composantes.",
+    altNotes: ["`@P[1]` lit la même composante par son numéro. `.y` est l'écriture que tu verras partout."],
+  },
+  'flt-3': {
+    title: '`@P.y += 0.25;` Que deviennent les points ?',
+    explanation: "`+=` ajoute à ce qui est déjà là : chaque point monte de 0.25 et la forme est gardée. `@P.y = 0.25;` mettrait tous les points à la même hauteur et aplatirait la forme.",
+    choices: ['Ils montent tous de 0.25', 'Ils vont tous à la hauteur 0.25', 'Seuls les points au-dessus de 0.25 bougent', 'Ils se rapprochent du centre de 0.25'],
+  },
+  'flt-4': {
+    title: 'Changer seulement le rouge',
+    codeLines: [
+      '// garde le vert et le bleu, mets le rouge à 1',
+      '@Cd.___ = ___;',
+    ],
+    hints: ['La première composante', 'Rouge à fond'],
+    explanation: "`@Cd.x` (ou `@Cd.r`, la même composante) est le rouge de la couleur. Écrire dans une composante laisse les deux autres tranquilles.",
+    altNotes: ["`@Cd[0]` écrit la même composante par son numéro. `.x` (ou `.r`) est l'écriture habituelle."],
+  },
+  'flt-5': {
+    title: 'Que stocke `float half = 1 / 2;` ?',
+    explanation: "`1` et `2` sont deux int, la division est donc entière : 0. La ranger dans un float ne ramène pas les décimales. Écris `1.0 / 2` pour obtenir 0.5.",
+    choices: ['0', '0.5', '1', 'Une erreur : il faut un point décimal'],
+  },
+  'flt-6': {
+    title: 'Écraser la sphère',
+    prompt: 'Rends la sphère deux fois moins haute : chaque point garde son X et son Z, et sa hauteur est divisée par deux.',
+    explanation: '`@P.y *= 0.5` multiplie chaque hauteur par 0.5 : le sommet passe de 1 à 0.5, le bas de -1 à -0.5, et X et Z ne bougent pas. `@P.y /= 2;` ou `@P.y = @P.y * 0.5;` font la même chose.',
+    checks: ['La sphère est deux fois moins haute (hauteurs de -0.5 à 0.5)', "X et Z n'ont pas changé : elle est écrasée, pas rétrécie"],
+  },
   'loop-3': {
     title: 'Surface ondulée',
     prompt: 'Crée un effet de vague sur la grille en déplaçant la position Y de chaque point avec `sin()`.\n\n- Le déplacement doit varier par point (utilise `@ptnum` ou `@P.x`)\n- La vague doit avoir des crêtes et des creux visibles\n- Donne aussi une jolie couleur aux points',
-    checks: ['La valeur s\'accumule dans la boucle (+=), elle n\'est pas écrasée à chaque tour', 'Le déplacement Y varie par point (une vraie vague, pas une absence de code ou un décalage uniforme)', 'La couleur a été changée par rapport au gris par défaut'],
+    checks: ['La vague s\'ajoute au Y, elle ne le remplace pas', 'Le déplacement Y varie par point (une vraie vague, pas une absence de code ou un décalage uniforme)', 'La couleur a été changée par rapport au gris par défaut'],
     explanation: '`sin(@ptnum * 0.3) * 0.4` — la fréquence 0.3 contrôle la "tension" de la vague, l\'amplitude 0.4 contrôle la hauteur. Une grille montre mieux les vagues.',
   },
   'loop-4': {
@@ -1117,7 +1275,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'noise-3': {
     title: 'Surface organique',
     prompt: 'Utilise `noise(@P)` pour créer un déplacement organique sur la sphère.\n\n- Déplace `@P` dans une direction en utilisant le bruit\n- Colore les points selon la valeur du bruit\n- Le résultat doit sembler bosselé et organique, pas plat',
-    checks: ['Les points sont déplacés (plage Y > 0.3)', 'Les couleurs varient entre les points'],
+    checks: ['Les points sont déplacés : la sphère n\'est plus parfaitement ronde', 'Les couleurs varient entre les points'],
     explanation: '`noise(@P)` donne des valeurs spatialement cohérentes — les points voisins ont un bruit similaire. Déplacer le long de `@N` (normale) pousse les points vers l\'extérieur/intérieur pour un aspect bosselé.',
   },
   // ── animation ──
@@ -1236,7 +1394,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'mod-code-1': {
     title: 'Damier',
     prompt: 'Crée un **motif en damier** — cases sombres et claires alternées sur le plan XZ.\n\nIndice : combine rayures X et rayures Z. Si les deux sont 0 ou les deux sont 1 → clair. Sinon → sombre.\n`int(@P.x * 3 + 10) % 2` donne l\'index de rayure pour X.',
-    checks: ['Au moins deux couleurs distinctes utilisées', 'Nombre à peu près égal de points clairs et sombres'],
+    checks: ['Au moins deux couleurs distinctes utilisées', 'Des cases, pas des rayures : la couleur change le long de X et le long de Z', 'Nombre à peu près égal de points clairs et sombres'],
     explanation: '`(sx + sz) % 2` est un XOR : 0+0=0 (pair→clair), 0+1=1 (impair→sombre), 1+1=2%2=0 (pair→clair). Damier classique.',
   },
   'mod-code-2': {
@@ -1268,13 +1426,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'ca-code-1': {
     title: 'Attribut mask de bruit',
     prompt: 'Crée un attribut **mask basé sur le bruit** et utilise-le pour contrôler à la fois le déplacement et la couleur.\n\n1. Calcule `@mask = noise(@P * 2.5)` — lisse, 0..1 par point\n2. Déplace `@P.y` de `(@mask - 0.5) * 0.8`\n3. Couleur : mélange entre deux couleurs selon `@mask`\n\nLe résultat doit sembler organique — bosselé et coloré.',
-    checks: ['Le déplacement s\'ajoute au Y (+=), il ne le remplace pas', 'Les positions Y varient (déplacement appliqué)','Les couleurs varient entre les points'],
+    checks: ['Le déplacement s\'ajoute au Y, il ne le remplace pas', 'Les points sont déplacés : la sphère n\'est plus parfaitement ronde','Les couleurs varient entre les points'],
     explanation: '`(@mask - 0.5) * 0.8` centre le bruit autour de 0 pour que les points montent ET descendent. `lerp()` avec `@mask` comme t mélange en douceur les deux couleurs.',
   },
   'ca-code-2': {
     title: 'Superposition à deux attributs',
     prompt: 'Utilise **deux attributs séparés** pour créer un effet en couches :\n\n1. `@largeMask = noise(@P * 1.0)` — variation à grande échelle\n2. `@detailMask = noise(@P * 5.0)` — détail fin\n3. Combine-les : `@P.y += (@largeMask * 0.6) + (@detailMask * 0.15)`\n4. Couleur : utilise `@largeMask` pour la teinte, `@detailMask` pour la luminosité',
-    checks: ['Le déplacement s\'ajoute au Y (+=), il ne le remplace pas', 'Grande plage de déplacement Y (> 0.5)','Riche variation de couleur'],
+    checks: ['Le déplacement s\'ajoute au Y, il ne le remplace pas', 'Les points sont déplacés : la sphère n\'est plus parfaitement ronde','Riche variation de couleur'],
     explanation: 'Superposer du bruit à différentes fréquences crée du "détail fractal" — une technique courante en VFX. Le bruit large gère la forme globale, le bruit fin ajoute de la texture.',
   },
   // ── multi-step ──
@@ -1285,9 +1443,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
       "Un vecteur unitaire pointant radialement vers l'extérieur depuis le centre",
       'La position normalisée entre 0..1',
       'Un vecteur pointant vers le centre',
-      'La normale de surface (identique à @N sur une sphère)',
+      'La distance entre le point et le centre',
     ],
-    choiceExplanations: { 3: 'Presque ! Sur une sphère parfaite @N = normalize(@P), mais ce n\'est pas toujours le cas.' },
+    choiceExplanations: { 3: 'Ça, c\'est `length(@P)`, un float. `normalize()` garde la direction et met la longueur à 1.' },
   },
   'comb-fill-1': {
     title: 'Structure de boucle FBM',
@@ -1308,13 +1466,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'comb-code-1': {
     title: 'Déplacement FBM',
     prompt: 'Implémente le **FBM (Fractal Brownian Motion)** pour créer une surface organique détaillée.\n\nUtilise 4 octaves de bruit. Après la boucle, déplace `@P` vers l\'extérieur (`+= normalize(@P) * (fbm - 0.5) * 0.6`) et colore selon la valeur fbm.',
-    checks: ['Déplacement significatif (plage Y > 0.5)', 'Riche variation de couleur'],
+    checks: ['Les points sont déplacés : la sphère n\'est plus parfaitement ronde', 'Riche variation de couleur'],
     explanation: 'Le FBM accumule du bruit à plusieurs échelles. Multiplier pos par 2 à chaque itération zoome vers un détail plus fin. Le résultat a de grandes formes ET une texture fine, comme un vrai terrain.',
   },
   'comb-code-2': {
     title: '🏔️ Surface de planète',
     prompt: "Pas d'indices. Construis une **surface de planète** depuis zéro.\n\nExigences :\n- Déplacement FBM vers l'extérieur\n- Au moins 3 zones de couleur distinctes basées sur la latitude ou la valeur de bruit (ex. pôles = blanc, montagnes = gris, plaines = colorées)\n- Apparence lisse et organique\n\nC'est un défi ouvert — exprime-toi.",
-    checks: ['Déplacement appliqué (plage Y > 0.3)', 'Au moins 3 régions de couleur distinctes'],
+    checks: ['Les points sont déplacés : la sphère n\'est plus parfaitement ronde', 'Au moins 3 régions de couleur distinctes'],
     explanation: "Un vrai shader de planète combine déplacement FBM, zones basées sur la latitude, et transitions de couleur pilotées par le bruit. C'est le genre d'effet qu'on construirait dans un pipeline de production Houdini.",
   },
 }
@@ -1329,6 +1487,7 @@ export const FR_CODE_COMMENTS: Record<string, string> = {
   '// float height (local) and @height (attribute) are NOT the same.': '// float height (locale) et @height (attribut) ne sont PAS la même chose.',
   '// Change ONE token on the line below so they line up.': '// Change UN SEUL mot sur la ligne du dessous pour les relier.',
   '// Writing chf() with a name of your own makes the slider.': '// Écrire chf() avec un nom à toi fait apparaître le slider.',
+  '// @P.y is the height of each point.': '// @P.y est la hauteur de chaque point.',
   '// Make a slider and add it to Y.': '// Crée un slider et ajoute-le à Y.',
   '// t is 0 at the bottom, 1 at the top.': '// t vaut 0 en bas, 1 en haut.',
   '// "brightness" is a live slider — drag it on the right!': '// "brightness" est un slider en direct : fais-le glisser, à droite !',

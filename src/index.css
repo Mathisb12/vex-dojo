@@ -85,3 +85,21 @@ body {
 .vex-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: none; }
 .vex-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(255, 90, 103, 0.45); }
 .vex-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(255, 90, 103, 0.45); }
+
+/* Keyboard focus: a clear ring on anything you can tab to, never on a mouse
+   click (that is what :focus-visible means). Monaco draws its own. */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #FF5A67;
+  outline-offset: 2px;
+}
+.monaco-editor :focus-visible { outline: none; }
+
+/* People who asked their system for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

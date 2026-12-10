@@ -191,7 +191,7 @@ class Parser {
   private parseExpr(): Expr { return this.parseAssign() }
 
   private parseAssign(): Expr {
-    const left = this.parseOr()
+    const left = this.parseConditional()
 
     const opMap: Record<string, AssignOp> = {
       '=': '=', '+=': '+=', '-=': '-=', '*=': '*=', '/=': '/=',
@@ -210,6 +210,17 @@ class Parser {
       }
     }
     return left
+  }
+
+  // cond ? a : b — binds looser than ||, tighter than =, right-associative.
+  private parseConditional(): Expr {
+    const test = this.parseOr()
+    if (!this.check('QUESTION')) return test
+    this.advance()
+    const consequent = this.parseAssign()
+    this.expect('COLON')
+    const alternate = this.parseAssign()
+    return { kind: 'ConditionalExpr', test, consequent, alternate } as Expr
   }
 
   private parseOr(): Expr {

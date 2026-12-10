@@ -246,6 +246,114 @@ export const CURRICULUM: Module[] = [
           },
         ],
       },
+      {
+        id: 'floats',
+        title: 'Floats',
+        icon: '½',
+        description: 'Decimal numbers: heights, colours, sizes',
+        learnCards: [
+          {
+            kind: 'learn',
+            id: 'learn-float-1',
+            title: 'Floats: the numbers of 3D',
+            body: 'A float is a number with decimals. Every component of a position or a colour is a float: `@P.y` is a height, `@Cd.x` is an amount of red. Read one with `.x`, `.y` or `.z`, change it with `=`, `+=` or `*=`. Divide with at least one float, or the decimals are lost: `1 / 2` is 0, `1.0 / 2` is 0.5.',
+          },
+        ],
+        exercises: [
+          {
+            kind: 'mcq',
+            id: 'flt-1',
+            title: 'Which of these values is NOT a float?',
+            explanation: '`3` has no decimal point: it is an int. `3.0`, `.5` (0.5) and `0.0` are all floats. Write the decimal point when you mean a float.',
+            choices: [
+              { text: '3', correct: true },
+              { text: '3.0', correct: false },
+              { text: '.5', correct: false },
+              { text: '0.0', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'flt-2',
+            title: 'Read the height of a point',
+            codeLines: [
+              '// the height is the Y component of the position',
+              'float h = @P.___;',
+            ],
+            answers: [['y']],
+            altAnswers: [{ answers: [['[1]']], note: '`@P[1]` reads the same component by its index. `.y` is the spelling you will see everywhere.' }],
+            hints: ['Up is the Y axis'],
+            explanation: '`@P.y` is the height of the point, a float. `.x` and `.z` give the other two components.',
+            xp: 15,
+          },
+          {
+            kind: 'mcq',
+            id: 'flt-3',
+            title: '`@P.y += 0.25;` What happens to the points?',
+            explanation: '`+=` adds to what is already there: every point goes up by 0.25 and keeps its shape. `@P.y = 0.25;` would put every point at the same height and flatten the shape.',
+            choices: [
+              { text: 'They all move up by 0.25', correct: true },
+              { text: 'They all go to height 0.25', correct: false },
+              { text: 'Only the points above 0.25 move', correct: false },
+              { text: 'They get 0.25 closer to the centre', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'flt-4',
+            title: 'Set only the red',
+            codeLines: [
+              '// keep green and blue as they are, set red to 1',
+              '@Cd.___ = ___;',
+            ],
+            answers: [['x', 'r'], ['1']],
+            altAnswers: [{ answers: [['[0]'], ['1']], note: '`@Cd[0]` writes the same component by its index. `.x` (or `.r`) is the usual spelling.' }],
+            hints: ['The first component', 'Full red'],
+            explanation: '`@Cd.x` (or `@Cd.r`, the same component) is the red of the colour. Writing to one component leaves the other two alone.',
+            xp: 15,
+          },
+          {
+            kind: 'mcq',
+            id: 'flt-5',
+            title: 'What does `float half = 1 / 2;` store?',
+            explanation: '`1` and `2` are both ints, so the division is a whole number: 0. Storing it in a float does not bring the decimals back. Write `1.0 / 2` to get 0.5.',
+            choices: [
+              { text: '0', correct: true },
+              { text: '0.5', correct: false },
+              { text: '1', correct: false },
+              { text: 'An error: it needs a decimal point', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'code',
+            id: 'flt-6',
+            title: 'Squash the sphere',
+            prompt: 'Make the sphere half as tall: every point keeps its X and Z, and its height is halved.',
+            starterCode: '// @P.y is the height of each point.\n',
+            solutionCode: '@P.y *= 0.5;\n',
+            explanation: '`@P.y *= 0.5` multiplies each height by 0.5: the top goes from 1 to 0.5, the bottom from -1 to -0.5, and X and Z stay put. `@P.y /= 2;` or `@P.y = @P.y * 0.5;` do the same.',
+            checks: [
+              {
+                description: 'The sphere is half as tall (heights from -0.5 to 0.5)',
+                test: (pts) => {
+                  const ys = pts.map(p => p.P.y)
+                  return Math.abs(Math.max(...ys) - 0.5) < 0.03 && Math.abs(Math.min(...ys) + 0.5) < 0.03
+                },
+              },
+              {
+                description: 'X and Z are unchanged, so it is squashed, not shrunk',
+                test: (pts) => pts.every(p => Math.abs(Math.hypot(p.P.x, p.P.z) - Math.sqrt(Math.max(0, 1 - (2 * p.P.y) ** 2))) < 0.02),
+              },
+            ],
+            xp: 25,
+            pointShape: 'sphere',
+            pointCount: 300,
+          },
+        ],
+      },
 
       // ── Lesson 3: Vectors ───────────────────────────────────────────────────
       {
@@ -631,12 +739,12 @@ export const CURRICULUM: Module[] = [
             checks: [
               {
                 description: 'The code calls chf(), so the slider exists',
-                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
+                test: (_pts, _out, code) => /\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'The red channel follows the slider, and only red is lit',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
+                  if (!/\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const want = chValues?.red ?? 0
                   return pts.every(p => Math.abs(p.Cd.x - want) < 0.05 && p.Cd.y < 0.05 && p.Cd.z < 0.05)
                 },
@@ -659,7 +767,7 @@ export const CURRICULUM: Module[] = [
             checks: [
               {
                 description: 'The code calls chf()',
-                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
+                test: (_pts, _out, code) => /\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'The sphere moved, it was not flattened',
@@ -671,7 +779,7 @@ export const CURRICULUM: Module[] = [
               {
                 description: 'How far it moved matches the slider',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
+                  if (!/\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const want = chValues?.lift ?? 0
                   const avg = pts.reduce((s, p) => s + p.P.y, 0) / pts.length
                   return Math.abs(avg - want) < 0.15
@@ -695,7 +803,7 @@ export const CURRICULUM: Module[] = [
             checks: [
               {
                 description: 'The code calls chf()',
-                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
+                test: (_pts, _out, code) => /\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'The top is redder than the bottom',
@@ -710,7 +818,7 @@ export const CURRICULUM: Module[] = [
               {
                 description: 'The strongest red matches the slider, so the knob really drives it',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
+                  if (!/\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const want = chValues?.strength ?? 0
                   return Math.abs(Math.max(...pts.map(p => p.Cd.x)) - want) < 0.12
                 },
@@ -776,12 +884,12 @@ export const CURRICULUM: Module[] = [
             checks: [
               {
                 description: 'Reads a slider with chf()',
-                test: (_pts, _out, code) => /chf\s*\(\s*["'][^"']+["']\s*\)/.test(code),
+                test: (_pts, _out, code) => /\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code),
               },
               {
                 description: 'Color is grayscale and matches the slider value',
                 test: (pts, _out, code, chValues) => {
-                  if (!/chf\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
+                  if (!/\bchf?\s*\(\s*["'][^"']+["']\s*\)/.test(code)) return false
                   const expected = chValues?.brightness ?? 0
                   return pts.every(p =>
                     Math.abs(p.Cd.x - p.Cd.y) < 0.05 &&
@@ -1064,13 +1172,13 @@ export const CURRICULUM: Module[] = [
             id: 'learn-fit-1',
             title: 'Remapping values with fit()',
             inProduction: '`fit()` is the glue between anything and anything else. Noise comes out −1 to 1, opacity wants 0 to 1, a scale wants 0.5 to 3 — `fit()` is the single line that connects them, and it is probably the function you will type most often.',
-            body: '`fit(x, omin, omax, nmin, nmax)` is one of the most useful VEX functions.\n\nIt **remaps** a value from one range into another. If `x` is in `[omin, omax]`, the result is in `[nmin, nmax]`.\n\nExample: Y position goes from -1 to 1. You want to use it as a color (0 to 1). `fit(@P.y, -1, 1, 0, 1)` does exactly that.\n\nTwo shortcuts exist for the common case where the input is already 0–1: `fit01(x, nmin, nmax)` is exactly `fit(x, 0, 1, nmin, nmax)`, `fit10(x, nmin, nmax)` is the same but with the input direction reversed. **None of these clamp** — if `x` falls outside the range they assume, the result just extrapolates past `[nmin, nmax]`. If you need the input forced into range first, combine with `clamp()`.',
+            body: '`fit(x, omin, omax, nmin, nmax)` is one of the most useful VEX functions.\n\nIt **remaps** a value from one range into another. If `x` is in `[omin, omax]`, the result is in `[nmin, nmax]`.\n\nExample: Y position goes from -1 to 1. You want to use it as a color (0 to 1). `fit(@P.y, -1, 1, 0, 1)` does exactly that.\n\nTwo shortcuts exist for the common case where the input is already 0–1: `fit01(x, nmin, nmax)` is exactly `fit(x, 0, 1, nmin, nmax)`, `fit10(x, nmin, nmax)` is the same but with the input direction reversed. **All three clamp**: an `x` outside the range they assume gives the nearest edge of `[nmin, nmax]`. `efit()` is the version that keeps going past it.',
             codeExample: '// Map Y height (-1..1) to a 0..1 range\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n// t = 0 at the bottom, 1 at the top\n@Cd = set(t, 0.0, 0.0); // dark red → bright red\n\n// fit01: input already 0..1, remap to a custom range\nfloat brightness = fit01(t, 0.2, 0.9);',
             keyPoints: [
               'fit(x, omin, omax, nmin, nmax) remaps a range',
               'Useful for turning positions into color values',
               'fit01(x, nmin, nmax) is exactly fit(x, 0, 1, nmin, nmax)',
-              'fit/fit01/fit10 never clamp — combine with clamp() if you need that',
+              'fit/fit01/fit10 clamp to the new range — efit() does not',
             ],
           },
         ],
@@ -1156,10 +1264,10 @@ export const CURRICULUM: Module[] = [
             kind: 'mcq',
             id: 'fit-4',
             title: 'What does `fit01(1.5, 0, 10)` return?',
-            explanation: '`fit01()` does **not** clamp its input — it just assumes you\'ll pass 0–1 and remaps linearly regardless. With `x=1.5` (already past the assumed range), the result extrapolates past the target range too: `0 + 1.5 × (10-0) = 15`. If you want the input forced into 0–1 first, combine it with `clamp()`.',
+            explanation: '`fit01()` clamps: an input past 1 counts as 1, so the result stops at the top of the range, 10. `fit()` and `fit10()` do the same. If you want it to keep going (15 here), use `efit(1.5, 0, 1, 0, 10)`: the one remap function that does not clamp.',
             choices: [
-              { text: '15 — fit01 extrapolates past the target range, it doesn\'t clamp', correct: true },
-              { text: '10 — fit01 clamps x to 1 first', correct: false },
+              { text: '15 — fit01 keeps going past the target range', correct: false },
+              { text: '10 — fit01 clamps x to 1 first', correct: true },
               { text: '0 — fit01 clamps x to 0 first', correct: false },
               { text: 'A runtime error, since x is outside 0–1', correct: false },
             ],
@@ -1305,12 +1413,12 @@ export const CURRICULUM: Module[] = [
             codeLines: [
               '// Compute distance from origin to current point',
               'float dist = ___(@P);',
-              '// Use dist to fade color: close=bright, far=dark',
+              '// Use dist as a grey level: the farther, the brighter',
               '@Cd = set(___, dist, dist);',
             ],
             answers: ['length', 'dist'],
             hints: ['Built-in that returns the magnitude', 'The variable we just computed'],
-            explanation: '`length(@P)` gives the distance from origin. Using it for the red channel too gives a neutral grayscale-ish gradient.',
+            explanation: '`length(@P)` gives the distance from the origin. The same value on all three channels is a grey: dark near the centre, bright far from it.',
             xp: 20,
             pointShape: 'random',
             pointCount: 150,
@@ -1330,7 +1438,7 @@ export const CURRICULUM: Module[] = [
             id: 'learn-clamp-lerp-1',
             title: 'clamp() and lerp()',
             inProduction: '`clamp()` is a safety rail: it stops one noise spike from launching a point into orbit. `lerp()` is how anything transitions — a dissolve, a morph, a wipe are all a 0-to-1 blend between two states.',
-            body: '`clamp(x, min, max)` forces a value to stay inside a range — anything below `min` becomes `min`, anything above `max` becomes `max`. It\'s the easiest way to squeeze a distance (or anything unbounded) into a clean 0–1 range before using it as a color.\n\n`lerp(a, b, t)` **interpolates** between two values. At `t=0` you get `a`, at `t=1` you get `b`, in between you get a smooth mix. Works on floats and vectors alike. Like `fit()`/`fit01()`, `lerp()` does **not** clamp `t` — if you pass `t=1.5`, it overshoots past `b`. `clamp()` is the only one of these that actually forces a value into range.',
+            body: '`clamp(x, min, max)` forces a value to stay inside a range — anything below `min` becomes `min`, anything above `max` becomes `max`. It\'s the easiest way to squeeze a distance (or anything unbounded) into a clean 0–1 range before using it as a color.\n\n`lerp(a, b, t)` **interpolates** between two values. At `t=0` you get `a`, at `t=1` you get `b`, in between you get a smooth mix. Works on floats and vectors alike. Unlike `fit()`, `lerp()` does **not** clamp `t` — if you pass `t=1.5`, it overshoots past `b`.',
             codeExample: 'float dist = length(@P);\nfloat t = clamp(dist, 0.0, 1.0); // force into 0..1\n\nfloat  midway = lerp(10.0, 20.0, 0.5);          // 15.0\nvector mix    = lerp({0,0,0}, {10,10,10}, 0.25); // {2.5, 2.5, 2.5}\n\n// lerp does NOT clamp t — this overshoots past b\nfloat over = lerp(0.0, 10.0, 1.5); // 15.0, past b!',
             keyPoints: [
               'clamp(x, min, max) keeps a value inside [min, max]',
@@ -1402,7 +1510,7 @@ export const CURRICULUM: Module[] = [
             kind: 'mcq',
             id: 'cl-5',
             title: 'Does `lerp(a, b, 1.5)` automatically clamp t to stay between a and b?',
-            explanation: 'No — `lerp()` always applies the math as-is. `t=1.5` overshoots past `b`. If you need the result to stay within `[a, b]`, `clamp()` the value yourself — none of VEX\'s remap functions (`fit`/`fit01`/`fit10`/`lerp`) clamp on their own.',
+            explanation: 'No — `lerp()` always applies the math as-is. `t=1.5` overshoots past `b`. If you need the result to stay within `[a, b]`, `clamp()` t yourself. Careful: `fit()` is different, it does clamp.',
             choices: [
               { text: 'No — it overshoots past b. Combine with clamp() if you need to stay in range', correct: true },
               { text: 'Yes — t is always clamped to 0–1 automatically', correct: false },
@@ -1738,9 +1846,9 @@ export const CURRICULUM: Module[] = [
 
       {
         id: 'loops',
-        title: 'Loops',
+        title: 'The for loop',
         icon: '🔁',
-        description: 'for, while, break & continue',
+        description: 'Repeat code a set number of times',
         learnCards: [
           {
             kind: 'learn',
@@ -1756,19 +1864,86 @@ export const CURRICULUM: Module[] = [
               'Avoid infinite loops — always have a termination condition',
             ],
           },
+        ],
+        exercises: [
           {
-            kind: 'learn',
-            id: 'learn-loop-2',
-            title: 'sin() for wave patterns',
-            body: '`sin(x)` oscillates between -1 and +1 as `x` increases. This is perfect for creating wave patterns.\n\nBy using `@ptnum` as the input to `sin()`, each point gets a different phase of the wave. Multiplying by a small number (like 0.3) controls the **frequency** of the wave. Multiplying the result (like `* 0.3`) controls the **amplitude**.',
-            codeExample: '// Wave displacement — run on a grid\n@P.y += sin(@ptnum * 0.4) * 0.5;\n\n// Ripple from center\nfloat dist = length(@P);\n@P.y += sin(dist * 8.0) * 0.2;',
-            keyPoints: [
-              'sin(x) oscillates between -1 and +1',
-              'Multiply the input to change wave frequency',
-              'Multiply the result to change wave amplitude',
-              '@ptnum as input creates per-point variation',
+            kind: 'mcq',
+            id: 'loop-1',
+            title: 'How many times does this loop run?  `for (int i = 0; i < 4; i++)`',
+            explanation: 'i = 0, 1, 2, 3 — the condition `i < 4` becomes false when i reaches 4, so the loop runs **4 times**.',
+            choices: [
+              { text: '4 times', correct: true },
+              { text: '3 times', correct: false },
+              { text: '5 times', correct: false },
+              { text: '0 times', correct: false },
             ],
+            xp: 10,
           },
+          {
+            kind: 'fill',
+            id: 'loop-2',
+            title: 'Complete the for loop',
+            codeLines: [
+              'float sum = 0;',
+              '___ (int i = 1; i <= 5; ___) {',
+              '    sum += i;',
+              '}',
+              '// sum should be 1+2+3+4+5 = 15',
+            ],
+            answers: ['for', ['i++', '++i', 'i += 1', 'i = i + 1']],
+            hints: ['Loop keyword', 'Increment the counter by 1'],
+            explanation: '`for (int i = 1; i <= 5; i++)` iterates i = 1, 2, 3, 4, 5. Each iteration adds i to sum.',
+            xp: 15,
+          },
+          {
+            kind: 'mcq',
+            id: 'for-3',
+            title: 'How many times does this loop run?  `for (int i = 2; i < 8; i += 2)`',
+            explanation: 'i starts at 2 and goes up by 2: it takes 2, 4 and 6. At 8, `i < 8` is false and the loop stops. Three turns.',
+            choices: [
+              { text: '3 (i = 2, 4, 6)', correct: true },
+              { text: '4 (i = 2, 4, 6, 8)', correct: false },
+              { text: '6', correct: false },
+              { text: '8', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'for-4',
+            title: 'Count down',
+            codeLines: [
+              '// prints 5, 4, 3, 2, 1',
+              'for (int i = 5; i ___ 0; i___) {',
+              '    printf("%d\\n", i);',
+              '}',
+            ],
+            answers: [['>', '!='], ['--', '-=1', '-= 1']],
+            hints: ['Keep going while i is above 0', 'Take 1 away from i after each turn'],
+            explanation: '`i > 0` keeps the loop going down to 1, and `i--` takes 1 away from i after each turn. `i >= 0` would also print 0.',
+            xp: 15,
+          },
+          {
+            kind: 'mcq',
+            id: 'for-5',
+            title: 'What is `n` after this loop?  `int n = 0; for (int i = 0; i < 3; i++) { n += 2; }`',
+            explanation: 'The loop runs 3 times (i = 0, 1, 2) and adds 2 each time: 2 + 2 + 2 = 6. n was declared before the loop, so it keeps its value from turn to turn.',
+            choices: [
+              { text: '6', correct: true },
+              { text: '3', correct: false },
+              { text: '2 — n is reset every turn', correct: false },
+              { text: '8', correct: false },
+            ],
+            xp: 10,
+          },
+        ],
+      },
+      {
+        id: 'while-loops',
+        title: 'while, break & continue',
+        icon: '🔂',
+        description: 'Loop until something happens',
+        learnCards: [
           {
             kind: 'learn',
             id: 'learn-loop-3',
@@ -1799,113 +1974,6 @@ export const CURRICULUM: Module[] = [
         exercises: [
           {
             kind: 'mcq',
-            id: 'loop-1',
-            title: 'How many times does this loop run?  `for (int i = 0; i < 4; i++)`',
-            explanation: 'i = 0, 1, 2, 3 — the condition `i < 4` becomes false when i reaches 4, so the loop runs **4 times**.',
-            choices: [
-              { text: '4 times', correct: true },
-              { text: '3 times', correct: false },
-              { text: '5 times', correct: false },
-              { text: '0 times', correct: false },
-            ],
-            xp: 10,
-          },
-          {
-            kind: 'fill',
-            id: 'loop-2',
-            title: 'Complete the for loop',
-            codeLines: [
-              'float sum = 0;',
-              '___ (int i = 1; i <= 5; ___) {',
-              '    sum += i;',
-              '}',
-              '// sum should be 1+2+3+4+5 = 15',
-            ],
-            answers: ['for', ['i++', '++i', 'i += 1', 'i+=1']],
-            hints: ['Loop keyword', 'Increment the counter by 1'],
-            explanation: '`for (int i = 1; i <= 5; i++)` iterates i = 1, 2, 3, 4, 5. Each iteration adds i to sum.',
-            xp: 15,
-          },
-          {
-            kind: 'code',
-            id: 'loop-3',
-            title: 'Wave surface',
-            prompt: 'Create a wave effect on the grid by displacing each point\'s Y position using `sin()`.\n\n- The displacement should vary per point (use `@ptnum` or `@P.x`)\n- The wave should have visible peaks and troughs\n- Give the points a nice color too',
-            starterCode: '// Displace Y with a sine wave\n// Tip: sin(@ptnum * frequency) * amplitude\n@P.y += ___;\n@Cd = {0.3, 0.8, 1.0};\n',
-            solutionCode: '@P.y += sin(@ptnum * 0.3) * 0.4;\n@Cd = {0.3, 0.8, 1.0};\n',
-            checks: [
-              {
-                // Accumulation is the lesson here. Inside a loop `x = v` and
-                // `x += v` both vary per point, so the result cannot tell them
-                // apart — the operator has to be read from the code.
-                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
-                test: (_pts, _out, code) => /\+=/.test(code),
-              },
-              {
-                // The grid's rows already span Y from -1 to 1 before any code runs, so checking
-                // the WHOLE grid's Y range passes trivially even with an empty wrangle. Instead,
-                // compare points within a single row — they all start at the SAME Y, so only a
-                // real per-point displacement (not a no-op or uniform shift) can split them apart.
-                description: 'Y displacement varies per point (a real wave, not a no-op or uniform shift)',
-                test: (pts) => {
-                  const side = Math.ceil(Math.sqrt(pts.length))
-                  const row = pts.slice(0, side)
-                  const range = Math.max(...row.map(p => p.P.y)) - Math.min(...row.map(p => p.P.y))
-                  return range > 0.15
-                },
-              },
-              {
-                description: 'Color was changed from the default grey',
-                test: (pts) => pts.every(p =>
-                  Math.abs(p.Cd.x - 0.4) > 0.05 || Math.abs(p.Cd.y - 0.8) > 0.05 || Math.abs(p.Cd.z - 1.0) > 0.05
-                ),
-              },
-            ],
-            pointShape: 'grid',
-            pointCount: 400,
-            explanation: '`sin(@ptnum * 0.3) * 0.4` — frequency 0.3 controls how tight the wave is, amplitude 0.4 controls height. A grid shows waves best.',
-            xp: 25,
-          },
-          {
-            kind: 'code',
-            id: 'loop-4',
-            title: 'Layer waves with a for loop',
-            prompt: 'Use an actual `for` loop this time: add together 3 sine waves of increasing frequency (multiply the frequency by the loop counter `i`), then use the total to displace `@P.y`.',
-            starterCode: '// Sum 3 sine waves of increasing frequency with a for loop\nfloat wave = 0;\nfor (int i = 1; i <= 3; i++) {\n    wave += sin(@ptnum * 0.15 * ___);\n}\n@P.y += wave * ___;\n@Cd = {0.3, 0.6, 1.0};\n',
-            solutionCode: 'float wave = 0;\nfor (int i = 1; i <= 3; i++) {\n    wave += sin(@ptnum * 0.15 * i);\n}\n@P.y += wave * 0.15;\n@Cd = {0.3, 0.6, 1.0};\n',
-            checks: [
-              {
-                // Accumulation is the lesson here. Inside a loop `x = v` and
-                // `x += v` both vary per point, so the result cannot tell them
-                // apart — the operator has to be read from the code.
-                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
-                test: (_pts, _out, code) => /\+=/.test(code),
-              },
-              {
-                description: 'Uses a for loop',
-                test: (_pts, _out, code) => /\bfor\s*\(/.test(code),
-              },
-              {
-                // Same trap as loop-3: the grid's rows already span Y from -1 to 1 before any
-                // code runs, so a whole-grid range check passes even on an empty loop body.
-                // Points within a single row all start at the same Y, so only a real per-point
-                // displacement can split them apart.
-                description: 'Y displacement varies per point within the grid (a real layered wave, not a no-op)',
-                test: (pts) => {
-                  const side = Math.ceil(Math.sqrt(pts.length))
-                  const row = pts.slice(0, side)
-                  const range = Math.max(...row.map(p => p.P.y)) - Math.min(...row.map(p => p.P.y))
-                  return range > 0.15
-                },
-              },
-            ],
-            pointShape: 'grid',
-            pointCount: 400,
-            explanation: 'The `for` loop runs 3 times, each time adding a sine wave with a higher frequency (`0.15 * i`). Summing waves like this is the basis of more complex effects like FBM noise, which you\'ll see later.',
-            xp: 25,
-          },
-          {
-            kind: 'mcq',
             id: 'loop-5',
             title: 'How many times does this loop run?  `int i = 0; while (i < 3) { i += 1; }`',
             explanation: 'i starts at 0 and gains 1 each iteration: i = 0, 1, 2 — three iterations. Once i becomes 3, `i < 3` is false and the loop stops.',
@@ -1931,7 +1999,7 @@ export const CURRICULUM: Module[] = [
               '}',
               '// sum should be 1+2+3+4+5 = 15',
             ],
-            answers: ['while', ['i++', '++i', 'i += 1', 'i+=1']],
+            answers: ['while', ['i++', '++i', 'i += 1', 'i = i + 1']],
             hints: ['Loop keyword for condition-only loops', 'Update the counter, or this never ends'],
             explanation: '`while (i <= 5)` keeps looping as long as `i` is at most 5. Without `i++`, the condition would never become false — a while loop\'s counter must be updated inside its own body.',
             xp: 15,
@@ -1984,6 +2052,144 @@ export const CURRICULUM: Module[] = [
           },
         ],
       },
+      {
+        id: 'sin-waves',
+        title: 'Waves with sin()',
+        icon: '〰️',
+        description: 'Make points rise and fall',
+        learnCards: [
+          {
+            kind: 'learn',
+            id: 'learn-loop-2',
+            title: 'sin() for wave patterns',
+            body: '`sin(x)` oscillates between -1 and +1 as `x` increases. This is perfect for creating wave patterns.\n\nBy using `@ptnum` as the input to `sin()`, each point gets a different phase of the wave. Multiplying by a small number (like 0.3) controls the **frequency** of the wave. Multiplying the result (like `* 0.3`) controls the **amplitude**.',
+            codeExample: '// Wave displacement — run on a grid\n@P.y += sin(@ptnum * 0.4) * 0.5;\n\n// Ripple from center\nfloat dist = length(@P);\n@P.y += sin(dist * 8.0) * 0.2;',
+            keyPoints: [
+              'sin(x) oscillates between -1 and +1',
+              'Multiply the input to change wave frequency',
+              'Multiply the result to change wave amplitude',
+              '@ptnum as input creates per-point variation',
+            ],
+          },
+        ],
+        exercises: [
+          {
+            kind: 'mcq',
+            id: 'sin-1',
+            title: 'In `@P.y += sin(@P.x * 4.0) * 0.3;`, what does the 0.3 control?',
+            explanation: 'sin() swings between -1 and 1. Multiplying the result by 0.3 makes it swing between -0.3 and 0.3: the height of the waves. The 4.0 inside controls how many waves there are.',
+            choices: [
+              { text: 'The height of the waves', correct: true },
+              { text: 'How many waves there are', correct: false },
+              { text: 'Where the first wave starts', correct: false },
+              { text: 'Nothing: sin() always stays between -1 and 1', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'sin-2',
+            title: 'Degrees into radians',
+            codeLines: [
+              '// sin() wants radians: convert 90 degrees first',
+              'float s = sin(___(90));',
+              '// s is 1',
+            ],
+            answers: [['radians']],
+            hints: ['The function that turns degrees into radians'],
+            explanation: '`radians(90)` is π/2, and `sin(π/2)` is 1. Writing `sin(90)` gives about 0.89: Houdini reads it as 90 radians.',
+            xp: 15,
+          },
+          {
+            kind: 'code',
+            id: 'loop-3',
+            title: 'Wave surface',
+            prompt: 'Create a wave effect on the grid by displacing each point\'s Y position using `sin()`.\n\n- The displacement should vary per point (use `@ptnum` or `@P.x`)\n- The wave should have visible peaks and troughs\n- Give the points a nice color too',
+            starterCode: '// Displace Y with a sine wave\n// Tip: sin(@ptnum * frequency) * amplitude\n@P.y += ___;\n@Cd = {0.3, 0.8, 1.0};\n',
+            solutionCode: '@P.y += sin(@ptnum * 0.3) * 0.4;\n@Cd = {0.3, 0.8, 1.0};\n',
+            checks: [
+              {
+                // On a flat grid `@P.y = wave` and `@P.y += wave` look the same,
+                // so the operator has to be read from the code.
+                description: 'The wave is added to Y, not written over it',
+                test: (_pts, _out, code) => /\+=|=\s*@P(\.y)?\s*\+/.test(code),
+              },
+              {
+                // Compare points within a single row: only a real per-point
+                // displacement (not a no-op or uniform shift) splits them apart.
+                description: 'Y displacement varies per point (a real wave, not a no-op or uniform shift)',
+                test: (pts) => {
+                  const side = Math.ceil(Math.sqrt(pts.length))
+                  const row = pts.slice(0, side)
+                  const range = Math.max(...row.map(p => p.P.y)) - Math.min(...row.map(p => p.P.y))
+                  return range > 0.15
+                },
+              },
+              {
+                description: 'Color was changed from the default grey',
+                test: (pts) => pts.every(p =>
+                  Math.abs(p.Cd.x - 0.4) > 0.05 || Math.abs(p.Cd.y - 0.8) > 0.05 || Math.abs(p.Cd.z - 1.0) > 0.05
+                ),
+              },
+            ],
+            pointShape: 'grid',
+            pointCount: 400,
+            explanation: '`sin(@ptnum * 0.3) * 0.4` — frequency 0.3 controls how tight the wave is, amplitude 0.4 controls height. A grid shows waves best.',
+            xp: 25,
+          },
+          {
+            kind: 'mcq',
+            id: 'sin-3',
+            title: 'Which line makes ripples that spread out from the centre?',
+            explanation: '`length(@P)` is the distance to the centre, the same all the way round a circle, so the waves form rings. `sin(@P.x …)` makes straight waves along x.',
+            choices: [
+              { text: '`@P.y += sin(length(@P) * 8.0) * 0.2;`', correct: true },
+              { text: '`@P.y += sin(@P.x * 8.0) * 0.2;`', correct: false },
+              { text: '`@P.y += length(@P) * 0.2;`', correct: false },
+              { text: '`@P.y += sin(8.0) * 0.2;`', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'code',
+            id: 'loop-4',
+            title: 'Layer waves with a for loop',
+            prompt: 'Use an actual `for` loop this time: add together 3 sine waves of increasing frequency (multiply the frequency by the loop counter `i`), then use the total to displace `@P.y`.',
+            starterCode: '// Sum 3 sine waves of increasing frequency with a for loop\nfloat wave = 0;\nfor (int i = 1; i <= 3; i++) {\n    wave += sin(@ptnum * 0.15 * ___);\n}\n@P.y += wave * ___;\n@Cd = {0.3, 0.6, 1.0};\n',
+            solutionCode: 'float wave = 0;\nfor (int i = 1; i <= 3; i++) {\n    wave += sin(@ptnum * 0.15 * i);\n}\n@P.y += wave * 0.15;\n@Cd = {0.3, 0.6, 1.0};\n',
+            checks: [
+              {
+                // Accumulation is the lesson here. Inside a loop `x = v` and
+                // `x += v` both vary per point, so the result cannot tell them
+                // apart — the operator has to be read from the code.
+                description: 'The value accumulates across the loop (+=), it is not overwritten each pass',
+                test: (_pts, _out, code) => /\+=|=\s*wave\s*\+/.test(code),
+              },
+              {
+                description: 'Uses a for loop',
+                test: (_pts, _out, code) => /\bfor\s*\(/.test(code),
+              },
+              {
+                // Same trap as loop-3: the grid's rows already span Y from -1 to 1 before any
+                // code runs, so a whole-grid range check passes even on an empty loop body.
+                // Points within a single row all start at the same Y, so only a real per-point
+                // displacement can split them apart.
+                description: 'Y displacement varies per point within the grid (a real layered wave, not a no-op)',
+                test: (pts) => {
+                  const side = Math.ceil(Math.sqrt(pts.length))
+                  const row = pts.slice(0, side)
+                  const range = Math.max(...row.map(p => p.P.y)) - Math.min(...row.map(p => p.P.y))
+                  return range > 0.15
+                },
+              },
+            ],
+            pointShape: 'grid',
+            pointCount: 400,
+            explanation: 'The `for` loop runs 3 times, each time adding a sine wave with a higher frequency (`0.15 * i`). Summing waves like this is the basis of more complex effects like FBM noise, which you\'ll see later.',
+            xp: 25,
+          },
+        ],
+      },
     ],
   },
 
@@ -1998,9 +2204,9 @@ export const CURRICULUM: Module[] = [
     lessons: [
       {
         id: 'noise-basics',
-        title: 'Noise & Randomness',
+        title: 'rand(): controlled randomness',
         icon: '🎲',
-        description: 'rand, noise, and organic patterns',
+        description: 'A stable random value for every point',
         learnCards: [
           {
             kind: 'learn',
@@ -2016,48 +2222,8 @@ export const CURRICULUM: Module[] = [
               'rand(@ptnum * 3 + 0/1/2) for independent channels',
             ],
           },
-          {
-            kind: 'learn',
-            id: 'learn-noise-2',
-            title: 'noise() — organic variation',
-            inProduction: '`noise()` is where things stop looking computer-generated. Terrain, rust, clouds, muscle wobble, the crackle on a fireball — they are nearly all the same noise field, read at different scales.',
-            body: '`noise(position)` is **smooth random**. Unlike `rand()`, neighboring inputs give neighboring outputs — the noise is continuous. This creates organic, flowing variation instead of spiky random.\n\nPassing `@P` (the point\'s 3D position) as input means nearby points in space get similar noise values, which looks natural.',
-            codeExample: '// Organic displacement\nfloat n = noise(@P);        // 0..1\n@P.y  += (n - 0.5) * 0.6;  // offset from center\n@Cd    = set(n, n * 0.3, 1 - n);',
-            keyPoints: [
-              'noise(pos) → float 0..1 (median 0.5), smooth between neighbors',
-              'Pass @P for spatially coherent variation',
-              'Multiply input to control frequency',
-              'Use noise() for organic, natural-looking effects',
-            ],
-          },
-          {
-            kind: 'learn',
-            id: 'learn-noise-3',
-            title: 'Shaping noise: frequency & contrast',
-            inProduction: 'Frequency and contrast are the two dials you will actually spend your time on. The same noise at low frequency is rolling hills and at high frequency is gravel; push the contrast and soft smoke becomes hard-edged cloud banks.',
-            body: 'Two knobs you\'ll use constantly:\n\n- **Frequency** — scale the input: `noise(@P * 5)` packs more variation into the same space (finer detail). `noise(@P * 0.5)` stretches it out.\n- **Contrast** — noise is 0–1 but its **median is 0.5**: most values crowd the middle, so raw noise looks flat grey. Stretch the middle out with `fit(n, 0.3, 0.7, 0, 1)` to get real darks and brights.',
-            codeExample: 'float n = noise(@P * 5.0);            // finer detail\nfloat c = fit(n, 0.3, 0.7, 0.0, 1.0); // punchier contrast\n@Cd = set(c, c, c);',
-            keyPoints: [
-              'noise(@P * f) — bigger f = finer detail',
-              'Raw noise crowds around 0.5 — flat by default',
-              'fit(n, 0.3, 0.7, 0, 1) stretches the middle into the full range',
-            ],
-          },
         ],
         exercises: [
-          {
-            kind: 'mcq',
-            id: 'noise-1',
-            title: 'What is the key difference between rand() and noise()?',
-            explanation: '`rand()` gives **independent** random values — neighboring seeds give unrelated results. `noise()` is **smooth** — nearby positions give similar values, creating continuous organic variation.',
-            choices: [
-              { text: 'noise() is smooth/continuous; rand() is fully random', correct: true },
-              { text: 'rand() is faster', correct: false },
-              { text: 'noise() returns integers', correct: false },
-              { text: 'They are the same function', correct: false },
-            ],
-            xp: 10,
-          },
           {
             kind: 'fill',
             id: 'noise-fill',
@@ -2122,6 +2288,82 @@ export const CURRICULUM: Module[] = [
           },
           {
             kind: 'mcq',
+            id: 'rand-1',
+            title: 'Between which values is `rand(@ptnum) * 0.5 - 0.25`?',
+            explanation: 'rand() gives 0 to 1. Times 0.5: 0 to 0.5. Minus 0.25: -0.25 to 0.25, centred on 0, so points move both ways.',
+            choices: [
+              { text: '-0.25 and 0.25', correct: true },
+              { text: '0 and 0.5', correct: false },
+              { text: '-0.5 and 0.5', correct: false },
+              { text: '0 and 0.25', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'rand-2',
+            title: 'A random size from 0.5 to 2',
+            codeLines: [
+              '// rand() gives 0 to 1: remap it to 0.5 to 2',
+              'f@pscale = fit01(rand(@ptnum), ___, ___);',
+            ],
+            answers: [['0.5'], ['2']],
+            hints: ['The smallest size', 'The largest size'],
+            explanation: '`fit01(x, 0.5, 2)` turns 0 into 0.5 and 1 into 2. Every point gets its own size, the same one at every render.',
+            xp: 15,
+          },
+        ],
+      },
+      {
+        id: 'noise-smooth',
+        title: 'noise(): organic variation',
+        icon: '🌫️',
+        description: 'Smooth randomness, frequency and contrast',
+        learnCards: [
+          {
+            kind: 'learn',
+            id: 'learn-noise-2',
+            title: 'noise() — organic variation',
+            inProduction: '`noise()` is where things stop looking computer-generated. Terrain, rust, clouds, muscle wobble, the crackle on a fireball — they are nearly all the same noise field, read at different scales.',
+            body: '`noise(position)` is **smooth random**. Unlike `rand()`, neighboring inputs give neighboring outputs — the noise is continuous. This creates organic, flowing variation instead of spiky random.\n\nPassing `@P` (the point\'s 3D position) as input means nearby points in space get similar noise values, which looks natural.',
+            codeExample: '// Organic displacement\nfloat n = noise(@P);        // 0..1\n@P.y  += (n - 0.5) * 0.6;  // offset from center\n@Cd    = set(n, n * 0.3, 1 - n);',
+            keyPoints: [
+              'noise(pos) → float 0..1 (median 0.5), smooth between neighbors',
+              'Pass @P for spatially coherent variation',
+              'Multiply input to control frequency',
+              'Use noise() for organic, natural-looking effects',
+            ],
+          },
+          {
+            kind: 'learn',
+            id: 'learn-noise-3',
+            title: 'Shaping noise: frequency & contrast',
+            inProduction: 'Frequency and contrast are the two dials you will actually spend your time on. The same noise at low frequency is rolling hills and at high frequency is gravel; push the contrast and soft smoke becomes hard-edged cloud banks.',
+            body: 'Two knobs you\'ll use constantly:\n\n- **Frequency** — scale the input: `noise(@P * 5)` packs more variation into the same space (finer detail). `noise(@P * 0.5)` stretches it out.\n- **Contrast** — noise is 0–1 but its **median is 0.5**: most values crowd the middle, so raw noise looks flat grey. Stretch the middle out with `fit(n, 0.3, 0.7, 0, 1)` to get real darks and brights.',
+            codeExample: 'float n = noise(@P * 5.0);            // finer detail\nfloat c = fit(n, 0.3, 0.7, 0.0, 1.0); // punchier contrast\n@Cd = set(c, c, c);',
+            keyPoints: [
+              'noise(@P * f) — bigger f = finer detail',
+              'Raw noise crowds around 0.5 — flat by default',
+              'fit(n, 0.3, 0.7, 0, 1) stretches the middle into the full range',
+            ],
+          },
+        ],
+        exercises: [
+          {
+            kind: 'mcq',
+            id: 'noise-1',
+            title: 'What is the key difference between rand() and noise()?',
+            explanation: '`rand()` gives **independent** random values — neighboring seeds give unrelated results. `noise()` is **smooth** — nearby positions give similar values, creating continuous organic variation.',
+            choices: [
+              { text: 'noise() is smooth/continuous; rand() is fully random', correct: true },
+              { text: 'rand() is faster', correct: false },
+              { text: 'noise() returns integers', correct: false },
+              { text: 'They are the same function', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'mcq',
             id: 'noise-5',
             title: 'Compared to `noise(@P)`, what does `noise(@P * 8)` look like?',
             explanation: 'Multiplying the input position compresses space: the pattern that used to span 8 units now fits into 1. Same noise, sampled 8× "faster" — much finer, busier detail. The output range doesn\'t change at all, only how quickly values vary between neighboring points.',
@@ -2173,11 +2415,8 @@ export const CURRICULUM: Module[] = [
             solutionCode: 'float n = noise(@P);\n@P += @N * (n - 0.5) * 0.5;\n@Cd = set(n, n * 0.4, 1.0 - n);\n',
             checks: [
               {
-                description: 'Points are displaced (Y range > 0.3)',
-                test: (pts) => {
-                  const ys = pts.map(p => p.P.y)
-                  return Math.max(...ys) - Math.min(...ys) > 0.3
-                },
+                description: 'Points are displaced: the sphere is no longer perfectly round',
+                test: (pts) => pts.some(p => Math.abs(Math.hypot(p.P.x, p.P.y, p.P.z) - 1) > 0.05),
               },
               {
                 description: 'Colors vary between points',
@@ -2302,7 +2541,7 @@ export const CURRICULUM: Module[] = [
             checks: [
               {
                 description: 'The noise input includes @Time (so the pattern can drift)',
-                test: (_pts, _out, code) => /noise\s*\([^)]*@Time/.test(code),
+                test: (_pts, _out, code) => /\bnoise\s*\(/.test(code) && /@Time\b/.test(code),
               },
               {
                 description: 'Colors vary between points (noise is driving them)',
@@ -2327,6 +2566,35 @@ export const CURRICULUM: Module[] = [
             pointCount: 300,
             explanation: 'Adding `@Time` to the noise\'s input position slides the sampling point through the noise field — the pattern appears to flow across the surface. This one trick powers a huge share of "living surface" effects in production.',
             xp: 25,
+          },
+          {
+            kind: 'mcq',
+            id: 'anim-5',
+            title: 'At 24 frames per second, what is `@Time` on frame 25?',
+            explanation: 'Frame 1 is time 0. Twenty-four frames later, one second has passed: on frame 25, `@Time` is 1.',
+            choices: [
+              { text: '1', correct: true },
+              { text: '25', correct: false },
+              { text: '24', correct: false },
+              { text: '0', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'anim-6',
+            title: 'Five times slower',
+            codeLines: [
+              '// noise that drifts five times slower than with @Time alone',
+              'float n = noise(@P * 2.0 + @Time * ___);',
+              '@Cd = set(n, n, n);',
+            ],
+            answers: [['0.2', '1.0/5', '1.0 / 5', '1/5.0', '1 / 5.0', '1.0/5.0']],
+            hints: ['One fifth, written as a decimal'],
+            explanation: '`@Time * 0.2` advances at a fifth of the speed. Careful: `1/5` would be 0 in VEX, two ints divide into a whole number, and the noise would stop moving.',
+            xp: 15,
+            pointShape: 'sphere',
+            pointCount: 300,
           },
         ],
       },
@@ -2630,6 +2898,35 @@ export const CURRICULUM: Module[] = [
             explanation: 'Multiply angle by 6π for 3 full turns. Set Y = t * height for the vertical rise. The result is a DNA-like double-helix shape.',
             xp: 35,
           },
+          {
+            kind: 'mcq',
+            id: 'circ-3',
+            title: 'On 100 points, what does `@ptnum / @numpt` give?',
+            explanation: '@ptnum and @numpt are both ints, so the division is a whole number: 0 on every point (99 / 100 is 0). Write `@ptnum / float(@numpt)` to get 0 up to 0.99.',
+            choices: [
+              { text: '0 on every point: both are ints', correct: true },
+              { text: '0 up to 0.99', correct: false },
+              { text: '0 up to 1', correct: false },
+              { text: '1 on every point', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'circ-4',
+            title: 'A spiral with three turns',
+            codeLines: [
+              'float t = @ptnum / float(@numpt);',
+              'float angle = t * 2 * M_PI * ___;   // 3 full turns',
+              '@P = set(cos(angle), 0, sin(angle)) * t;',
+            ],
+            answers: [['3']],
+            hints: ['How many turns?'],
+            explanation: '`t * 2 * M_PI` is one turn as t goes from 0 to 1. Multiply by 3 for three turns. Multiplying the circle by t makes the radius grow: a spiral.',
+            xp: 15,
+            pointShape: 'grid',
+            pointCount: 300,
+          },
         ],
       },
 
@@ -2729,6 +3026,15 @@ export const CURRICULUM: Module[] = [
                 test: (pts) => {
                   const first = pts[0]
                   return pts.some(p => Math.abs(p.Cd.x - first.Cd.x) > 0.3)
+                },
+              },
+              {
+                description: 'Squares, not stripes: the colour changes along X and along Z',
+                test: (pts) => {
+                  const differs = (a: typeof pts) => a.some(p => Math.abs(p.Cd.x - a[0].Cd.x) > 0.3)
+                  const row = pts.filter(p => Math.abs(p.P.z - pts[0].P.z) < 1e-6)
+                  const col = pts.filter(p => Math.abs(p.P.x - pts[0].P.x) < 1e-6)
+                  return differs(row) && differs(col)
                 },
               },
               {
@@ -2872,15 +3178,12 @@ export const CURRICULUM: Module[] = [
                 // Accumulation is the lesson here. Inside a loop `x = v` and
                 // `x += v` both vary per point, so the result cannot tell them
                 // apart — the operator has to be read from the code.
-                description: 'The displacement is added to Y (+=), not written over it',
-                test: (_pts, _out, code) => /\+=/.test(code),
+                description: 'The displacement is added to Y, not written over it',
+                test: (_pts, _out, code) => /\+=|=\s*@P(\.y)?\s*\+/.test(code),
               },
               {
-                description: 'Y positions vary (displacement applied)',
-                test: (pts) => {
-                  const ys = pts.map(p => p.P.y)
-                  return Math.max(...ys) - Math.min(...ys) > 0.4
-                },
+                description: 'Points are displaced: the sphere is no longer perfectly round',
+                test: (pts) => pts.some(p => Math.abs(Math.hypot(p.P.x, p.P.y, p.P.z) - 1) > 0.05),
               },
               {
                 description: 'Colors vary between points',
@@ -2909,15 +3212,12 @@ export const CURRICULUM: Module[] = [
                 // Accumulation is the lesson here. Inside a loop `x = v` and
                 // `x += v` both vary per point, so the result cannot tell them
                 // apart — the operator has to be read from the code.
-                description: 'The displacement is added to Y (+=), not written over it',
-                test: (_pts, _out, code) => /\+=/.test(code),
+                description: 'The displacement is added to Y, not written over it',
+                test: (_pts, _out, code) => /\+=|=\s*@P(\.y)?\s*\+/.test(code),
               },
               {
-                description: 'Large Y displacement range (> 0.5)',
-                test: (pts) => {
-                  const ys = pts.map(p => p.P.y)
-                  return Math.max(...ys) - Math.min(...ys) > 0.4
-                },
+                description: 'Points are displaced: the sphere is no longer perfectly round',
+                test: (pts) => pts.some(p => Math.abs(Math.hypot(p.P.x, p.P.y, p.P.z) - 1) > 0.05),
               },
               {
                 description: 'Rich color variation',
@@ -2934,6 +3234,32 @@ export const CURRICULUM: Module[] = [
             pointCount: 300,
             explanation: 'Layering noise at different frequencies creates "fractal detail" — a common technique in VFX. The large noise handles overall shape, the fine noise adds texture.',
             xp: 40,
+          },
+          {
+            kind: 'mcq',
+            id: 'ca-2',
+            title: '`@mycolor = {1, 0.5, 0.2};` What ends up in the mycolor attribute?',
+            explanation: 'Without a letter, a new attribute is a float, so Houdini keeps only the first value, 1, and warns about an implicit cast from vector to float. Write `v@mycolor` to keep all three.',
+            choices: [
+              { text: 'A float: 1', correct: true },
+              { text: 'A vector: {1, 0.5, 0.2}', correct: false },
+              { text: 'Nothing: the wrangle errors and stops', correct: false },
+              { text: 'Three float attributes', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'ca-fill-2',
+            title: 'Store a direction',
+            codeLines: [
+              '// a new vector attribute: one letter before the @',
+              '___@dir = normalize(@P);',
+            ],
+            answers: [['v']],
+            hints: ['The letter for vector'],
+            explanation: '`v@dir` makes a vector attribute. Without the v, dir would be a float and keep only the x of the direction.',
+            xp: 15,
           },
         ],
       },
@@ -2993,7 +3319,7 @@ export const CURRICULUM: Module[] = [
               { text: 'A unit vector pointing radially outward from the center', correct: true },
               { text: 'The position normalized to 0..1', correct: false },
               { text: 'A vector pointing toward the center', correct: false },
-              { text: 'The surface normal (same as @N on a sphere)', correct: false, explanation: 'Close! On a perfect sphere @N = normalize(@P), but this isn\'t always the case.' },
+              { text: 'The distance from the point to the center', correct: false, explanation: 'That is `length(@P)`, a float. `normalize()` keeps the direction and sets the length to 1.' },
             ],
             xp: 15,
           },
@@ -3012,7 +3338,7 @@ export const CURRICULUM: Module[] = [
               '    amp  *= 0.5;',
               '}',
             ],
-            answers: [{ min: 4, max: 6 }, 'amp'],
+            answers: [{ min: 1, max: 16 }, 'amp'],
             hints: ['Number of octaves (4-6 is typical)', 'Current amplitude variable'],
             explanation: '4-6 octaves is a good balance. Each octave doubles the frequency and halves the amplitude, creating self-similar detail at multiple scales.',
             xp: 20,
@@ -3022,15 +3348,12 @@ export const CURRICULUM: Module[] = [
             id: 'comb-code-1',
             title: 'FBM displacement',
             prompt: 'Implement **FBM (Fractal Brownian Motion)** to create a detailed organic surface.\n\nUse 4 octaves of noise. After the loop, displace `@P` outward (`+= normalize(@P) * (fbm - 0.5) * 0.6`) and color based on the fbm value.',
-            starterCode: 'float fbm  = 0;\nfloat amp  = 0.5;\nvector pos = @P;\n\nfor (int i = 0; i < 4; i++) {\n    fbm += noise(pos) * ___;\n    pos *= ___;\n    amp *= 0.5;\n}\n\n@P += normalize(@P) * (fbm - 0.5) * 0.6;\n@Cd = lerp({0.05, 0.3, 0.8}, {0.9, 0.6, 0.1}, fbm);\n',
-            solutionCode: 'float fbm  = 0;\nfloat amp  = 0.5;\nvector pos = @P;\n\nfor (int i = 0; i < 4; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.0;\n    amp *= 0.5;\n}\n\n@P += normalize(@P) * (fbm - 0.5) * 0.6;\n@Cd = lerp({0.05, 0.3, 0.8}, {0.9, 0.6, 0.1}, fbm);\n',
+            starterCode: 'float fbm  = 0;\nfloat amp  = 0.5;\nvector pos = @P;\n\nfor (int i = 0; i < 4; i++) {\n    fbm += noise(pos) * ___;\n    pos *= ___;\n    amp *= 0.5;\n}\n\n@P += normalize(@P) * (fbm - 0.5) * 0.6;\n@Cd = lerp({0.05, 0.3, 0.8}, {0.9, 0.6, 0.1}, fit(fbm, 0.35, 0.65, 0, 1));\n',
+            solutionCode: 'float fbm  = 0;\nfloat amp  = 0.5;\nvector pos = @P;\n\nfor (int i = 0; i < 4; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.0;\n    amp *= 0.5;\n}\n\n@P += normalize(@P) * (fbm - 0.5) * 0.6;\n@Cd = lerp({0.05, 0.3, 0.8}, {0.9, 0.6, 0.1}, fit(fbm, 0.35, 0.65, 0, 1));\n',
             checks: [
               {
-                description: 'Significant displacement (Y range > 0.5)',
-                test: (pts) => {
-                  const ys = pts.map(p => p.P.y)
-                  return Math.max(...ys) - Math.min(...ys) > 0.4
-                },
+                description: 'Points are displaced: the sphere is no longer perfectly round',
+                test: (pts) => pts.some(p => Math.abs(Math.hypot(p.P.x, p.P.y, p.P.z) - 1) > 0.05),
               },
               {
                 description: 'Rich color variation',
@@ -3054,24 +3377,19 @@ export const CURRICULUM: Module[] = [
             solutionCode: '// FBM\nfloat fbm = 0;\nfloat amp = 0.5;\nvector pos = @P;\nfor (int i = 0; i < 5; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.2;\n    amp *= 0.5;\n}\n\n// Displacement\n@P += normalize(@P) * (fbm - 0.5) * 0.5;\n\n// Latitude\nfloat lat = @P.y / length(@P);\n\n// Color zones\nif (abs(lat) > 0.75) {\n    @Cd = {0.92, 0.94, 1.0}; // poles: ice\n} else if (fbm > 0.55) {\n    @Cd = lerp({0.4, 0.35, 0.3}, {0.7, 0.6, 0.5}, fbm); // mountains\n} else {\n    @Cd = lerp({0.1, 0.35, 0.6}, {0.15, 0.55, 0.3}, fbm); // ocean/land\n}\n',
             checks: [
               {
-                description: 'Displacement applied (Y range > 0.3)',
-                test: (pts) => {
-                  const ys = pts.map(p => p.P.y)
-                  return Math.max(...ys) - Math.min(...ys) > 0.3
-                },
+                description: 'Points are displaced: the sphere is no longer perfectly round',
+                test: (pts) => pts.some(p => Math.abs(Math.hypot(p.P.x, p.P.y, p.P.z) - 1) > 0.05),
               },
               {
                 description: 'At least 3 distinct color regions',
                 test: (pts) => {
-                  const buckets: number[] = [0, 0, 0, 0]
-                  pts.forEach(p => {
-                    const b = p.Cd.x + p.Cd.y + p.Cd.z
-                    if (b < 0.6) buckets[0]++
-                    else if (b < 1.0) buckets[1]++
-                    else if (b < 1.6) buckets[2]++
-                    else buckets[3]++
-                  })
-                  return buckets.filter(b => b > 5).length >= 2
+                  // Colours rounded to fifths: a zone is a colour more than 5 points share.
+                  const zones = new Map<string, number>()
+                  for (const p of pts) {
+                    const k = [p.Cd.x, p.Cd.y, p.Cd.z].map(c => Math.round(c * 5)).join()
+                    zones.set(k, (zones.get(k) ?? 0) + 1)
+                  }
+                  return [...zones.values()].filter(n => n > 5).length >= 3
                 },
               },
             ],
@@ -3079,6 +3397,32 @@ export const CURRICULUM: Module[] = [
             pointCount: 500,
             explanation: 'A real planet shader combines FBM displacement, latitude-based zones, and noise-driven color transitions. This is the kind of effect you\'d build in a Houdini production pipeline.',
             xp: 60,
+          },
+          {
+            kind: 'mcq',
+            id: 'comb-2',
+            title: 'On a sphere centred on the origin, what is `@P.y / length(@P)` at the equator?',
+            explanation: 'At the equator @P.y is 0, so the whole thing is 0. It is 1 at the north pole and -1 at the south pole, whatever the radius.',
+            choices: [
+              { text: '0', correct: true },
+              { text: '1', correct: false },
+              { text: '-1', correct: false },
+              { text: 'It depends on the radius', correct: false },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'mcq',
+            id: 'comb-3',
+            title: 'In the FBM loop, what does `amp *= 0.5;` do?',
+            explanation: 'amp is how strong each layer is. Halving it every turn makes each octave half as strong as the one before: the fine detail adds texture without drowning the big shapes. The `pos *= 2.0` line is what makes each layer finer.',
+            choices: [
+              { text: 'Each octave is half as strong as the one before', correct: true },
+              { text: 'Each octave is twice as fine', correct: false },
+              { text: 'The shape gets half as big', correct: false },
+              { text: 'The loop stops halfway', correct: false },
+            ],
+            xp: 10,
           },
         ],
       },

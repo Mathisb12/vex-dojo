@@ -131,7 +131,7 @@ export function VectorArrowViewer({ xRaw, yRaw, zRaw, height = 220 }: Props) {
 
   return (
     <div className="relative rounded overflow-hidden" style={{ background: VIEWPORT_BG }}>
-      <div ref={mountRef} style={{ width: '100%', height }} />
+      <div ref={mountRef} role="img" aria-label={t('a11y.viewport')} style={{ width: '100%', height }} />
       <AxisGizmo svgRef={gizmoRef} />
       <div className="absolute bottom-2 right-3 text-vex-muted-2 text-xs font-mono pointer-events-none">
         {t('fill.vectorLabel')} {`{${fmt(xRaw)}, ${fmt(yRaw)}, ${fmt(zRaw)}}`}

@@ -1,4 +1,5 @@
 import type { LearnCard } from './types'
+import { MORE_STEPS } from './learnStepsMore'
 
 /**
  * Lessons told one idea at a time. A card listed here is replaced by its
@@ -457,6 +458,8 @@ export const LEARN_STEPS: Record<string, Steps> = {
     ],
   },
 }
+
+Object.assign(LEARN_STEPS, MORE_STEPS)
 
 /** Replace each card that has steps with one card per step. */
 export function expandLearnCards(cards: LearnCard[] | undefined, lang: 'en' | 'fr'): LearnCard[] | undefined {

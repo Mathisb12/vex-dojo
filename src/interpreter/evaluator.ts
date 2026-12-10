@@ -2,7 +2,7 @@
 
 import { parse } from './parser'
 import { BUILTINS } from './builtins'
-import type {
+import type { ConditionalExpr,
   ASTNode, Expr, Program, Block, VarDecl, ExprStmt, AssignStmt,
   IfStmt, ForStmt, WhileStmt, ReturnStmt,
   Literal, Identifier, AttrAccess, VectorLiteral,
@@ -107,6 +107,37 @@ class Environment {
   }
 }
 
+/**
+ * Bare @names Houdini already knows the type of (checked in Houdini 22 by
+ * writing {1, 0.5, 0.25} to each: these kept 3 values, id refused a vector).
+ * Any other bare @name is a float.
+ */
+const KNOWN_ATTR_TYPES: Record<string, TypeName> = {
+  P: 'vector', Cd: 'vector', N: 'vector', v: 'vector', up: 'vector', accel: 'vector',
+  force: 'vector', rest: 'vector', scale: 'vector', uv: 'vector', center: 'vector',
+  w: 'vector', torque: 'vector', vel: 'vector', id: 'int',
+}
+
+/**
+ * In a wrangle an attribute has one type for the whole snippet: the first
+ * type prefix written anywhere in it wins, even after a bare use
+ * (`@foo = {1,2,3}; v@foo += 1;` keeps a vector). Collected once per run.
+ */
+function attrBindings(ast: Program): Map<string, TypeName> {
+  const found = new Map<string, TypeName>()
+  const walk = (n: unknown) => {
+    if (!n || typeof n !== 'object') return
+    if (Array.isArray(n)) { n.forEach(walk); return }
+    const node = n as { kind?: string; attr?: string; attrType?: TypeName }
+    if ((node.kind === 'AttrAccess' || node.kind === 'AttrTarget') && node.attr && node.attrType && !found.has(node.attr)) {
+      found.set(node.attr, node.attrType)
+    }
+    for (const v of Object.values(n)) walk(v)
+  }
+  walk(ast)
+  return found
+}
+
 class Evaluator {
   private attrs!: PointAttrs
 
@@ -114,7 +145,13 @@ class Evaluator {
     private chValues: ChannelValues = {},
     private ramps: RampValues = {},
     private globals: VexGlobals = {},
+    private bindings: Map<string, TypeName> = new Map(),
   ) { }
+
+  /** The attribute's type in this snippet, or undefined for a plain bare @name. */
+  private boundType(attr: string): TypeName | undefined {
+    return this.bindings.get(attr) ?? KNOWN_ATTR_TYPES[attr]
+  }
 
   runForPoint(ast: Program, point: PointAttrs): void {
     this.attrs = point
@@ -213,6 +250,10 @@ class Evaluator {
       case 'IndexExpr': return this.evalIndex(expr as IndexExpr, env)
       case 'AssignExpr': return this.evalAssignExpr(expr as AssignExpr, env)
       case 'UpdateExpr': return this.evalUpdate(expr as UpdateExpr, env)
+      case 'ConditionalExpr': {
+        const c = expr as ConditionalExpr
+        return isTruthy(this.evalExpr(c.test, env)) ? this.evalExpr(c.consequent, env) : this.evalExpr(c.alternate, env)
+      }
       default: return mkVoid
     }
   }
@@ -268,7 +309,8 @@ class Evaluator {
         } else {
           result = mkFloat(0)
         }
-        return node.attrType && node.comp === null ? coerceToType(result, node.attrType) : result
+        const bound = this.boundType(node.attr)
+        return bound && node.comp === null ? coerceToType(result, bound) : result
       }
     }
   }
@@ -390,12 +432,24 @@ class Evaluator {
     if (target.kind === 'AttrTarget') {
       return this.evalAttr({ kind: 'AttrAccess', attr: target.attr, comp: target.comp, attrType: target.attrType })
     }
-    if (target.kind === 'MemberTarget') {
+    if (target.kind === 'MemberTarget' || target.kind === 'IndexTarget') {
       const obj = this.evalExpr(target.object, env)
-      if (obj.kind !== 'vector') return mkFloat(0)
-      return mkFloat(obj[target.prop as keyof VexVector] as number)
+      const comp = this.targetComp(target, env)
+      if (obj.kind !== 'vector' || !comp) return mkFloat(0)
+      return mkFloat(obj[comp])
     }
     return mkFloat(0)
+  }
+
+  /** v.y, v.g and v[1] all name the same component. */
+  private targetComp(target: AssignTarget, env: Environment): 'x' | 'y' | 'z' | null {
+    if (target.kind === 'MemberTarget') {
+      return ({ x: 'x', y: 'y', z: 'z', r: 'x', g: 'y', b: 'z' } as const)[target.prop as 'x'] ?? null
+    }
+    if (target.kind === 'IndexTarget') {
+      return (['x', 'y', 'z'] as const)[Math.trunc(toFloat(this.evalExpr(target.index, env)))] ?? null
+    }
+    return null
   }
 
   // ─── Assignment ────────────────────────────────────────────────────────────
@@ -412,12 +466,16 @@ class Evaluator {
       return this.setAttr(target.attr, target.comp, op, rhs, target.attrType)
     }
 
-    if (target.kind === 'MemberTarget') {
-      // e.g. v.x += 1 where v is a local variable
+    if (target.kind === 'MemberTarget' || target.kind === 'IndexTarget') {
+      // v.x += 1, v.g = 0, v[1] *= 2, @Cd.r = 1, @P[1] *= 0.5
+      const comp = this.targetComp(target, env)
+      if (!comp) return mkVoid
+      if (target.object.kind === 'AttrAccess' && target.object.comp === null) {
+        return this.setAttr(target.object.attr, comp, op, rhs, target.object.attrType)
+      }
       const obj = this.evalExpr(target.object, env)
       if (obj.kind !== 'vector') return mkVoid
-      const comp = target.prop as 'x' | 'y' | 'z'
-      const prev = mkFloat(obj[comp as keyof VexVector] as number)
+      const prev = mkFloat(obj[comp])
       const newComp = toFloat(applyOp(prev, op, rhs))
       const newVec = mkVec(
         comp === 'x' ? newComp : obj.x,
@@ -473,7 +531,8 @@ class Evaluator {
           ;(a as any)[attr] = base
           return mkFloat(newVal)
         } else if (existing === undefined) {
-          prev = attrType ? coerceDefault(attrType) : mkFloat(0)
+          const bound = this.boundType(attr) ?? attrType
+          prev = bound ? coerceDefault(bound) : mkFloat(0)
         } else if (typeof existing === 'string') {
           prev = mkStr(existing)
         } else if (typeof existing === 'number') {
@@ -485,7 +544,11 @@ class Evaluator {
         }
 
         let result = applyOp(prev, op, rhs)
-        if (attrType) result = coerceToType(result, attrType)
+        const bound = this.boundType(attr)
+        if (bound) result = coerceToType(result, bound)
+        // A bare @name nobody typed is a float: a vector keeps only its x
+        // (Houdini warns "implicit cast from vector to float" and does that).
+        else if (result.kind === 'vector') result = mkFloat(result.x)
 
         if (result.kind === 'vector') (a as any)[attr] = { x: result.x, y: result.y, z: result.z }
         else if (result.kind === 'string') (a as any)[attr] = result.value
@@ -570,7 +633,7 @@ export function runVex(
 
   try {
     const ast = parse(code)
-    const ev = new Evaluator(chValues, ramps, globals)
+    const ev = new Evaluator(chValues, ramps, globals, attrBindings(ast))
     for (const pt of points) {
       ev.runForPoint(ast, pt)
     }
@@ -596,11 +659,12 @@ export function makeDefaultPoints(count = 200, shape: 'sphere' | 'grid' | 'rando
       y = Math.cos(phi)
       z = Math.sin(phi) * Math.sin(theta)
     } else if (shape === 'grid') {
+      // Lies flat in XZ like Houdini's Grid SOP, so @P.y lifts it off the floor.
       const side = Math.ceil(Math.sqrt(count))
       const row = Math.floor(i / side), col = i % side
       x = (col / (side - 1) - 0.5) * 2
-      y = (row / (side - 1) - 0.5) * 2
-      z = 0
+      y = 0
+      z = (row / (side - 1) - 0.5) * 2
     } else {
       // deterministic pseudo-random
       const h = (n: number) => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n) }
@@ -611,7 +675,8 @@ export function makeDefaultPoints(count = 200, shape: 'sphere' | 'grid' | 'rando
     pts.push({
       P: { x, y, z },
       Cd: { x: 0.4, y: 0.8, z: 1.0 },
-      N: { x, y, z },
+      // A flat grid faces up; on the sphere the normal is the radial direction.
+      N: shape === 'grid' ? { x: 0, y: 1, z: 0 } : { x, y, z },
       ptnum: i,
       numpt: count,
     })

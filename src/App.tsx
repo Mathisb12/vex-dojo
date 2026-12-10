@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, lazy, Suspense } from 'react'
 import { MCQQuestion } from './components/MCQQuestion'
 import { FillBlankQuestion } from './components/FillBlankQuestion'
 import { CodeQuestion } from './components/CodeQuestion'
@@ -6,8 +6,6 @@ import { LearnCardView } from './components/LearnCardView'
 import { LessonPath } from './components/LessonPath'
 import { KIND_BADGE_STYLE } from './components/KindBadge'
 import { FooterCredits } from './components/FooterCredits'
-import { Playground } from './playground/Playground'
-import { Codex } from './codex/Codex'
 import { buildReviewLesson, dueIds, dueConcepts } from './exercises/review'
 import { ReviewPrompt } from './components/ReviewPrompt'
 import { useProgress } from './hooks/useProgress'
@@ -18,6 +16,10 @@ import { LanguageProvider, useLang } from './i18n/LanguageContext'
 import { Icon } from './components/Icon'
 import { Rail, type Destination } from './components/Rail'
 import { TopBar } from './components/TopBar'
+
+// Fetched when first opened: the home page and lessons never need them.
+const Playground = lazy(() => import('./playground/Playground').then(m => ({ default: m.Playground })))
+const Codex = lazy(() => import('./codex/Codex').then(m => ({ default: m.Codex })))
 
 // ─── Lesson Player ────────────────────────────────────────────────────────────
 
@@ -363,9 +365,9 @@ function AppInner() {
               onBack={() => setActiveLesson(null)}
             />
           ) : codexOpen ? (
-            <Codex />
+            <Suspense fallback={null}><Codex /></Suspense>
           ) : playgroundOpen ? (
-            <Playground />
+            <Suspense fallback={null}><Playground /></Suspense>
           ) : (
             <LessonPath
               modules={curriculum}
@@ -384,10 +386,14 @@ function AppInner() {
   )
 }
 
+// Prototype, not linked anywhere yet: open the site with #defi to try it.
+const FinalChallenge = lazy(() => import('./challenge/FinalChallenge').then(m => ({ default: m.FinalChallenge })))
+
 export default function App() {
+  const [challenge] = useState(() => typeof location !== 'undefined' && location.hash === '#defi')
   return (
     <LanguageProvider>
-      <AppInner />
+      {challenge ? <Suspense fallback={null}><FinalChallenge /></Suspense> : <AppInner />}
     </LanguageProvider>
   )
 }

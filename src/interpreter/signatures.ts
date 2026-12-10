@@ -21,6 +21,8 @@ export const VEX_SIGNATURES: Record<string, FnSignature> = {
   acos:   { label: 'acos(x: float) → float', doc: 'Arc cosine, returns radians.', params: [{ label: 'x: float', doc: 'Range -1..1.' }] },
   atan:   { label: 'atan(x: float) → float', doc: 'Arc tangent, returns radians.', params: [{ label: 'x: float', doc: 'Input ratio.' }] },
   atan2:  { label: 'atan2(y: float, x: float) → float', doc: 'Angle of vector (x,y) from +X axis.', params: [{ label: 'y: float', doc: 'Y component.' }, { label: 'x: float', doc: 'X component.' }] },
+  radians: { label: 'radians(deg: float) → float', doc: 'Degrees to radians: radians(180) is π.', params: [{ label: 'deg: float', doc: 'Angle in degrees.' }] },
+  degrees: { label: 'degrees(rad: float) → float', doc: 'Radians to degrees: degrees(M_PI) is 180.', params: [{ label: 'rad: float', doc: 'Angle in radians.' }] },
   exp:    { label: 'exp(x: float) → float', doc: 'e raised to the power x.', params: [{ label: 'x: float', doc: 'Exponent.' }] },
   log:    { label: 'log(x: float) → float', doc: 'Natural logarithm.', params: [{ label: 'x: float', doc: 'Must be > 0.' }] },
   pow:    { label: 'pow(x: float, y: float) → float', doc: 'x raised to the power y.', params: [{ label: 'x: float', doc: 'Base.' }, { label: 'y: float', doc: 'Exponent.' }] },
@@ -61,7 +63,7 @@ export const VEX_SIGNATURES: Record<string, FnSignature> = {
   },
   fit01: {
     label: 'fit01(x: float, nmin: float, nmax: float) → float',
-    doc: 'Remaps x from [0, 1] to [nmin, nmax].',
+    doc: 'Remaps x from [0, 1] to [nmin, nmax]. Clamps: x past 1 gives nmax.',
     params: [
       { label: 'x: float', doc: 'Value in 0..1.' },
       { label: 'nmin: float', doc: 'New range minimum.' },
@@ -70,9 +72,20 @@ export const VEX_SIGNATURES: Record<string, FnSignature> = {
   },
   fit10: {
     label: 'fit10(x: float, nmin: float, nmax: float) → float',
-    doc: 'Remaps x from [1, 0] (inverted) to [nmin, nmax].',
+    doc: 'Remaps x from [1, 0] (inverted) to [nmin, nmax]. Clamps.',
     params: [
       { label: 'x: float', doc: 'Value in 0..1.' },
+      { label: 'nmin: float', doc: 'New range minimum.' },
+      { label: 'nmax: float', doc: 'New range maximum.' },
+    ],
+  },
+  efit: {
+    label: 'efit(x: float, omin: float, omax: float, nmin: float, nmax: float) → float',
+    doc: 'Like fit(), but does not clamp: x outside [omin, omax] gives a result outside [nmin, nmax].',
+    params: [
+      { label: 'x: float', doc: 'Value to remap.' },
+      { label: 'omin: float', doc: 'Old range minimum.' },
+      { label: 'omax: float', doc: 'Old range maximum.' },
       { label: 'nmin: float', doc: 'New range minimum.' },
       { label: 'nmax: float', doc: 'New range maximum.' },
     ],

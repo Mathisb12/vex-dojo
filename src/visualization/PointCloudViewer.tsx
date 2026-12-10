@@ -250,7 +250,7 @@ export function PointCloudViewer({ points, height = 320, showSurface = false, fi
         : 'relative rounded overflow-hidden'}
       style={{ background: VIEWPORT_BG }}
     >
-      <div ref={mountRef} style={fill ? { width: '100%', height: '100%' } : { width: '100%', height }} />
+      <div ref={mountRef} role="img" aria-label={t('a11y.viewport')} style={fill ? { width: '100%', height: '100%' } : { width: '100%', height }} />
       {/* Beside the floating panel when there is one, as in the design. */}
       <AxisGizmo svgRef={gizmoRef} left={shiftX > 0 ? shiftX + 16 : 14} right={bare ? 14 : undefined} />
       {!bare && (

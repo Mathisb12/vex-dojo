@@ -68,7 +68,9 @@ export function vexDiv(a: VexValue, b: VexValue): VexValue {
   if (bv === 0) return a.kind === 'vector' ? mkVec(0, 0, 0) : mkFloat(0)
   if (a.kind === 'vector') { return mkVec(a.x / bv, a.y / bv, a.z / bv) }
   if (a.kind === 'float' || b.kind === 'float') return mkFloat(toFloat(a) / bv)
-  return mkFloat(toFloat(a) / bv)
+  // Two ints divide into an int, cut towards zero, as in Houdini 22:
+  // 7 / 2 = 3, 1 / 2 = 0, -7 / 2 = -3, @ptnum / @numpt = 0.
+  return mkInt(toFloat(a) / bv)
 }
 
 export function vexMod(a: VexValue, b: VexValue): VexValue {
@@ -112,6 +114,7 @@ export type Expr =
   | IndexExpr
   | AssignExpr
   | UpdateExpr
+  | ConditionalExpr
 
 export interface Program { kind: 'Program'; body: ASTNode[] }
 export interface VarDecl { kind: 'VarDecl'; type: TypeName; name: string; init: Expr | null }
@@ -132,6 +135,8 @@ export interface VectorLiteral { kind: 'VectorLiteral'; x: Expr; y: Expr; z: Exp
 export interface BinaryExpr { kind: 'BinaryExpr'; op: BinaryOp; left: Expr; right: Expr }
 export interface UnaryExpr { kind: 'UnaryExpr'; op: '-' | '!'; operand: Expr }
 export interface CallExpr { kind: 'CallExpr'; name: string; args: Expr[] }
+/** cond ? a : b */
+export interface ConditionalExpr { kind: 'ConditionalExpr'; test: Expr; consequent: Expr; alternate: Expr }
 export interface MemberExpr { kind: 'MemberExpr'; object: Expr; prop: string }
 export interface IndexExpr { kind: 'IndexExpr'; object: Expr; index: Expr }
 export interface AssignExpr { kind: 'AssignExpr'; target: AssignTarget; op: AssignOp; value: Expr }

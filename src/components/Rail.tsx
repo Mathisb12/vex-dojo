@@ -110,7 +110,7 @@ export function Rail({ active, dueCount, onGo, onReset, onClose }: Props) {
 
       <div className="flex-grow" />
 
-      <div className="flex rounded overflow-hidden border border-vex-border-soft mb-1" role="group" aria-label="Langue">
+      <div className="flex rounded overflow-hidden border border-vex-border-soft mb-1" role="group" aria-label={t('a11y.language')}>
         {(['fr', 'en'] as const).map(l => (
           <button
             key={l}

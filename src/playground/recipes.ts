@@ -59,9 +59,9 @@ float n = noise(@P * 2.5);
       fr: "Mélanger espace et temps dans une phase — appuie sur ▶ et ça bouge. Tous les effets de vague partent de là.",
     },
     code: `// Phase = space (@P.x) + time (@Time) -> a wave that travels
-@P.z += sin(@P.x * 3.0 + @Time * 2.0) * 0.25;
+@P.y += sin(@P.x * 3.0 + @Time * 2.0) * 0.25;
 
-float t = fit(@P.z, -0.25, 0.25, 0.0, 1.0);
+float t = fit(@P.y, -0.25, 0.25, 0.0, 1.0);
 @Cd = lerp({0.1, 0.3, 0.8}, {1.0, 0.9, 0.3}, t);
 `,
   },
@@ -75,11 +75,11 @@ float t = fit(@P.z, -0.25, 0.25, 0.0, 1.0);
       en: 'int() + modulo slices space into tiles — the root of every procedural texture pattern.',
       fr: "int() + modulo découpent l'espace en tuiles — la racine de tout motif procédural.",
     },
-    code: `// Quantise X and Y into bands, then XOR them
+    code: `// Quantise X and Z into bands, then XOR them
 int sx = int(@P.x * 4.0 + 10.0) % 2;
-int sy = int(@P.y * 4.0 + 10.0) % 2;
+int sz = int(@P.z * 4.0 + 10.0) % 2;
 
-if ((sx + sy) % 2 == 0) {
+if ((sx + sz) % 2 == 0) {
     @Cd = {0.95, 0.9, 0.8};
 } else {
     @Cd = {0.1, 0.08, 0.15};

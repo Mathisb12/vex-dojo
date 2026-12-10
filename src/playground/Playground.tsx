@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
-import Editor from '@monaco-editor/react'
-import { PointCloudViewer } from '../visualization/PointCloudViewer'
+import { VexEditor as Editor } from '../editor/VexEditor'
+import { PointCloudViewer } from '../visualization/lazy'
 import { runVex, makeDefaultPoints, type PointAttrs } from '../interpreter/evaluator'
 import { detectChannelParams, referencesTime } from '../interpreter/channels'
 import { CARET_OPTIONS, registerVexEditorFeatures } from '../components/vexMonacoLanguage'
