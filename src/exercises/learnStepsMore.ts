@@ -228,72 +228,144 @@ export const MORE_STEPS: Record<string, { en: LearnStep[]; fr: LearnStep[] }> = 
     ],
   },
 
-  // ─── length() / normalize() ───────────────────────────────────────────────
+  // ─── length() / distance() ────────────────────────────────────────────────
   'learn-vec-1': {
     en: [
       {
-        title: 'length(): how long a vector is',
-        lead: 'The distance from the origin to its tip: the square root of x² + y² + z².',
+        title: 'length(@P): how far from the centre',
+        lead: 'Every point has a position, `@P`. `length(@P)` answers one question: how far is this point from the centre `{0, 0, 0}`? It returns one float, never negative.',
         rules: [
-          { code: 'length({3, 4, 0})', note: '5' },
-          { code: 'length(@P)', note: 'how far this point is from the origin' },
+          { code: 'length({3, 0, 0})', note: '3: three units along X' },
+          { code: 'length({0, -2, 0})', note: '2: below the centre is still 2 away' },
+          { code: 'length({0, 0, 0})', note: '0: the centre itself' },
         ],
       },
       {
-        title: 'normalize(): length 1, same direction',
-        lead: 'It keeps where the vector points and throws away how long it is.',
+        title: 'Diagonally: the straight line',
+        lead: 'Off the axes, the distance is the straight line, shorter than going across then up. Houdini does the maths for you.',
+        visual: 'distance',
         rules: [
-          { code: 'normalize({3, 4, 0})', note: '{0.6, 0.8, 0}' },
-          { code: 'length(normalize({10, 0, 0}))', note: '1, always' },
-          { code: 'normalize({0, 0, 0})', note: '{0, 0, 0}: no direction to keep' },
+          { code: 'length({3, 4, 0})', note: '5, not 7' },
+          { code: 'length({1, 1, 1})', note: '1.73' },
         ],
       },
       {
-        title: 'distance() between two points',
-        lead: '`distance(a, b)` is the same as `length(b - a)`.',
+        title: 'See it on the grid',
+        lead: 'Store the distance in a variable, then use it as a grey: black at the centre, brighter farther out. `d` is just a name you choose; the function is `length()`.',
+        code: 'float d = length(@P);\n@Cd = set(d, d, d);',
+      },
+      {
+        title: 'distance(): from any point',
+        lead: '`length(@P)` always measures from the centre. To measure from somewhere else, give `distance()` the two points.',
         rules: [
-          { code: 'distance({1, 1, 0}, {4, 5, 0})', note: '5' },
-          { code: 'length({4, 5, 0} - {1, 1, 0})', note: '5, the same thing' },
+          { code: 'distance({1, 0, 0}, {4, 0, 0})', note: '3' },
+          { code: 'distance(@P, {0.5, 0, 0.5})', note: 'how far this point is from {0.5, 0, 0.5}' },
+          { code: 'distance({0, 0, 0}, @P)', note: 'the same as length(@P)' },
         ],
       },
       {
-        title: 'Push outwards, evenly',
-        lead: 'normalize(@P) points away from the centre. Multiply it by a distance to move every point by that much.',
-        code: '// every point moves 0.2 away from the centre\n@P += normalize(@P) * 0.2;',
-        prod: '`length()` gives falloff: a shockwave fading with distance. `normalize()` gives direction: debris pushed outwards at an even speed.',
+        title: 'Turn it into an effect',
+        lead: '`fit()` turns the distance into a brightness: 1 on the spot, fading to 0 one unit away, and 0 beyond.',
+        code: 'float d = distance(@P, {0.5, 0, 0.5});\n@Cd = fit(d, 0, 1, 1, 0);',
+        prod: 'Every falloff starts like this: a shockwave fading from its source, a magnet grabbing only nearby points, a glow around a spot.',
       },
     ],
     fr: [
       {
-        title: "length() : la longueur d'un vector",
-        lead: "La distance de l'origine à sa pointe : la racine carrée de x² + y² + z².",
+        title: 'length(@P) : à quelle distance du centre',
+        lead: 'Chaque point a une position, `@P`. `length(@P)` répond à une seule question : à quelle distance du centre `{0, 0, 0}` est ce point ? Elle renvoie un float, jamais négatif.',
         rules: [
-          { code: 'length({3, 4, 0})', note: '5' },
-          { code: 'length(@P)', note: "la distance entre ce point et l'origine" },
+          { code: 'length({3, 0, 0})', note: '3 : trois unités sur X' },
+          { code: 'length({0, -2, 0})', note: '2 : sous le centre, on est quand même à 2' },
+          { code: 'length({0, 0, 0})', note: '0 : le centre lui-même' },
         ],
       },
       {
-        title: 'normalize() : longueur 1, même direction',
-        lead: 'Il garde où pointe le vector et jette sa longueur.',
+        title: 'En diagonale : la ligne droite',
+        lead: 'Hors des axes, la distance est la ligne droite, plus courte que d’aller sur le côté puis vers le haut. Houdini fait le calcul pour toi.',
+        visual: 'distance',
         rules: [
+          { code: 'length({3, 4, 0})', note: '5, pas 7' },
+          { code: 'length({1, 1, 1})', note: '1.73' },
+        ],
+      },
+      {
+        title: 'Le voir sur la grille',
+        lead: 'Range la distance dans une variable, puis sers-t’en comme gris : noir au centre, plus clair en s’éloignant. `d` n’est qu’un nom que tu choisis ; la fonction, c’est `length()`.',
+        code: 'float d = length(@P);\n@Cd = set(d, d, d);',
+      },
+      {
+        title: 'distance() : depuis n’importe quel point',
+        lead: '`length(@P)` mesure toujours depuis le centre. Pour mesurer depuis ailleurs, donne les deux points à `distance()`.',
+        rules: [
+          { code: 'distance({1, 0, 0}, {4, 0, 0})', note: '3' },
+          { code: 'distance(@P, {0.5, 0, 0.5})', note: 'la distance entre ce point et {0.5, 0, 0.5}' },
+          { code: 'distance({0, 0, 0}, @P)', note: 'la même chose que length(@P)' },
+        ],
+      },
+      {
+        title: 'En faire un effet',
+        lead: '`fit()` transforme la distance en luminosité : 1 sur la tache, un fondu jusqu’à 0 à une unité, et 0 au-delà.',
+        code: 'float d = distance(@P, {0.5, 0, 0.5});\n@Cd = fit(d, 0, 1, 1, 0);',
+        prod: 'Toute atténuation commence comme ça : une onde de choc qui faiblit loin de sa source, un aimant qui n’attrape que les points proches, une lueur autour d’un point.',
+      },
+    ],
+  },
+
+  // ─── normalize() ──────────────────────────────────────────────────────────
+  'learn-norm-1': {
+    en: [
+      {
+        title: 'normalize(): length 1, same direction',
+        lead: 'A vector says two things: which way it points, and how long it is. `normalize()` keeps the way and sets the length to exactly 1.',
+        rules: [
+          { code: 'normalize({0, 0, 9})', note: '{0, 0, 1}: still +Z, now 1 long' },
+          { code: 'normalize({3, 4, 0})', note: '{0.6, 0.8, 0}' },
+          { code: 'length(normalize({10, 0, 0}))', note: '1, always' },
+        ],
+      },
+      {
+        title: 'normalize(@P): the way out',
+        lead: '`@P` goes from the centre to the point, so `normalize(@P)` is the direction straight away from the centre, 1 unit long. The centre itself has no direction.',
+        rules: [
+          { code: 'normalize({0, 0, 0})', note: '{0, 0, 0}: no direction to keep' },
+        ],
+      },
+      {
+        title: 'Move every point by the same amount',
+        lead: 'Multiply that direction by a distance, and every point moves exactly that much.',
+        rules: [
+          { code: '@P += @P * 0.2;', ok: false, note: 'far points move more: it scales' },
+          { code: '@P += normalize(@P) * 0.2;', ok: true, note: 'every point moves 0.2' },
+        ],
+        prod: 'Debris pushed outwards at an even speed, a shell grown around a shape: a direction of length 1, times a distance.',
+      },
+    ],
+    fr: [
+      {
+        title: 'normalize() : longueur 1, même direction',
+        lead: 'Un vector dit deux choses : dans quelle direction il pointe, et quelle longueur il a. `normalize()` garde la direction et met la longueur à exactement 1.',
+        rules: [
+          { code: 'normalize({0, 0, 9})', note: '{0, 0, 1} : toujours vers +Z, maintenant long de 1' },
           { code: 'normalize({3, 4, 0})', note: '{0.6, 0.8, 0}' },
           { code: 'length(normalize({10, 0, 0}))', note: '1, toujours' },
+        ],
+      },
+      {
+        title: 'normalize(@P) : la direction vers l’extérieur',
+        lead: '`@P` va du centre jusqu’au point, donc `normalize(@P)` est la direction qui s’éloigne tout droit du centre, longue de 1. Le centre lui-même n’a pas de direction.',
+        rules: [
           { code: 'normalize({0, 0, 0})', note: '{0, 0, 0} : aucune direction à garder' },
         ],
       },
       {
-        title: 'distance() entre deux points',
-        lead: '`distance(a, b)` revient à `length(b - a)`.',
+        title: 'Déplacer chaque point d’autant',
+        lead: 'Multiplie cette direction par une distance, et chaque point bouge exactement d’autant.',
         rules: [
-          { code: 'distance({1, 1, 0}, {4, 5, 0})', note: '5' },
-          { code: 'length({4, 5, 0} - {1, 1, 0})', note: '5, la même chose' },
+          { code: '@P += @P * 0.2;', ok: false, note: 'les points lointains bougent plus : ça agrandit' },
+          { code: '@P += normalize(@P) * 0.2;', ok: true, note: 'chaque point bouge de 0.2' },
         ],
-      },
-      {
-        title: 'Pousser vers l’extérieur, régulièrement',
-        lead: "normalize(@P) pointe à l'opposé du centre. Multiplie-le par une distance pour déplacer chaque point d'autant.",
-        code: "// chaque point s'éloigne du centre de 0.2\n@P += normalize(@P) * 0.2;",
-        prod: "`length()` donne une atténuation : une onde de choc qui faiblit avec la distance. `normalize()` donne une direction : des débris projetés vers l'extérieur à vitesse égale.",
+        prod: 'Des débris projetés vers l’extérieur à vitesse égale, une coque qui grossit autour d’une forme : une direction de longueur 1, multipliée par une distance.',
       },
     ],
   },

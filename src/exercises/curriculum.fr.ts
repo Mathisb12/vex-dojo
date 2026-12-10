@@ -23,7 +23,8 @@ export const FR_LESSONS: Record<string, { title: string; description: string }> 
   arithmetic: { title: 'Arithmétique', description: 'Maths de base avec floats et vecteurs' },
   modulo: { title: 'Le modulo (%)', description: "Le reste d'une division, et pourquoi il se répète" },
   'fit-remap': { title: 'fit() — remapper des plages', description: 'Transformer une plage de valeurs en une autre' },
-  vectors: { title: 'length() & normalize()', description: 'Mesurer et transformer la magnitude des vecteurs' },
+  vectors: { title: 'length() & distance()', description: 'Mesurer à quelle distance est un point' },
+  normalize: { title: 'normalize()', description: 'Garder la direction, oublier la longueur' },
   'clamp-lerp': { title: 'clamp() & lerp()', description: 'Contraindre une plage, puis interpoler dedans' },
   'dot-cross': { title: 'dot() & cross()', description: 'Mesurer un alignement et trouver des directions perpendiculaires' },
   conditionals: { title: 'Si / Sinon', description: 'Brancher la logique selon des conditions' },
@@ -162,14 +163,25 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
     ],
   },
   'learn-vec-1': {
-    inProduction: '`length()` te donne une atténuation depuis une source : une onde de choc qui s\'estompe avec la distance, un aimant qui n\'attrape que les points proches. `normalize()` garde la direction et jette la distance — exactement ce qu\'il faut pour pousser des points vers l\'extérieur à vitesse constante.',
-    title: 'length() et normalize()',
-    body: "`length(v)` retourne la **magnitude** d'un vecteur — la distance entre l'origine et la pointe.\n\nFormule : `sqrt(x² + y² + z²)`\n\n`normalize(v)` retourne un vecteur de **même direction** mais de longueur exactement 1. Un vecteur de longueur 1 s'appelle un **vecteur unitaire**, essentiel pour les directions, normales et produits scalaires.\n\nIl existe aussi `distance(a, b)` — un raccourci pour `length(a - b)`, la distance entre deux points plutôt que depuis l'origine.",
+    inProduction: "La distance est la base de toute atténuation : une onde de choc qui faiblit loin de sa source, un aimant qui n’attrape que les points proches, une lueur autour d’un point.",
+    title: 'Mesurer une distance',
+    body: "`length(@P)` donne la distance entre le point et le centre `{0, 0, 0}` : un seul float, jamais négatif. En diagonale, c’est la ligne droite : `length({3, 4, 0})` vaut 5, pas 7.\n\n`distance(a, b)` mesure depuis le point de ton choix : `distance(@P, {0.5, 0, 0.5})`.\n\nRange-la dans une variable, puis transforme-la en couleur ou en hauteur avec `fit()`.",
     keyPoints: [
-      'length(v) = magnitude = sqrt(x²+y²+z²)',
-      'normalize(v) = vecteur unitaire (longueur = 1)',
-      "length(@P) = distance depuis l'origine",
-      'distance(a, b) = length(a - b)',
+      'length(@P) = la distance au centre',
+      'distance(a, b) = la distance entre deux points',
+      'Les deux donnent un float, jamais négatif',
+      'd n’est qu’un nom de variable : les fonctions sont length() et distance()',
+    ],
+  },
+  'learn-norm-1': {
+    inProduction: "Des débris projetés vers l’extérieur à vitesse égale, une coque qui grossit autour d’une forme, un point poussé le long de sa normale : à chaque fois, une direction de longueur 1 multipliée par une distance.",
+    title: 'normalize() : la direction seule',
+    body: "Un vector dit dans quelle direction il pointe et quelle longueur il a. `normalize(v)` garde la direction et met la longueur à exactement 1.\n\n`normalize(@P)` est la direction qui s’éloigne tout droit du centre. Multiplie-la par une distance et chaque point bouge exactement d’autant : `@P += normalize(@P) * 0.2;`.\n\n`normalize({0, 0, 0})` renvoie `{0, 0, 0}` : il n’y a aucune direction à garder.",
+    keyPoints: [
+      'normalize(v) = même direction, longueur 1',
+      'normalize(@P) = tout droit à l’opposé du centre',
+      'direction * distance = un déplacement d’exactement cette distance',
+      'normalize({0, 0, 0}) = {0, 0, 0}',
     ],
   },
   'learn-clamp-lerp-1': {
@@ -791,38 +803,63 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     checks: ['Les points à gauche (X < -0.6) et à droite (X > 0.6) ont des couleurs différentes'],
     explanation: 'Même recette que le dégradé de hauteur, juste piloté par `@P.x` au lieu de `@P.y` — `fit()` fonctionne pareil quel que soit l\'axe que tu lui donnes.',
   },
-  // ── vectors (length/normalize) ──
+  // ── vectors (length/distance) ──
+  'vec-9': {
+    title: 'Que retourne `length({0, -2, 0})` ?',
+    explanation: '`{0, -2, 0}` est 2 unités sous le centre. Une distance dit à quelle distance, jamais dans quelle direction : ça fait **2**.',
+    choices: ['2', '-2', '0', '4'],
+    choiceExplanations: { 1: 'Une distance n’est jamais négative : sous le centre, on est quand même à 2.' },
+  },
   'vec-1': {
     title: 'Que retourne `length({0, 3, 4})` ?',
-    explanation: 'length = √(0² + 3² + 4²) = √(0 + 9 + 16) = √25 = **5**.',
+    explanation: '3 sur un axe et 4 sur un autre : la ligne droite jusqu’au centre mesure **5**. Houdini calcule √(3² + 4²) = √25 pour toi.',
     choices: ['5.0', '7.0', '3.5', '25.0'],
+    choiceExplanations: { 1: '7, c’est faire 3 puis 4 le long des bords. La ligne droite est plus courte.', 3: '25, c’est avant la racine carrée : √25 = 5.' },
   },
+  'vec-3': {
+    title: 'Du gris selon la distance',
+    codeLines: [
+      '// À quelle distance du centre est ce point ?',
+      'float d = ___(@P);',
+      '// d comme niveau de gris : noir au centre, plus clair en s’éloignant',
+      '@Cd = set(___, d, d);',
+    ],
+    hints: ['La fonction qui mesure depuis le centre', 'La variable qu’on vient de calculer'],
+    explanation: '`length(@P)` donne la distance au centre. La même valeur sur les trois canaux donne un gris : noir au centre, plus clair en s’éloignant, en anneaux.',
+  },
+  'vec-8': {
+    title: 'Quelle ligne mesure la distance entre chaque point et `{0, 1, 0}` ?',
+    explanation: '`distance()` prend les deux points et renvoie leur écart. `length(@P)` mesure toujours depuis le centre `{0, 0, 0}`.',
+    choices: ['distance(@P, {0, 1, 0})', 'length(@P)', 'length({0, 1, 0})', 'distance(@P)'],
+    choiceExplanations: {
+      1: 'Ça mesure depuis le centre {0, 0, 0}, pas depuis {0, 1, 0}.',
+      2: 'C’est la longueur de {0, 1, 0} lui-même : 1, pour tous les points.',
+      3: 'distance() a besoin de deux points : d’où, et jusqu’où.',
+    },
+  },
+  'vec-6': {
+    title: 'Une tache de lumière',
+    codeLines: [
+      '// À quelle distance de {0.5, 0, 0.5} est chaque point ?',
+      'float d = ___(@P, {0.5, 0, 0.5});',
+      '// 1 sur ce point, 0 à partir d’une unité de distance',
+      '@Cd = fit(d, 0, 1, 1, 0);',
+    ],
+    hints: ['La fonction qui prend deux points'],
+    explanation: '`distance(@P, {0.5, 0, 0.5})` vaut 0 sur ce point et grandit autour. `fit(d, 0, 1, 1, 0)` en fait une luminosité : blanc sur la tache, noir à partir d’une unité.',
+  },
+  'vec-10': {
+    title: 'Éclaire une tache',
+    prompt: 'Éclaire la grille autour du point `{-0.5, 0, 0.5}` :\n\n- **Blanc** sur ce point\n- **Un fondu** en ligne droite jusqu’au noir à une unité de distance\n- **Noir** partout plus loin',
+    explanation: '`distance()` mesure depuis la tache, et `fit(d, 0, 1, 1, 0)` change 0–1 en 1–0 et s’arrête aux bords : tout ce qui est à plus d’une unité reste noir. `length(@P - {-0.5, 0, 0.5})` mesure la même distance.',
+    checks: ['Le point {-0.5, 0, 0.5} est blanc', 'Le fondu va en ligne droite, du blanc au noir à une distance de 1', 'Les points à plus de 1 restent noirs'],
+  },
+  // ── normalize ──
   'vec-2': {
     title: 'Que retourne `normalize({0, 0, 9})` ?',
     explanation: '`normalize` conserve la direction mais force la longueur à 1. `{0, 0, 9}` pointe en +Z, donc normalisé → `{0, 0, 1}`.',
     choices: ['{0, 0, 1}', '{0, 0, 9}', '{0, 0, 0.5}', '9.0'],
-  },
-  'vec-5': {
-    title: 'Que retourne `length({1, 1, 1})` (arrondi à 2 décimales) ?',
-    explanation: '√(1² + 1² + 1²) = √3 ≈ **1.73**. Tout ne donne pas un nombre rond avec length() !',
-    choices: ['1.73', '3.0', '1.0', '1.5'],
-  },
-  'vec-8': {
-    title: 'Quelle fonction est un raccourci pour `length(a - b)` ?',
-    explanation: '`distance(a, b)` existe purement pour la lisibilité — elle calcule exactement `length(a - b)`, la distance entre deux points arbitraires plutôt que depuis l\'origine.',
-    choices: ['distance(a, b)', 'normalize(a, b)', 'dot(a, b)', 'length(a, b)'],
-    choiceExplanations: { 1: 'normalize() ne prend qu\'un seul vecteur — elle ne compare pas deux points.', 3: 'length() ne prend qu\'un seul vecteur.' },
-  },
-  'vec-6': {
-    title: 'Distance entre deux points',
-    codeLines: [
-      '// Calcule la distance entre le point a et le point b',
-      'vector a = {0, 0, 0};',
-      'vector b = {3, 4, 0};',
-      'float d = ___(a, b);',
-    ],
-    hints: ['Raccourci pour length(a - b)'],
-    explanation: '`distance(a, b)` donne 5 ici — c\'est le classique triangle 3-4-5, comme `length(b - a)` l\'aurait donné aussi.',
+    choiceExplanations: { 3: 'Ça, c’est sa longueur. normalize() renvoie un vector.' },
   },
   'vec-7': {
     title: 'Pourquoi `normalize({0, 0, 0})` retourne `{0, 0, 0}` au lieu de planter ?',
@@ -834,16 +871,24 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
       'Ça retourne une direction aléatoire',
     ],
   },
-  'vec-3': {
-    title: "Calcule la distance depuis l'origine",
+  'norm-2': {
+    title: 'Quelle ligne éloigne chaque point du centre d’exactement 0.3 ?',
+    explanation: '`normalize(@P)` est la direction qui s’éloigne du centre, longue de 1. Multipliée par 0.3, c’est un pas d’exactement 0.3 dans cette direction, le même pour tous les points.',
+    choices: ['@P += normalize(@P) * 0.3;', '@P += @P * 0.3;', '@P = normalize(@P) * 0.3;', '@P *= 0.3;'],
+    choiceExplanations: {
+      1: 'Les points loin du centre bougent plus que ceux qui en sont proches : ça agrandit la forme.',
+      2: 'Ça place tous les points à 0.3 du centre : ils finissent tous sur un petit cercle.',
+      3: 'Ça réduit la forme à 30 %.',
+    },
+  },
+  'norm-3': {
+    title: 'Agrandir la grille régulièrement',
     codeLines: [
-      "// Longueur du vecteur position = distance depuis l'origine",
-      'float dist = ___(@P);',
-      '// dist sert de niveau de gris : plus loin, plus clair',
-      '@Cd = set(___, dist, dist);',
+      '// Éloigne chaque point du centre de 0.3',
+      '@P += ___(@P) * 0.3;',
     ],
-    hints: ['Fonction intégrée qui retourne la magnitude', 'La variable qu\'on vient de calculer'],
-    explanation: '`length(@P)` donne la distance depuis l\'origine. La même valeur sur les trois canaux donne un gris : sombre près du centre, clair loin de lui.',
+    hints: ['La fonction qui garde la direction et met la longueur à 1'],
+    explanation: 'Chaque point fait un pas de 0.3 vers l’extérieur : la grille grandit de la même marge tout autour. Le point pile au centre n’a pas de direction et ne bouge pas.',
   },
   // ── clamp-lerp ──
   'cl-1': {
@@ -1488,6 +1533,7 @@ export const FR_CODE_COMMENTS: Record<string, string> = {
   '// Change ONE token on the line below so they line up.': '// Change UN SEUL mot sur la ligne du dessous pour les relier.',
   '// Writing chf() with a name of your own makes the slider.': '// Écrire chf() avec un nom à toi fait apparaître le slider.',
   '// @P.y is the height of each point.': '// @P.y est la hauteur de chaque point.',
+  '// The spot is at {-0.5, 0, 0.5}.': '// La tache est en {-0.5, 0, 0.5}.',
   '// Make a slider and add it to Y.': '// Crée un slider et ajoute-le à Y.',
   '// t is 0 at the bottom, 1 at the top.': '// t vaut 0 en bas, 1 en haut.',
   '// "brightness" is a live slider — drag it on the right!': '// "brightness" est un slider en direct : fais-le glisser, à droite !',

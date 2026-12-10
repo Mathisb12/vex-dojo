@@ -2,11 +2,13 @@ import type { LearnCard } from '../exercises/types'
 import { useLang } from '../i18n/LanguageContext'
 import { WrangleParamDiagram } from './WrangleParamDiagram'
 import { RampDiagram } from './RampDiagram'
+import { DistanceDiagram } from './DistanceDiagram'
 import { AutoCode, CapsTitle, Eyebrow, PrimaryButton, Rich, RichBody, VexBlock, VexLine } from './LessonText'
 
 const VISUAL_COMPONENTS: Partial<Record<NonNullable<LearnCard['visual']>, () => JSX.Element>> = {
   'wrangle-params': WrangleParamDiagram,
   ramp: RampDiagram,
+  distance: DistanceDiagram,
 }
 
 interface Props {

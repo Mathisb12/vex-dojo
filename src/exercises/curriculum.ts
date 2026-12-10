@@ -1303,42 +1303,161 @@ export const CURRICULUM: Module[] = [
         ],
       },
 
-      // ── Lesson 3: length() & normalize() ─────────────────────────────────────
+      // ── Lesson 3: length() & distance() ──────────────────────────────────────
       {
         id: 'vectors',
-        title: 'length() & normalize()',
-        icon: '↗️',
-        description: 'Measure and reshape vector magnitude',
+        title: 'length() & distance()',
+        icon: '📏',
+        description: 'Measure how far a point is',
         learnCards: [
           {
             kind: 'learn',
             id: 'learn-vec-1',
-            title: 'length() and normalize()',
-            inProduction: '`length()` gives you falloff from a source: a shockwave that fades with distance, a magnet that only grabs nearby points. `normalize()` keeps the direction and throws the distance away — exactly what you want to push points outwards at an even speed.',
-            body: '`length(v)` returns the **magnitude** of a vector — the distance from the origin to the tip.\n\nFormula: `sqrt(x² + y² + z²)`\n\n`normalize(v)` returns a vector with the **same direction** but length exactly 1. A vector with length 1 is called a **unit vector** and is essential for directions, normals, and dot products.\n\nThere\'s also `distance(a, b)` — shorthand for `length(a - b)`, the distance between two points instead of from the origin.',
-            codeExample: 'vector v = {3, 4, 0};\nfloat  l = length(v);      // 5.0\nvector n = normalize(v);   // {0.6, 0.8, 0.0}\n\n// Distance from origin to current point\nfloat dist = length(@P);\n\n// Distance between two arbitrary points\nfloat d2 = distance({0,0,0}, {3,4,0}); // 5.0, same as length() of the difference',
+            title: 'Measuring a distance',
+            inProduction: 'Distance is the base of every falloff: a shockwave that fades away from its source, a magnet that only grabs nearby points, a glow around a spot.',
+            body: '`length(@P)` returns how far the point is from the centre `{0, 0, 0}`: one float, never negative. Off-axis it is the straight line, so `length({3, 4, 0})` is 5, not 7.\n\n`distance(a, b)` measures from any point you choose: `distance(@P, {0.5, 0, 0.5})`.\n\nStore it in a variable and turn it into a colour or a height with `fit()`.',
+            codeExample: 'float d = distance(@P, {0.5, 0, 0.5});\n@Cd = fit(d, 0, 1, 1, 0);',
             keyPoints: [
-              'length(v) = magnitude = sqrt(x²+y²+z²)',
-              'normalize(v) = unit vector (length = 1)',
-              'length(@P) = distance from the origin',
-              'distance(a, b) = length(a - b)',
+              'length(@P) = how far from the centre',
+              'distance(a, b) = how far apart two points are',
+              'Both return one float, never negative',
+              'd is just a variable name: the functions are length() and distance()',
             ],
           },
         ],
         exercises: [
           {
             kind: 'mcq',
-            id: 'vec-1',
-            title: 'What does `length({0, 3, 4})` return?',
-            explanation: 'length = √(0² + 3² + 4²) = √(0 + 9 + 16) = √25 = **5**.',
+            id: 'vec-9',
+            title: 'What does `length({0, -2, 0})` return?',
+            explanation: '`{0, -2, 0}` is 2 units below the centre. A distance says how far, never which way, so it is **2**.',
             choices: [
-              { text: '5.0', correct: true },
-              { text: '7.0', correct: false },
-              { text: '3.5', correct: false },
-              { text: '25.0', correct: false },
+              { text: '2', correct: true },
+              { text: '-2', correct: false, explanation: 'A distance is never negative: below the centre is still 2 away.' },
+              { text: '0', correct: false },
+              { text: '4', correct: false },
             ],
             xp: 10,
           },
+          {
+            kind: 'mcq',
+            id: 'vec-1',
+            title: 'What does `length({0, 3, 4})` return?',
+            explanation: '3 along one axis and 4 along another: the straight line back to the centre is **5** long. Houdini computes √(3² + 4²) = √25 for you.',
+            choices: [
+              { text: '5.0', correct: true },
+              { text: '7.0', correct: false, explanation: '7 is going 3 then 4 along the edges. The straight line is shorter.' },
+              { text: '3.5', correct: false },
+              { text: '25.0', correct: false, explanation: '25 is before the square root: √25 = 5.' },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'vec-3',
+            title: 'Grey by distance',
+            codeLines: [
+              '// How far is this point from the centre?',
+              'float d = ___(@P);',
+              '// d as a grey level: black at the centre, brighter farther out',
+              '@Cd = set(___, d, d);',
+            ],
+            answers: ['length', 'd'],
+            hints: ['The function that measures from the centre', 'The variable we just computed'],
+            explanation: '`length(@P)` gives the distance from the centre. The same value on all three channels is a grey: black at the centre, brighter farther out, in rings.',
+            xp: 15,
+            pointShape: 'grid',
+            pointCount: 900,
+          },
+          {
+            kind: 'mcq',
+            id: 'vec-8',
+            title: 'Which line measures how far each point is from `{0, 1, 0}`?',
+            explanation: '`distance()` takes the two points and returns how far apart they are. `length(@P)` always measures from the centre `{0, 0, 0}`.',
+            choices: [
+              { text: 'distance(@P, {0, 1, 0})', correct: true },
+              { text: 'length(@P)', correct: false, explanation: 'That measures from the centre {0, 0, 0}, not from {0, 1, 0}.' },
+              { text: 'length({0, 1, 0})', correct: false, explanation: 'That is the length of {0, 1, 0} itself: 1, for every point.' },
+              { text: 'distance(@P)', correct: false, explanation: 'distance() needs two points: from where, to where.' },
+            ],
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'vec-6',
+            title: 'A spot of light',
+            codeLines: [
+              '// How far is each point from {0.5, 0, 0.5}?',
+              'float d = ___(@P, {0.5, 0, 0.5});',
+              '// 1 on that point, 0 from one unit away',
+              '@Cd = fit(d, 0, 1, 1, 0);',
+            ],
+            answers: ['distance'],
+            hints: ['The function that takes two points'],
+            explanation: '`distance(@P, {0.5, 0, 0.5})` is 0 on that point and grows around it. `fit(d, 0, 1, 1, 0)` turns it into a brightness: white on the spot, black from one unit away.',
+            xp: 15,
+            pointShape: 'grid',
+            pointCount: 900,
+          },
+          {
+            kind: 'code',
+            id: 'vec-10',
+            title: 'Light a spot',
+            prompt: 'Light the grid around the point `{-0.5, 0, 0.5}`:\n\n- **White** on that point\n- **Fading** in a straight line to black one unit away\n- **Black** everywhere farther than that',
+            starterCode: '// The spot is at {-0.5, 0, 0.5}.\n',
+            solutionCode: 'float d = distance(@P, {-0.5, 0, 0.5});\n@Cd = fit(d, 0, 1, 1, 0);\n',
+            explanation: '`distance()` measures from the spot, and `fit(d, 0, 1, 1, 0)` turns 0–1 into 1–0 and stops at the edges, so everything past one unit stays black. `length(@P - {-0.5, 0, 0.5})` measures the same distance.',
+            checks: [
+              {
+                description: 'The point {-0.5, 0, 0.5} is white',
+                test: (pts) => {
+                  const dd = (p: { P: { x: number; y: number; z: number } }) => Math.hypot(p.P.x + 0.5, p.P.y, p.P.z - 0.5)
+                  const c = pts.reduce((a, p) => (dd(p) < dd(a) ? p : a), pts[0])
+                  return c.Cd.x > 0.9 && c.Cd.y > 0.9 && c.Cd.z > 0.9
+                },
+              },
+              {
+                description: 'It fades in a straight line, from white to black at a distance of 1',
+                test: (pts) => pts.every(p => {
+                  const e = Math.max(0, 1 - Math.hypot(p.P.x + 0.5, p.P.y, p.P.z - 0.5))
+                  return Math.abs(p.Cd.x - e) < 0.02 && Math.abs(p.Cd.y - e) < 0.02 && Math.abs(p.Cd.z - e) < 0.02
+                }),
+              },
+              {
+                description: 'Points farther than 1 stay black',
+                test: (pts) => pts.filter(p => Math.hypot(p.P.x + 0.5, p.P.y, p.P.z - 0.5) > 1.02).every(p => Math.abs(p.Cd.x) + Math.abs(p.Cd.y) + Math.abs(p.Cd.z) < 0.03),
+              },
+            ],
+            xp: 25,
+            pointShape: 'grid',
+            pointCount: 900,
+          },
+        ],
+      },
+
+      // ── Lesson 4: normalize() ─────────────────────────────────────────────────
+      {
+        id: 'normalize',
+        title: 'normalize()',
+        icon: '↗️',
+        description: 'Keep the direction, drop the length',
+        learnCards: [
+          {
+            kind: 'learn',
+            id: 'learn-norm-1',
+            title: 'normalize(): direction only',
+            inProduction: 'Debris pushed outwards at an even speed, a shell grown around a shape, a point nudged along its normal: each is a direction of length 1 times a distance.',
+            body: 'A vector says which way it points and how long it is. `normalize(v)` keeps the way and sets the length to exactly 1.\n\n`normalize(@P)` is the direction straight away from the centre. Multiply it by a distance and every point moves exactly that much: `@P += normalize(@P) * 0.2;`.\n\n`normalize({0, 0, 0})` returns `{0, 0, 0}`: there is no direction to keep.',
+            codeExample: '// every point moves 0.2 away from the centre\n@P += normalize(@P) * 0.2;',
+            keyPoints: [
+              'normalize(v) = same direction, length 1',
+              'normalize(@P) = straight away from the centre',
+              'direction * distance = a move of exactly that distance',
+              'normalize({0, 0, 0}) = {0, 0, 0}',
+            ],
+          },
+        ],
+        exercises: [
           {
             kind: 'mcq',
             id: 'vec-2',
@@ -1348,50 +1467,9 @@ export const CURRICULUM: Module[] = [
               { text: '{0, 0, 1}', correct: true },
               { text: '{0, 0, 9}', correct: false },
               { text: '{0, 0, 0.5}', correct: false },
-              { text: '9.0', correct: false },
+              { text: '9.0', correct: false, explanation: 'That is its length. normalize() returns a vector.' },
             ],
             xp: 10,
-          },
-          {
-            kind: 'mcq',
-            id: 'vec-5',
-            title: 'What does `length({1, 1, 1})` return (rounded to 2 decimals)?',
-            explanation: '√(1² + 1² + 1²) = √3 ≈ **1.73**. Not every length() comes out as a clean whole number!',
-            choices: [
-              { text: '1.73', correct: true },
-              { text: '3.0', correct: false },
-              { text: '1.0', correct: false },
-              { text: '1.5', correct: false },
-            ],
-            xp: 10,
-          },
-          {
-            kind: 'mcq',
-            id: 'vec-8',
-            title: 'Which function is shorthand for `length(a - b)`?',
-            explanation: '`distance(a, b)` exists purely for readability — it computes exactly `length(a - b)`, the distance between two arbitrary points instead of from the origin.',
-            choices: [
-              { text: 'distance(a, b)', correct: true },
-              { text: 'normalize(a, b)', correct: false, explanation: 'normalize() only takes one vector — it doesn\'t compare two points.' },
-              { text: 'dot(a, b)', correct: false },
-              { text: 'length(a, b)', correct: false, explanation: 'length() only takes one vector.' },
-            ],
-            xp: 10,
-          },
-          {
-            kind: 'fill',
-            id: 'vec-6',
-            title: 'Distance between two points',
-            codeLines: [
-              '// Compute the distance between point a and point b',
-              'vector a = {0, 0, 0};',
-              'vector b = {3, 4, 0};',
-              'float d = ___(a, b);',
-            ],
-            answers: ['distance'],
-            hints: ['Shorthand for length(a - b)'],
-            explanation: '`distance(a, b)` gives 5 here — it\'s the classic 3-4-5 right triangle, just like `length(b - a)` would.',
-            xp: 15,
           },
           {
             kind: 'mcq',
@@ -1407,26 +1485,37 @@ export const CURRICULUM: Module[] = [
             xp: 10,
           },
           {
-            kind: 'fill',
-            id: 'vec-3',
-            title: 'Distance from origin',
-            codeLines: [
-              '// Compute distance from origin to current point',
-              'float dist = ___(@P);',
-              '// Use dist as a grey level: the farther, the brighter',
-              '@Cd = set(___, dist, dist);',
+            kind: 'mcq',
+            id: 'norm-2',
+            title: 'Which line moves every point exactly 0.3 away from the centre?',
+            explanation: '`normalize(@P)` is the direction away from the centre, 1 unit long. Times 0.3, it is a step of exactly 0.3 in that direction, the same for every point.',
+            choices: [
+              { text: '@P += normalize(@P) * 0.3;', correct: true },
+              { text: '@P += @P * 0.3;', correct: false, explanation: 'Points far from the centre move more than points near it: that scales the shape.' },
+              { text: '@P = normalize(@P) * 0.3;', correct: false, explanation: 'That puts every point at 0.3 from the centre: they all land on one small circle.' },
+              { text: '@P *= 0.3;', correct: false, explanation: 'That shrinks the shape to 30%.' },
             ],
-            answers: ['length', 'dist'],
-            hints: ['Built-in that returns the magnitude', 'The variable we just computed'],
-            explanation: '`length(@P)` gives the distance from the origin. The same value on all three channels is a grey: dark near the centre, bright far from it.',
-            xp: 20,
-            pointShape: 'random',
-            pointCount: 150,
+            xp: 10,
+          },
+          {
+            kind: 'fill',
+            id: 'norm-3',
+            title: 'Grow the grid evenly',
+            codeLines: [
+              '// Push every point 0.3 away from the centre',
+              '@P += ___(@P) * 0.3;',
+            ],
+            answers: ['normalize'],
+            hints: ['The function that keeps the direction and sets the length to 1'],
+            explanation: 'Every point steps 0.3 outwards, so the grid grows by the same margin all around. The point at the very centre has no direction and stays put.',
+            xp: 15,
+            pointShape: 'grid',
+            pointCount: 900,
           },
         ],
       },
 
-      // ── Lesson 4: clamp() & lerp() ────────────────────────────────────────────
+      // ── Lesson 5: clamp() & lerp() ────────────────────────────────────────────
       {
         id: 'clamp-lerp',
         title: 'clamp() & lerp()',
