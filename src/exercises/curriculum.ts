@@ -115,7 +115,7 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'mcq',
             id: 'intro-6',
-            title: 'You write `f@mask = 1;` while Run Over is set to Primitives. What happens?',
+            title: 'You write `@mask = 1;` while Run Over is set to Primitives. What happens?',
             explanation: 'Run Over doesn\'t just change which loop runs — it changes WHERE new data gets stored. The new attribute is created on whatever component type the wrangle is currently looping over: primitives here. The exact same line of code in Points mode would create a point attribute instead.',
             choices: [
               { text: '"mask" is now a primitive attribute', correct: true },
@@ -431,7 +431,7 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'mcq',
             id: 'vec-set-1',
-            title: 'A wrangle computes `float n = rand(@ptnum);`. Which line runs without an error?',
+            title: 'A wrangle computes `float n = @P.y * 2;`. Which line runs without an error?',
             explanation: 'Only `set()` accepts a variable. `{}` is a constant literal that Houdini resolves at compile time, so `{n, 0, 0}` and `{@P.y, 0, 0}` are both syntax errors, not warnings. Checked against Houdini 22.',
             choices: [
               { text: '@Cd = set(n, 0, 0);', correct: true },
@@ -447,7 +447,7 @@ export const CURRICULUM: Module[] = [
             title: 'Colour the sphere by the height of its points',
             codeLines: [
               '// height is a variable, so braces will not compile here.',
-              'float height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
+              'float height = @P.y * 0.5 + 0.5; // 0 at the bottom, 1 at the top',
               '@Cd = ___(___, 0.0, 1.0 - height);',
             ],
             answers: ['set', 'height'],
@@ -634,14 +634,15 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'fill',
             id: 'attr-6',
-            title: 'Write a single channel',
+            title: 'A vector attribute',
             codeLines: [
-              '// Set the red channel to 1, leave green and blue untouched',
-              '@Cd.___ = ___;',
+              '// Keep a colour in a NEW attribute called "tint".',
+              '// It holds three values, so it needs the vector prefix.',
+              '___@tint = {1, 0.5, 0};',
             ],
-            answers: [['x', 'r'], '1'],
-            hints: ['Which component is red?', 'Full red value'],
-            explanation: '`@Cd.x = 1;` writes only the red channel via dot notation — no need to rewrite the whole vector with `{}`.',
+            answers: ['v'],
+            hints: ['The prefix for a vector attribute'],
+            explanation: '`v@tint` creates a vector attribute on every point. Without the `v`, `@tint` is a float: Houdini keeps only the first value, 1, and warns "Implicit cast from vector to float".',
             xp: 15,
           },
           {
@@ -668,8 +669,8 @@ export const CURRICULUM: Module[] = [
             id: 'attr-8',
             title: 'Make it survive the wrangle',
             prompt: 'This code should colour the sphere from bottom to top. Run it: it comes out **black**.\n\nLine 3 stores the value in `float height`. Line 5 reads `@height` for the colour. Those are not the same thing.\n\nFix line 3.',
-            starterCode: '// The sphere is BLACK — the height value never reaches @height.\n// float height (local) and @height (attribute) are NOT the same.\n// Change ONE token on the line below so they line up.\nfloat height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(@height, @height, @height);\n',
-            solutionCode: 'f@height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(@height, @height, @height);\n',
+            starterCode: '// The sphere is BLACK — the height value never reaches @height.\n// float height (local) and @height (attribute) are NOT the same.\n// Change ONE token on the line below so they line up.\nfloat height = @P.y * 0.5 + 0.5;\n\n@Cd = set(@height, @height, @height);\n',
+            solutionCode: 'f@height = @P.y * 0.5 + 0.5;\n\n@Cd = set(@height, @height, @height);\n',
             checks: [
               {
                 description: 'A "height" attribute exists on the geometry (f@height, not float height)',
@@ -798,8 +799,8 @@ export const CURRICULUM: Module[] = [
             id: 'params-s3',
             title: 'A slider that controls a gradient',
             prompt: 'Multiply `t` by a slider (name it as you like). At 0 the sphere is black, at 1 the top is fully red.',
-            starterCode: '// t is 0 at the bottom, 1 at the top.\nfloat t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n\n@Cd = set(t * ___, 0, 0);\n',
-            solutionCode: 'float t = fit(@P.y, -1.0, 1.0, 0.0, 1.0);\n@Cd = set(t * chf("strength"), 0, 0);\n',
+            starterCode: '// t is 0 at the bottom, 1 at the top.\nfloat t = @P.y * 0.5 + 0.5;\n\n@Cd = set(t * ___, 0, 0);\n',
+            solutionCode: 'float t = @P.y * 0.5 + 0.5;\n@Cd = set(t * chf("strength"), 0, 0);\n',
             checks: [
               {
                 description: 'The code calls chf()',
@@ -925,7 +926,7 @@ export const CURRICULUM: Module[] = [
         id: 'arithmetic',
         title: 'Arithmetic',
         icon: '➕',
-        description: 'Basic math with floats and vectors',
+        description: 'Do maths on whole vectors',
         learnCards: [
           {
             kind: 'learn',
@@ -986,16 +987,16 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'fill',
             id: 'arith-7',
-            title: 'Shift every point sideways — use the `+=` shorthand operator',
+            title: 'Stretch along X only',
             codeLines: [
-              '// Shift every point 0.5 units to the right (X)',
-              '@P.x ___ 0.5;',
+              '// One multiply: X doubles, Y and Z stay as they are',
+              '@P *= {___, ___, ___};',
             ],
-            answers: ['+='],
-            hints: ['Add-and-assign operator'],
-            explanation: '`@P.x += 0.5;` is shorthand for `@P.x = @P.x + 0.5;` — same shorthand pattern as `*=`, just with `+`.',
+            answers: ['2', '1', '1'],
+            hints: ['How much X is multiplied by', 'Times 1 changes nothing', 'Times 1 changes nothing'],
+            explanation: 'Between two vectors, x goes with x: `{2, 1, 1}` doubles X and leaves Y and Z alone, since times 1 changes nothing.',
             pointShape: 'sphere',
-            pointCount: 150,
+            pointCount: 300,
             xp: 15,
           },
           {
@@ -1247,9 +1248,9 @@ export const CURRICULUM: Module[] = [
             id: 'fit-3',
             title: 'Remap a value that\'s already 0–1',
             codeLines: [
-              '// noise() is already 0-1. Remap it to 0.2-0.9 so the',
-              '// darkest points are never fully black, nor fully white.',
-              'float n = noise(@P * 2.0);',
+              '// n is already 0-1: 0 at the bottom, 1 at the top. Remap it',
+              '// to 0.2-0.9 so no point is fully black, nor fully white.',
+              'float n = @P.y * 0.5 + 0.5;',
               'float c = ___(n, 0.2, 0.9);',
               '@Cd = set(c, c, c);',
             ],
@@ -1277,9 +1278,9 @@ export const CURRICULUM: Module[] = [
             kind: 'code',
             id: 'fit-5',
             title: 'Side-to-side gradient',
-            prompt: 'Color the points based on their X position this time, not Y.\n\nThe sphere\'s X values range from about -1 to +1. Blend from blue (left, X=-1) to yellow (right, X=+1).',
-            starterCode: '// Remap @P.x from (-1..1) to (0..1), then lerp between two colors\n',
-            solutionCode: 'float t = fit(@P.x, -1.0, 1.0, 0.0, 1.0);\n@Cd = lerp({0.1, 0.3, 0.9}, {0.95, 0.85, 0.1}, t);\n',
+            prompt: 'Color the points based on their X position this time, not Y.\n\nThe sphere\'s X values range from about -1 to +1. Blend from blue (left, X=-1) to yellow (right, X=+1). Yellow is red plus green, so `set()` can build it from your 0–1 value.',
+            starterCode: '// Remap @P.x from (-1..1) to (0..1), then build the colour with set()\n',
+            solutionCode: 'float t = fit(@P.x, -1.0, 1.0, 0.0, 1.0);\n@Cd = set(t, t, 1 - t);\n',
             checks: [
               {
                 description: 'Left points (X < -0.6) and right points (X > 0.6) have different colors',
@@ -1297,7 +1298,7 @@ export const CURRICULUM: Module[] = [
             ],
             pointShape: 'sphere',
             pointCount: 200,
-            explanation: 'Same recipe as the height gradient, just driven by `@P.x` instead of `@P.y` — `fit()` works identically regardless of which axis you feed it.',
+            explanation: 'Same recipe as the height gradient, just driven by `@P.x` instead of `@P.y`: `fit()` works the same on any axis. `set(t, t, 1 - t)` is blue on the left and red plus green, yellow, on the right.',
             xp: 25,
           },
         ],
@@ -2002,14 +2003,15 @@ export const CURRICULUM: Module[] = [
             id: 'for-4',
             title: 'Count down',
             codeLines: [
-              '// prints 5, 4, 3, 2, 1',
+              '// adds 5 + 4 + 3 + 2 + 1',
+              'float total = 0;',
               'for (int i = 5; i ___ 0; i___) {',
-              '    printf("%d\\n", i);',
+              '    total += i;',
               '}',
             ],
             answers: [['>', '!='], ['--', '-=1', '-= 1']],
             hints: ['Keep going while i is above 0', 'Take 1 away from i after each turn'],
-            explanation: '`i > 0` keeps the loop going down to 1, and `i--` takes 1 away from i after each turn. `i >= 0` would also print 0.',
+            explanation: '`i > 0` keeps the loop going down to 1, and `i--` takes 1 away from i after each turn: total ends at 15. `i >= 0` would run one more turn, with i = 0.',
             xp: 15,
           },
           {
@@ -3463,7 +3465,7 @@ export const CURRICULUM: Module[] = [
             title: '🏔️ Planet surface',
             prompt: 'No hints. Build a **planet surface** from scratch.\n\nRequirements:\n- FBM displacement outward\n- At least 3 distinct color zones based on latitude or noise value (e.g. poles = white, mountains = grey, lowlands = colored)\n- Smooth, organic look\n\nThis is an open challenge — express yourself.',
             starterCode: '// Your planet, your rules.\n// Latitude hint: float lat = @P.y / length(@P); // -1 (south) to 1 (north)\n',
-            solutionCode: '// FBM\nfloat fbm = 0;\nfloat amp = 0.5;\nvector pos = @P;\nfor (int i = 0; i < 5; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.2;\n    amp *= 0.5;\n}\n\n// Displacement\n@P += normalize(@P) * (fbm - 0.5) * 0.5;\n\n// Latitude\nfloat lat = @P.y / length(@P);\n\n// Color zones\nif (abs(lat) > 0.75) {\n    @Cd = {0.92, 0.94, 1.0}; // poles: ice\n} else if (fbm > 0.55) {\n    @Cd = lerp({0.4, 0.35, 0.3}, {0.7, 0.6, 0.5}, fbm); // mountains\n} else {\n    @Cd = lerp({0.1, 0.35, 0.6}, {0.15, 0.55, 0.3}, fbm); // ocean/land\n}\n',
+            solutionCode: '// FBM\nfloat fbm = 0;\nfloat amp = 0.5;\nvector pos = @P;\nfor (int i = 0; i < 5; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.2;\n    amp *= 0.5;\n}\n\n// Displacement\n@P += normalize(@P) * (fbm - 0.5) * 0.5;\n\n// Latitude\nfloat lat = @P.y / length(@P);\n\n// Color zones\nif (lat > 0.75 || lat < -0.75) {\n    @Cd = {0.92, 0.94, 1.0}; // poles: ice\n} else if (fbm > 0.55) {\n    @Cd = lerp({0.4, 0.35, 0.3}, {0.7, 0.6, 0.5}, fbm); // mountains\n} else {\n    @Cd = lerp({0.1, 0.35, 0.6}, {0.15, 0.55, 0.3}, fbm); // ocean/land\n}\n',
             checks: [
               {
                 description: 'Points are displaced: the sphere is no longer perfectly round',

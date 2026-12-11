@@ -20,7 +20,7 @@ export const FR_LESSONS: Record<string, { title: string; description: string }> 
   'vector-intro': { title: 'Vecteurs', description: 'Déclarer et manipuler des valeurs vector' },
   attributes: { title: 'Attributs', description: 'Lire et écrire les attributs de points avec @' },
   params: { title: 'Paramètres et sliders', description: 'Piloter un wrangle en direct avec ch(), chf() et chramp()' },
-  arithmetic: { title: 'Arithmétique', description: 'Maths de base avec floats et vecteurs' },
+  arithmetic: { title: 'Arithmétique', description: 'Calculer sur des vecteurs entiers' },
   modulo: { title: 'Le modulo (%)', description: "Le reste d'une division, et pourquoi il se répète" },
   'fit-remap': { title: 'fit() — remapper des plages', description: 'Transformer une plage de valeurs en une autre' },
   vectors: { title: 'length() & distance()', description: 'Mesurer à quelle distance est un point' },
@@ -411,7 +411,7 @@ interface ExTranslation {
 
 export const FR_EXERCISES: Record<string, ExTranslation> = {
   'vec-set-1': {
-    title: 'Un wrangle calcule `float n = rand(@ptnum);`. Quelle ligne fonctionne sans erreur ?',
+    title: 'Un wrangle calcule `float n = @P.y * 2;`. Quelle ligne fonctionne sans erreur ?',
     explanation: 'Seul `set()` accepte une variable. `{}` est un littéral constant que Houdini résout à la compilation : `{n, 0, 0}` et `{@P.y, 0, 0}` sont donc des erreurs de syntaxe, pas des avertissements. Vérifié sur Houdini 22.',
     choices: ['@Cd = set(n, 0, 0);', '@Cd = {n, 0, 0};', '@Cd = {@P.y, 0, 0};', 'La première et la deuxième'],
     choiceExplanations: {
@@ -424,7 +424,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     title: 'Colore la sphère selon la hauteur des points',
     codeLines: [
       '// height est une variable : les accolades ne compileront pas ici.',
-      'float height = fit(@P.y, -1.0, 1.0, 0.0, 1.0);',
+      'float height = @P.y * 0.5 + 0.5; // 0 en bas, 1 en haut',
       '@Cd = ___(___, 0.0, 1.0 - height);',
     ],
     hints: ['La fonction qui construit un vecteur à partir de variables', 'Le canal rouge : la hauteur calculée à la ligne du dessus'],
@@ -457,7 +457,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     choices: ['Toujours lisibles — @ptnum adapte juste son sens', 'Les deux deviennent indisponibles jusqu\'au retour', 'Le code tourne une fois par frame, pas par calcul', 'La syntaxe VEX devient un dialecte réservé aux primitives'],
   },
   'intro-6': {
-    title: 'Tu écris `f@mask = 1;` alors que Run Over est réglé sur Primitives. Qu\'est-ce qui se passe ?',
+    title: 'Tu écris `@mask = 1;` alors que Run Over est réglé sur Primitives. Qu\'est-ce qui se passe ?',
     explanation: 'Run Over ne change pas juste quelle boucle tourne — ça change OÙ les nouvelles données sont stockées. Le nouvel attribut est créé sur le type de composant que le wrangle boucle actuellement : les primitives ici. La même ligne de code en mode Points créerait un attribut de point à la place.',
     choices: ['"mask" est maintenant un attribut de primitive', '"mask" est toujours un attribut de point', '"mask" atterrit sur les points ET les primitives', 'Erreur — impossible de créer un attribut dans ce mode'],
   },
@@ -575,10 +575,14 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     choices: ['@ptnum', '@P', '@Cd', '@N'],
   },
   'attr-6': {
-    title: 'Écris un seul canal',
-    codeLines: ['// Mets le canal rouge à 1, laisse le vert et le bleu intacts', '@Cd.___ = ___;'],
-    hints: ['Quelle composante est le rouge ?', 'Valeur de rouge plein'],
-    explanation: '`@Cd.x = 1;` écrit uniquement le canal rouge via la notation par point — pas besoin de réécrire tout le vecteur avec `{}`.',
+    title: 'Un attribut vector',
+    codeLines: [
+      '// Garde une couleur dans un NOUVEL attribut appelé "tint".',
+      '// Il contient trois valeurs : il lui faut le préfixe vector.',
+      '___@tint = {1, 0.5, 0};',
+    ],
+    hints: ['Le préfixe d’un attribut vector'],
+    explanation: '`v@tint` crée un attribut vector sur chaque point. Sans le `v`, `@tint` est un float : Houdini ne garde que la première valeur, 1, et prévient « Implicit cast from vector to float ».',
   },
   'attr-7': {
     altNotes: ["Ça crée aussi un attribut float — un `@` nu vaut **float** par défaut en VEX. `f@` le dit explicitement, ce qui compte dès que quelqu'un relit ton code et doit deviner si `@result` est un float, un int ou un vecteur.",],
@@ -733,10 +737,13 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     explanation: '`@P *= 2.0;` multiplie chaque composante de la position par 2, doublant l\'échelle de la géométrie.',
   },
   'arith-7': {
-    title: "Décale chaque point sur le côté — utilise l'opérateur raccourci `+=`",
-    codeLines: ['// Décale chaque point de 0.5 unité vers la droite (X)', '@P.x ___ 0.5;'],
-    hints: ['Opérateur additionner-et-affecter'],
-    explanation: '`@P.x += 0.5;` est un raccourci pour `@P.x = @P.x + 0.5;` — même principe que `*=`, juste avec `+`.',
+    title: 'Étirer sur X seulement',
+    codeLines: [
+      '// Une seule multiplication : X double, Y et Z restent comme ils sont',
+      '@P *= {___, ___, ___};',
+    ],
+    hints: ['Par combien X est multiplié', 'Fois 1 ne change rien', 'Fois 1 ne change rien'],
+    explanation: 'Entre deux vectors, x va avec x : `{2, 1, 1}` double X et laisse Y et Z tranquilles, puisque fois 1 ne change rien.',
   },
   'arith-8': {
     title: 'Que vaut `5 % 2` ?',
@@ -778,9 +785,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'fit-3': {
     title: 'Remappe une valeur déjà entre 0 et 1',
     codeLines: [
-      '// noise() est déjà entre 0 et 1. Remappe-le vers 0.2-0.9 pour que',
-      '// les points les plus sombres ne soient jamais tout noirs, ni tout blancs.',
-      'float n = noise(@P * 2.0);',
+      '// n est déjà entre 0 et 1 : 0 en bas, 1 en haut. Remappe-le',
+      '// vers 0.2-0.9 pour qu’aucun point ne soit tout noir, ni tout blanc.',
+      'float n = @P.y * 0.5 + 0.5;',
       'float c = ___(n, 0.2, 0.9);',
       '@Cd = set(c, c, c);',
     ],
@@ -799,9 +806,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'fit-5': {
     title: 'Dégradé de côté à côté',
-    prompt: 'Colore les points selon leur position X cette fois, pas Y.\n\nLes valeurs X de la sphère vont d\'environ -1 à +1. Mélange du bleu (gauche, X=-1) au jaune (droite, X=+1).',
+    prompt: 'Colore les points selon leur position X cette fois, pas Y.\n\nLes valeurs X de la sphère vont d\'environ -1 à +1. Mélange du bleu (gauche, X=-1) au jaune (droite, X=+1). Le jaune, c’est du rouge plus du vert : `set()` peut le construire à partir de ta valeur 0–1.',
     checks: ['Les points à gauche (X < -0.6) et à droite (X > 0.6) ont des couleurs différentes'],
-    explanation: 'Même recette que le dégradé de hauteur, juste piloté par `@P.x` au lieu de `@P.y` — `fit()` fonctionne pareil quel que soit l\'axe que tu lui donnes.',
+    explanation: 'Même recette que le dégradé de hauteur, juste pilotée par `@P.x` au lieu de `@P.y` : `fit()` marche pareil sur n’importe quel axe. `set(t, t, 1 - t)` donne du bleu à gauche, et du rouge plus du vert, donc du jaune, à droite.',
   },
   // ── vectors (length/distance) ──
   'vec-9': {
@@ -1067,13 +1074,14 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   'for-4': {
     title: 'Compte à rebours',
     codeLines: [
-      '// affiche 5, 4, 3, 2, 1',
+      '// additionne 5 + 4 + 3 + 2 + 1',
+      'float total = 0;',
       'for (int i = 5; i ___ 0; i___) {',
-      '    printf("%d\\n", i);',
+      '    total += i;',
       '}',
     ],
     hints: ['Continue tant que i est au-dessus de 0', 'Enlève 1 à i après chaque tour'],
-    explanation: "`i > 0` fait tourner la boucle jusqu'à 1, et `i--` enlève 1 à i après chaque tour. `i >= 0` afficherait aussi 0.",
+    explanation: "`i > 0` fait tourner la boucle jusqu'à 1, et `i--` enlève 1 à i après chaque tour : total finit à 15. `i >= 0` ferait un tour de plus, avec i = 0.",
   },
   'for-5': {
     title: 'Que vaut `n` après cette boucle ?  `int n = 0; for (int i = 0; i < 3; i++) { n += 2; }`',
@@ -1541,7 +1549,7 @@ export const FR_CODE_COMMENTS: Record<string, string> = {
   '// Use fit() to remap @P.y from (-1..1) to (0..1)': '// Utilise fit() pour passer @P.y de (-1..1) à (0..1)',
   '// Then assign the result to @Cd.x': '// Puis mets le résultat dans @Cd.x',
   '// Set @Cd.y and @Cd.z to 0': '// Mets @Cd.y et @Cd.z à 0',
-  '// Remap @P.x from (-1..1) to (0..1), then lerp between two colors': '// Passe @P.x de (-1..1) à (0..1), puis lerp entre deux couleurs',
+  '// Remap @P.x from (-1..1) to (0..1), then build the colour with set()': '// Passe @P.x de (-1..1) à (0..1), puis construis la couleur avec set()',
   '// 1. dot(@N, up) → alignment from -1 to 1': '// 1. dot(@N, up) → alignement de -1 à 1',
   '// 2. fit() that into 0..1': '// 2. fit() pour le ramener entre 0 et 1',
   '// Use @P.y to distinguish top from bottom': '// Utilise @P.y pour distinguer le haut du bas',

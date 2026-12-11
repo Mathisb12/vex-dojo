@@ -393,10 +393,10 @@ export const BOSSES: Boss[] = [
       en: 'Everything at once, on this sphere:\n\n- **Relief**: FBM, built with a loop, pushes each point in or out along its direction.\n- **Bands**: colour it in bands by latitude, alternating two colours with `%`.\n- **Ice caps**: everything near the poles (latitude beyond 0.85, north and south) turns white.',
       fr: 'Tout à la fois, sur cette sphère :\n\n- **Relief** : un FBM, construit avec une boucle, pousse chaque point vers l’extérieur ou l’intérieur le long de sa direction.\n- **Bandes** : colore par bandes selon la latitude, en alternant deux couleurs avec `%`.\n- **Calottes** : tout ce qui est près des pôles (latitude au-delà de 0.85, au nord et au sud) devient blanc.',
     },
-    solution: 'float fbm = 0;\nfloat amp = 0.5;\nvector pos = @P * 2.0;\nfor (int i = 0; i < 4; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.0;\n    amp *= 0.5;\n}\n@P += normalize(@P) * (fbm - 0.5) * 0.6;\nfloat lat = @P.y / length(@P);\nint band = int(floor(lat * 4)) % 2;\nif (band == 0) {\n    @Cd = {0.9, 0.5, 0.1};\n} else {\n    @Cd = {0.1, 0.3, 0.8};\n}\nif (abs(lat) > 0.85) {\n    @Cd = {1, 1, 1};\n}\n',
+    solution: 'float fbm = 0;\nfloat amp = 0.5;\nvector pos = @P * 2.0;\nfor (int i = 0; i < 4; i++) {\n    fbm += noise(pos) * amp;\n    pos *= 2.0;\n    amp *= 0.5;\n}\n@P += normalize(@P) * (fbm - 0.5) * 0.6;\nfloat lat = @P.y / length(@P);\nint band = int(floor(lat * 4)) % 2;\nif (band == 0) {\n    @Cd = {0.9, 0.5, 0.1};\n} else {\n    @Cd = {0.1, 0.3, 0.8};\n}\nif (lat > 0.85 || lat < -0.85) {\n    @Cd = {1, 1, 1};\n}\n',
     explanation: {
-      en: 'Three steps in a row: the FBM loop for the relief, `int(floor(lat * 4)) % 2` for the bands, an `if (abs(lat) > 0.85)` last for both poles. Order matters: the ice comes last so it covers the bands.',
-      fr: 'Trois étapes à la suite : la boucle FBM pour le relief, `int(floor(lat * 4)) % 2` pour les bandes, un `if (abs(lat) > 0.85)` à la fin pour les deux pôles. L’ordre compte : la glace passe en dernier pour recouvrir les bandes.',
+      en: 'Three steps in a row: the FBM loop for the relief, `int(floor(lat * 4)) % 2` for the bands, an `if (lat > 0.85 || lat < -0.85)` last for both poles. Order matters: the ice comes last so it covers the bands.',
+      fr: 'Trois étapes à la suite : la boucle FBM pour le relief, `int(floor(lat * 4)) % 2` pour les bandes, un `if (lat > 0.85 || lat < -0.85)` à la fin pour les deux pôles. L’ordre compte : la glace passe en dernier pour recouvrir les bandes.',
     },
     checks: [
       {

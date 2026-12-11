@@ -91,8 +91,8 @@ export const LEARN_STEPS: Record<string, Steps> = {
         title: 'A new attribute lands where you loop',
         lead: 'The same line creates a point attribute in Points mode and a primitive attribute in Primitives mode.',
         rules: [
-          { code: 'f@mask = 1;', note: 'Points → on each point' },
-          { code: 'f@mask = 1;', note: 'Primitives → on each face' },
+          { code: '@mask = 1;', note: 'Points → on each point' },
+          { code: '@mask = 1;', note: 'Primitives → on each face' },
         ],
       },
     ],
@@ -119,8 +119,8 @@ export const LEARN_STEPS: Record<string, Steps> = {
         title: 'Un nouvel attribut va là où tu boucles',
         lead: 'La même ligne crée un attribut de point en mode Points, et un attribut de primitive en mode Primitives.',
         rules: [
-          { code: 'f@mask = 1;', note: 'Points → sur chaque point' },
-          { code: 'f@mask = 1;', note: 'Primitives → sur chaque face' },
+          { code: '@mask = 1;', note: 'Points → sur chaque point' },
+          { code: '@mask = 1;', note: 'Primitives → sur chaque face' },
         ],
       },
     ],

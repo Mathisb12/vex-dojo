@@ -88,15 +88,6 @@ export const MORE_STEPS: Record<string, { en: LearnStep[]; fr: LearnStep[] }> = 
   'learn-arith-1': {
     en: [
       {
-        title: 'Four operators',
-        lead: '`+ - * /` work like a calculator. One trap: two whole numbers divide into a whole number.',
-        rules: [
-          { code: '7.0 / 2', ok: true, note: '3.5' },
-          { code: '7 / 2', ok: false, note: '3, not 3.5: two ints drop the decimals' },
-          { code: '1 / 2', ok: false, note: '0' },
-        ],
-      },
-      {
         title: 'A float hits all three',
         lead: 'Between a vector and a float, the operation applies to x, y and z alike.',
         rules: [
@@ -113,22 +104,13 @@ export const MORE_STEPS: Record<string, { en: LearnStep[]; fr: LearnStep[] }> = 
         ],
       },
       {
-        title: 'The shorthand: += and *=',
-        lead: '`x *= 3` means `x = x * 3`. Same for `+=`, `-=` and `/=`.',
-        code: 'float x = 2;\nx *= 3;        // x is 6\n@P.y += 0.5;   // every point goes up by 0.5',
-        prod: '`@P.y += …` is the line you will type most: it moves points from where they already are instead of overwriting their position.',
+        title: 'On the whole shape at once',
+        lead: '`+=` and `*=` work on a whole vector too: one line moves or reshapes every point.',
+        code: '@P *= 2.0;          // the whole shape doubles\n@P += {0, 0.5, 0};  // every point goes up 0.5\n@P *= {2, 1, 1};    // stretched along X only',
+        prod: 'Scale, offset, stretch: the three moves behind every Transform node, written as one line each.',
       },
     ],
     fr: [
-      {
-        title: 'Quatre opérateurs',
-        lead: "`+ - * /` marchent comme sur une calculatrice. Un piège : deux nombres entiers donnent une division entière.",
-        rules: [
-          { code: '7.0 / 2', ok: true, note: '3.5' },
-          { code: '7 / 2', ok: false, note: '3, pas 3.5 : deux int perdent les décimales' },
-          { code: '1 / 2', ok: false, note: '0' },
-        ],
-      },
       {
         title: 'Un float touche les trois',
         lead: "Entre un vector et un float, l'opération s'applique à x, y et z pareil.",
@@ -146,10 +128,10 @@ export const MORE_STEPS: Record<string, { en: LearnStep[]; fr: LearnStep[] }> = 
         ],
       },
       {
-        title: 'Les raccourcis : += et *=',
-        lead: '`x *= 3` veut dire `x = x * 3`. Pareil pour `+=`, `-=` et `/=`.',
-        code: 'float x = 2;\nx *= 3;        // x vaut 6\n@P.y += 0.5;   // chaque point monte de 0.5',
-        prod: "`@P.y += …` est la ligne que tu taperas le plus : elle déplace les points depuis là où ils sont, au lieu d'écraser leur position.",
+        title: 'Sur toute la forme d’un coup',
+        lead: '`+=` et `*=` marchent aussi sur un vector entier : une ligne déplace ou déforme tous les points.',
+        code: '@P *= 2.0;          // toute la forme double\n@P += {0, 0.5, 0};  // chaque point monte de 0.5\n@P *= {2, 1, 1};    // étirée sur X seulement',
+        prod: 'Agrandir, décaler, étirer : les trois gestes d’un nœud Transform, en une ligne chacun.',
       },
     ],
   },
