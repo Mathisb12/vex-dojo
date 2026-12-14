@@ -50,7 +50,7 @@ export const LEARN_STEPS: Record<string, Steps> = {
     ],
     fr: [
       {
-        title: 'VEX, le langage de Houdini',
+        title: 'Le VEX, le langage de Houdini',
         lead: "Il est intégré à Houdini et agit directement sur la géométrie : positions, couleurs, normales, n'importe quel attribut.",
         code: '// tourne sur chaque point : tous deviennent orange\n@Cd = {1, 0.4, 0};',
         prod: "Presque chaque effet Houdini cache un wrangle quelque part : des débris éparpillés sur un mur, une foule où personne ne bouge pareil.",

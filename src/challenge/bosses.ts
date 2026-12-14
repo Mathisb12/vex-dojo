@@ -1,5 +1,5 @@
-// PROTOTYPE — one boss per section: a single wrangle that needs every notion
-// the section just taught, and nothing from the sections after it. Every
+// One optional boss per section: a single wrangle that needs every notion the
+// section just taught, and nothing from the sections after it. Every
 // solution here was compiled and run in Houdini (hython), and every check was
 // tried against other valid solutions and against incomplete ones.
 import type { CodeCheck, CodeExercise, ChParamSpec, PointShape } from '../exercises/types'
@@ -53,8 +53,8 @@ export const BOSSES: Boss[] = [
     afterLesson: 'vector-intro',
     title: { en: 'The pebble', fr: 'Le galet' },
     prompt: {
-      en: 'Turn the sphere into a pebble:\n\n- **Flatten**: half as tall, twice as wide along X. Z does not change.\n- **Place**: its centre at height 1.\n- **Colour**: from blue `{0, 0, 1}` on the first point to red `{1, 0, 0}` on the last, following `@ptnum`, with `set()`. Careful with the division.',
-      fr: 'Transforme la sphère en galet :\n\n- **Aplatis** : deux fois moins haut, deux fois plus large en X. Z ne change pas.\n- **Pose** : son centre à la hauteur 1.\n- **Colore** : du bleu `{0, 0, 1}` sur le premier point au rouge `{1, 0, 0}` sur le dernier, en suivant `@ptnum`, avec `set()`. Attention à la division.',
+      en: 'Turn the sphere into a pebble:\n\n- **Flatten**: half as tall, twice as wide along X. Z does not change.\n- **Place**: its centre at height 1.\n- **Colour**: from blue `{0, 0, 1}` on the first point to red `{1, 0, 0}` on the last, following `@ptnum`, with `set()`.\n\nCareful: `@ptnum / @numpt` gives 0 on every point, because both are ints. Store one of them in a `float` first.',
+      fr: 'Transforme la sphère en galet :\n\n- **Aplatis** : deux fois moins haut, deux fois plus large en X. Z ne change pas.\n- **Pose** : son centre à la hauteur 1.\n- **Colore** : du bleu `{0, 0, 1}` sur le premier point au rouge `{1, 0, 0}` sur le dernier, en suivant `@ptnum`, avec `set()`.\n\nAttention : `@ptnum / @numpt` donne 0 sur tous les points, car ce sont deux int. Range d’abord l’un des deux dans un `float`.',
     },
     solution: '@P.x *= 2;\n@P.y *= 0.5;\n@P.y += 1;\nfloat total = @numpt;\nfloat t = @ptnum / total;\n@Cd = set(t, 0, 1 - t);\n',
     explanation: {
@@ -87,8 +87,8 @@ export const BOSSES: Boss[] = [
     moduleId: 'basics',
     title: { en: 'The totem', fr: 'Le totem' },
     prompt: {
-      en: 'Turn the sphere into a totem:\n\n- **Stretch**: twice as tall, exactly as wide as before.\n- **Lift**: a slider of yours moves it up and down.\n- **Paint**: every point orange, `{1, 0.5, 0}`.\n- **Remember**: a float attribute `height` holds each point’s final height.',
-      fr: 'Transforme la sphère en totem :\n\n- **Étire** : deux fois plus haute, exactement aussi large qu’avant.\n- **Soulève** : un slider à toi la monte et la descend.\n- **Peins** : chaque point en orange, `{1, 0.5, 0}`.\n- **Retiens** : un attribut float `height` garde la hauteur finale de chaque point.',
+      en: 'Turn the sphere into a totem:\n\n- **Stretch**: twice as tall, exactly as wide as before.\n- **Lift**: a slider of yours moves it up and down.\n- **Paint**: every point orange, `{1, 0.5, 0}`.\n- **Remember**: a float attribute `height` holds each point’s final height, for the next node.',
+      fr: 'Transforme la sphère en totem :\n\n- **Étire** : deux fois plus haute, exactement aussi large qu’avant.\n- **Soulève** : un slider à toi la monte et la descend.\n- **Peins** : chaque point en orange, `{1, 0.5, 0}`.\n- **Retiens** : un attribut float `height` garde la hauteur finale de chaque point, pour le nœud suivant.',
     },
     solution: '@P.y *= 2;\n@P.y += chf("lift");\n@Cd = {1, 0.5, 0};\nf@height = @P.y;\n',
     explanation: {
@@ -438,7 +438,7 @@ export function bossExercise(boss: Boss, lang: Lang): CodeExercise {
     id: boss.id,
     title: boss.title[lang],
     prompt: [head, ...rest].join('\n\n'),
-    starterCode: lang === 'fr' ? '// À toi. Pas d’indice ici.\n' : '// Your turn. No hints here.\n',
+    starterCode: lang === 'fr' ? '// À toi.\n' : '// Your turn.\n',
     startWithStarter: true,
     solutionCode: boss.solution,
     explanation: boss.explanation[lang],

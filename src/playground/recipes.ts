@@ -114,7 +114,7 @@ if (int(d * 6.0) % 2 == 0) {
     title: { en: 'Build a helix', fr: 'Construire une hélice' },
     blurb: {
       en: 'VEX can place points, not just colour them — cos/sin rebuild the shape from scratch.',
-      fr: 'VEX peut placer les points, pas seulement les colorer — cos/sin reconstruisent la forme de zéro.',
+      fr: 'Le VEX peut placer les points, pas seulement les colorer — cos/sin reconstruisent la forme de zéro.',
     },
     code: `// Rebuild every position from its index: pure procedural modelling
 float t = @ptnum / float(@numpt);

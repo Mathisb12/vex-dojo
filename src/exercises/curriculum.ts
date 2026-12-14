@@ -264,7 +264,7 @@ export const CURRICULUM: Module[] = [
             kind: 'mcq',
             id: 'flt-1',
             title: 'Which of these values is NOT a float?',
-            explanation: '`3` has no decimal point: it is an int. `3.0`, `.5` (0.5) and `0.0` are all floats. Write the decimal point when you mean a float.',
+            explanation: '`3` has no decimal point: it is an int. `3.0`, `.5` (0.5) and `0.0` are all floats. You can still write `float s = 3;`: VEX turns the 3 into 3.0 for you.',
             choices: [
               { text: '3', correct: true },
               { text: '3.0', correct: false },
@@ -313,19 +313,6 @@ export const CURRICULUM: Module[] = [
             hints: ['The first component', 'Full red'],
             explanation: '`@Cd.x` (or `@Cd.r`, the same component) is the red of the colour. Writing to one component leaves the other two alone.',
             xp: 15,
-          },
-          {
-            kind: 'mcq',
-            id: 'flt-5',
-            title: 'What does `float half = 1 / 2;` store?',
-            explanation: '`1` and `2` are both ints, so the division is a whole number: 0. Storing it in a float does not bring the decimals back. Write `1.0 / 2` to get 0.5.',
-            choices: [
-              { text: '0', correct: true },
-              { text: '0.5', correct: false },
-              { text: '1', correct: false },
-              { text: 'An error: it needs a decimal point', correct: false },
-            ],
-            xp: 10,
           },
           {
             kind: 'code',
@@ -444,7 +431,7 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'fill',
             id: 'vec-set-2',
-            title: 'Colour the sphere by the height of its points',
+            title: 'Colour the sphere with a gradient: blue at the bottom, red at the top',
             codeLines: [
               '// height is a variable, so braces will not compile here.',
               'float height = @P.y * 0.5 + 0.5; // 0 at the bottom, 1 at the top',
@@ -667,41 +654,39 @@ export const CURRICULUM: Module[] = [
           {
             kind: 'code',
             id: 'attr-8',
-            title: 'Make it survive the wrangle',
-            prompt: 'This code should colour the sphere from bottom to top. Run it: it comes out **black**.\n\nLine 3 stores the value in `float height`. Line 5 reads `@height` for the colour. Those are not the same thing.\n\nFix line 3.',
-            starterCode: '// The sphere is BLACK — the height value never reaches @height.\n// float height (local) and @height (attribute) are NOT the same.\n// Change ONE token on the line below so they line up.\nfloat height = @P.y * 0.5 + 0.5;\n\n@Cd = set(@height, @height, @height);\n',
-            solutionCode: 'f@height = @P.y * 0.5 + 0.5;\n\n@Cd = set(@height, @height, @height);\n',
+            title: 'Variable or attribute?',
+            prompt: 'This code should colour the sphere with a gradient: **black at the bottom, white at the top**. Run it: it comes out all black.\n\nThe height is in a variable, `height`. The colour reads an attribute, `@height`, that nobody ever wrote: it is 0 everywhere.\n\nFix the colour line.',
+            starterCode: 'float height = @P.y * 0.5 + 0.5; // 0 at the bottom, 1 at the top\n\n// All black: @height is not the variable above.\n@Cd = set(@height, @height, @height);\n',
+            solutionCode: 'float height = @P.y * 0.5 + 0.5; // 0 at the bottom, 1 at the top\n\n@Cd = set(height, height, height);\n',
             checks: [
               {
-                description: 'A "height" attribute exists on the geometry (f@height, not float height)',
-                test: (pts) => pts.every(p => typeof p.height === 'number'),
-              },
-              {
-                description: 'height goes 0 at the bottom → 1 at the top',
-                test: (pts) => {
-                  const bot = pts.filter(p => p.P.y < -0.8)
-                  const top = pts.filter(p => p.P.y > 0.8)
-                  if (!bot.length || !top.length) return false
-                  return bot.every(p => (p.height as number) < 0.2) && top.every(p => (p.height as number) > 0.8)
-                },
-              },
-              {
-                description: 'Points are shaded grayscale by height (dark bottom, bright top)',
-                test: (pts) => {
-                  const bot = pts.filter(p => p.P.y < -0.5)
-                  const top = pts.filter(p => p.P.y > 0.5)
-                  if (!bot.length || !top.length) return false
-                  const avg = (arr: typeof pts) => arr.reduce((s, p) => s + p.Cd.x, 0) / arr.length
-                  const grayscale = pts.every(p => Math.abs(p.Cd.x - p.Cd.y) < 0.05 && Math.abs(p.Cd.y - p.Cd.z) < 0.05)
-                  return grayscale && avg(top) > avg(bot) + 0.3
-                },
+                // Colour only: the variable, `@Cd = height;` and the f@height
+                // version all give the right sphere.
+                description: 'Black at the bottom, white at the top, grey in between',
+                test: (pts) => pts.every(p => {
+                  const h = p.P.y * 0.5 + 0.5
+                  return [p.Cd.x, p.Cd.y, p.Cd.z].every(c => Math.abs(c - h) < 0.05)
+                }),
               },
             ],
             pointShape: 'sphere',
             pointCount: 200,
             startWithStarter: true,
-            explanation: 'One token was the whole difference. `float height` lives only inside this single wrangle run; `f@height` is written onto every point and travels downstream with the geometry — another wrangle, a Color node, or a render can all read it later. Mixing these two up is probably the most common beginner mistake in VEX.',
+            explanation: 'The height is only used here, for the colour: a variable is enough. `f@height` with `@height` gives the same sphere, but leaves an attribute on the geometry that nobody needs.',
             xp: 25,
+          },
+          {
+            kind: 'mcq',
+            id: 'attr-9',
+            title: 'You compute a height in a wrangle. When do you store it in an attribute rather than a variable?',
+            explanation: 'An attribute stays on the geometry, so the nodes below can read it. If the value is only used in this wrangle, even ten times, a variable is enough and keeps the geometry clean.',
+            choices: [
+              { text: 'When another node, further down, has to read it', correct: true },
+              { text: 'When this wrangle uses it more than once', correct: false, explanation: 'A variable can be read as many times as you like inside its wrangle.' },
+              { text: 'When it is different on every point', correct: false, explanation: 'The wrangle runs once per point, so a variable already has its own value on each one.' },
+              { text: 'When it is a float', correct: false, explanation: '`float height` is a float too. The type has nothing to do with it.' },
+            ],
+            xp: 10,
           },
         ],
       },

@@ -3,7 +3,7 @@
 // without duplicating check logic, code samples, or ids.
 
 export const FR_MODULES: Record<string, { title: string }> = {
-  basics: { title: 'Les bases de VEX' },
+  basics: { title: 'Les bases du VEX' },
   math: { title: 'Maths et vecteurs' },
   control: { title: 'Structures de contrôle' },
   noise: { title: 'Bruit et motifs' },
@@ -14,7 +14,7 @@ export const FR_MODULES: Record<string, { title: string }> = {
 }
 
 export const FR_LESSONS: Record<string, { title: string; description: string }> = {
-  intro: { title: "Qu'est-ce que VEX ?", description: 'Comprendre la place de VEX dans Houdini' },
+  intro: { title: "Qu'est-ce que le VEX ?", description: 'Comprendre la place du VEX dans Houdini' },
   variables: { title: 'Nombres et texte', description: 'Déclarer des variables int, float et string' },
   floats: { title: 'Les floats', description: 'Les nombres décimaux : hauteurs, couleurs, tailles' },
   'vector-intro': { title: 'Vecteurs', description: 'Déclarer et manipuler des valeurs vector' },
@@ -59,10 +59,10 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   },
   'learn-intro-1': {
     inProduction: 'Presque tous les effets Houdini que tu as vus cachent un wrangle quelque part — éparpiller des débris sur un mur qui explose, décaler une foule pour que personne ne bouge pareil, colorer un océan selon la hauteur des vagues. C\'est le chemin le plus court entre une idée et quelque chose à l\'écran.',
-    title: "Qu'est-ce que VEX ?",
-    body: "VEX est le **langage d'expression au cœur de Houdini**. Il te permet d'écrire une logique personnalisée qui s'exécute directement sur la géométrie — modifier positions, couleurs, normales, et tout autre attribut imaginable.\n\nVEX a une syntaxe **proche du C** : accolades, points-virgules, variables typées. Si tu as déjà écrit du C, C++ ou GLSL, tu seras en terrain familier.",
+    title: "Qu'est-ce que le VEX ?",
+    body: "Le VEX est le **langage d'expression au cœur de Houdini**. Il te permet d'écrire une logique personnalisée qui s'exécute directement sur la géométrie — modifier positions, couleurs, normales, et tout autre attribut imaginable.\n\nLe VEX a une syntaxe **proche du C** : accolades, points-virgules, variables typées. Si tu as déjà écrit du C, C++ ou GLSL, tu seras en terrain familier.",
     keyPoints: [
-      "VEX = le langage d'expression intégré à Houdini",
+      "Le VEX = le langage d'expression intégré à Houdini",
       'Syntaxe proche du C (accolades, points-virgules, types)',
       "S'exécute une fois par point par défaut dans un wrangle",
     ],
@@ -80,7 +80,7 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   'learn-var-1': {
     inProduction: 'Les types sont la source de la plupart des bugs « pourquoi mon attribut est faux ? ». Un `int` jette les décimales sans prévenir, donc `0.9` devient `0` ; un `float` envoyé dans un vecteur remplit les trois canaux d\'un coup. Choisir le bon type dès le départ t\'évite un après-midi de debug.',
     title: 'Les types de base',
-    body: "VEX t'oblige à déclarer le **type** de chaque variable. Voici les trois que tu utiliseras pour des valeurs simples :\n\n- `int` — nombres entiers : `0`, `-3`, `42`\n- `float` — nombres décimaux : `0.5`, `3.14`, `-1.0`\n- `string` — texte : `\"hello\"`\n\nLe mot-clé de type vient toujours **avant** le nom de la variable. (Il existe un quatrième type, `vector`, pour les valeurs 3D comme les positions et les couleurs — il a sa propre leçon juste après celle-ci.)",
+    body: "Le VEX t'oblige à déclarer le **type** de chaque variable. Voici les trois que tu utiliseras pour des valeurs simples :\n\n- `int` — nombres entiers : `0`, `-3`, `42`\n- `float` — nombres décimaux : `0.5`, `3.14`, `-1.0`\n- `string` — texte : `\"hello\"`\n\nLe mot-clé de type vient toujours **avant** le nom de la variable. (Il existe un quatrième type, `vector`, pour les valeurs 3D comme les positions et les couleurs — il a sa propre leçon juste après celle-ci.)",
     keyPoints: [
       'Toujours déclarer le type : int, float, string (vector dans la leçon suivante)',
       'Le mot-clé de type vient avant le nom de la variable',
@@ -143,7 +143,7 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   },
   'learn-arith-1': {
     title: 'Les opérateurs mathématiques en VEX',
-    body: "VEX supporte les opérateurs arithmétiques standards : `+`, `-`, `*`, `/`. Le reste, `%`, a son propre cours juste après.\n\n**Vecteurs et scalaires se mélangent naturellement.** N'importe lequel de ces opérateurs entre un vecteur et un float s'applique aux **trois composantes** — multiplication, addition, peu importe. Additionner deux vecteurs additionne composante par composante.",
+    body: "Le VEX supporte les opérateurs arithmétiques standards : `+`, `-`, `*`, `/`. Le reste, `%`, a son propre cours juste après.\n\n**Vecteurs et scalaires se mélangent naturellement.** N'importe lequel de ces opérateurs entre un vecteur et un float s'applique aux **trois composantes** — multiplication, addition, peu importe. Additionner deux vecteurs additionne composante par composante.",
     keyPoints: [
       'Opérateurs : + - * /',
       'vecteur opérateur float s\'applique aux 3 composantes',
@@ -208,7 +208,7 @@ export const FR_LEARN_CARDS: Record<string, { title: string; body: string; keyPo
   'learn-if-1': {
     inProduction: 'Les conditions permettent à un seul wrangle de gérer tout un plan : les points sous la ligne d\'eau passent en bleu, les morceaux à plus de 5 unités de l\'impact ne bougent pas, un bâtiment sur trois reçoit un autre toit. Un nœud, plein de règles.',
     title: 'La logique conditionnelle en VEX',
-    body: "VEX utilise la même syntaxe `if/else` que le C. La condition va entre parenthèses ; le corps entre accolades.\n\nTu peux comparer :\n- Des nombres : `<`, `>`, `<=`, `>=`, `==`, `!=`\n- L'opérateur `%` (modulo) est utile pour les motifs : `@ptnum % 2 == 0` est vrai pour un point sur deux.\n\nLes conditions peuvent se combiner avec `&&` (et) et `||` (ou).\n\nPour plus de deux cas, on chaîne avec `else if` : il vérifie la première condition, puis ne vérifie la suivante que si la première était fausse, et ainsi de suite — une seule branche s'exécute, jamais plusieurs.",
+    body: "Le VEX utilise la même syntaxe `if/else` que le C. La condition va entre parenthèses ; le corps entre accolades.\n\nTu peux comparer :\n- Des nombres : `<`, `>`, `<=`, `>=`, `==`, `!=`\n- L'opérateur `%` (modulo) est utile pour les motifs : `@ptnum % 2 == 0` est vrai pour un point sur deux.\n\nLes conditions peuvent se combiner avec `&&` (et) et `||` (ou).\n\nPour plus de deux cas, on chaîne avec `else if` : il vérifie la première condition, puis ne vérifie la suivante que si la première était fausse, et ainsi de suite — une seule branche s'exécute, jamais plusieurs.",
     keyPoints: [
       'if (condition) { ... } else { ... }',
       'Comparaison : == != < > <= >=',
@@ -421,7 +421,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     },
   },
   'vec-set-2': {
-    title: 'Colore la sphère selon la hauteur des points',
+    title: 'Colore la sphère en dégradé : bleu en bas, rouge en haut',
     codeLines: [
       '// height est une variable : les accolades ne compileront pas ici.',
       'float height = @P.y * 0.5 + 0.5; // 0 en bas, 1 en haut',
@@ -432,8 +432,8 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   // ── intro ──
   'intro-1': {
-    title: "Qu'est-ce que VEX, fondamentalement ?",
-    explanation: 'VEX est le **langage d\'expression** intégré à Houdini pour traiter la géométrie — ce n\'est pas un plugin séparé, un format de fichier, ou un outil réservé au shading. Il exécute ton code directement sur des points, primitives, vertices, ou tout le detail.',
+    title: "Qu'est-ce que le VEX, fondamentalement ?",
+    explanation: 'Le VEX est le **langage d\'expression** intégré à Houdini pour traiter la géométrie — ce n\'est pas un plugin séparé, un format de fichier, ou un outil réservé au shading. Il exécute ton code directement sur des points, primitives, vertices, ou tout le detail.',
     choices: ['Un langage d\'expression intégré pour traiter la géométrie', 'Un plugin tiers à installer dans Houdini', 'Un format de fichier 3D pour exporter de la géométrie', 'Un moteur de rendu réservé au shading, pas à la géométrie'],
   },
   'intro-2': {
@@ -464,7 +464,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   // ── variables ──
   'var-1': {
     title: 'Quelle déclaration est du VEX valide ?',
-    explanation: 'VEX exige un mot-clé de type explicite avant le nom de la variable : `float myVar = 3.14;`',
+    explanation: 'Le VEX exige un mot-clé de type explicite avant le nom de la variable : `float myVar = 3.14;`',
     choices: ['float myVar = 3.14;', 'var myVar = 3.14;', 'myVar: float = 3.14;', 'let myVar = 3.14;'],
   },
   'var-7': {
@@ -597,14 +597,20 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     explanation: '`f@result = 2.0;` déclare explicitement `result` comme un **attribut float**. Contrairement à `float scratch = 2.0;` (une variable locale, perdue après ce wrangle), un attribut est écrit sur la géométrie et existe encore en aval. La forme nue `@result = 2.0;` ferait la même chose ici — `f@` est juste la version explicite, utile quand tu veux préciser le type que tu crées.',
   },
   'attr-8': {
-    title: 'Fais-le survivre au wrangle',
-    prompt: 'Ce code devrait colorer la sphère du bas vers le haut. Lance-le : elle sort **noire**.\n\nLigne 3, la valeur est rangée dans `float height`. Ligne 5, la couleur va chercher `@height`. Ce ne sont pas les mêmes choses.\n\nCorrige la ligne 3.',
-    checks: [
-      'Un attribut "height" existe sur la géométrie (f@height, pas float height)',
-      'height va de 0 en bas → 1 en haut',
-      'Les points sont teintés en niveaux de gris selon height (sombre en bas, clair en haut)',
-    ],
-    explanation: 'Un seul token faisait toute la différence. `float height` ne vit qu\'à l\'intérieur de cette exécution du wrangle ; `f@height` est écrit sur chaque point et voyage en aval avec la géométrie — un autre wrangle, un nœud Color, ou un rendu peuvent tous le lire plus tard. Confondre ces deux formes est probablement l\'erreur de débutant la plus courante en VEX.',
+    title: 'Variable ou attribut ?',
+    prompt: "Ce code devrait colorer la sphère en dégradé : **noir en bas, blanc en haut**. Lance-le : elle sort toute noire.\n\nLa hauteur est dans une variable, `height`. La couleur lit un attribut, `@height`, que personne n'a écrit : il vaut 0 partout.\n\nCorrige la ligne de la couleur.",
+    checks: ['Noir en bas, blanc en haut, gris entre les deux'],
+    explanation: "La hauteur ne sert qu'ici, pour la couleur : une variable suffit. `f@height` avec `@height` donne la même sphère, mais laisse sur la géométrie un attribut dont personne n'a besoin.",
+  },
+  'attr-9': {
+    title: 'Tu calcules une hauteur dans un wrangle. Quand la ranger dans un attribut plutôt que dans une variable ?',
+    explanation: "Un attribut reste sur la géométrie, donc les nœuds du dessous peuvent le lire. Si la valeur ne sert que dans ce wrangle, même dix fois, une variable suffit et la géométrie reste propre.",
+    choices: ['Quand un autre nœud, plus bas, doit la lire', "Quand ce wrangle s'en sert plusieurs fois", "Quand elle change d'un point à l'autre", "Quand c'est un float"],
+    choiceExplanations: {
+      1: "Une variable se lit autant de fois que tu veux dans son wrangle.",
+      2: "Le wrangle tourne une fois par point : une variable a déjà sa propre valeur sur chacun.",
+      3: "`float height` est un float aussi. Le type n'a rien à voir là-dedans.",
+    },
   },
   // ── modulo ──
   'modop-1': {
@@ -870,9 +876,9 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'vec-7': {
     title: 'Pourquoi `normalize({0, 0, 0})` retourne `{0, 0, 0}` au lieu de planter ?',
-    explanation: 'Le vecteur nul n\'a pas de direction à préserver, donc diviser par sa longueur (nulle) serait indéfini. VEX joue la sécurité et retourne simplement le vecteur nul plutôt qu\'une erreur.',
+    explanation: 'Le vecteur nul n\'a pas de direction à préserver, donc diviser par sa longueur (nulle) serait indéfini. Le VEX joue la sécurité et retourne simplement le vecteur nul plutôt qu\'une erreur.',
     choices: [
-      'Le vecteur nul n\'a pas de direction, donc VEX retourne zéro plutôt que de diviser par zéro',
+      'Le vecteur nul n\'a pas de direction, donc le VEX retourne zéro plutôt que de diviser par zéro',
       'Ça déclenche une erreur d\'exécution',
       'Ça retourne {1, 1, 1}',
       'Ça retourne une direction aléatoire',
@@ -985,7 +991,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   // ── conditionals ──
   'if-1': {
     title: 'Quelle syntaxe est un if VEX valide ?',
-    explanation: 'VEX utilise un if de style C : condition entre parenthèses, corps entre accolades, point-virgule sur l\'instruction interne.',
+    explanation: 'Le VEX utilise un if de style C : condition entre parenthèses, corps entre accolades, point-virgule sur l\'instruction interne.',
     choices: ['if (@P.y > 0) { @Cd = {1,1,0}; }', 'if @P.y > 0: @Cd = {1,1,0}', 'when (@P.y > 0) { @Cd = {1,1,0}; }', '@P.y > 0 then @Cd = {1,1,0}'],
   },
   'if-fill': {
@@ -1039,7 +1045,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'if-7': {
     title: 'Pourquoi `0 < @P.y < 1` ne vérifie-t-il pas correctement que @P.y est entre 0 et 1 ?',
-    explanation: 'VEX (comme le C) évalue ceci de gauche à droite en deux étapes séparées : d\'abord `0 < @P.y` produit `0` ou `1` (un booléen-en-int), puis **ce résultat** est comparé à `1`. Donc `5 < @P.y < 1` ne signifie pas du tout "@P.y est entre 0 et 1" — ça fait silencieusement autre chose. Utilise plutôt `@P.y > 0 && @P.y < 1`.',
+    explanation: 'Le VEX (comme le C) évalue ceci de gauche à droite en deux étapes séparées : d\'abord `0 < @P.y` produit `0` ou `1` (un booléen-en-int), puis **ce résultat** est comparé à `1`. Donc `5 < @P.y < 1` ne signifie pas du tout "@P.y est entre 0 et 1" — ça fait silencieusement autre chose. Utilise plutôt `@P.y > 0 && @P.y < 1`.',
     choices: ["C'est évalué comme `(0 < @P.y) < 1`, pas \"entre 0 et 1\" — utilise && à la place", 'C\'est une erreur de syntaxe en VEX', 'Ça fonctionne correctement — c\'est une façon valide de vérifier une plage', 'Ça ne vérifie que la première comparaison et ignore la seconde'],
   },
   'if-2': {
@@ -1178,7 +1184,7 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
   },
   'flt-1': {
     title: "Laquelle de ces valeurs n'est PAS un float ?",
-    explanation: "`3` n'a pas de point décimal : c'est un int. `3.0`, `.5` (0.5) et `0.0` sont des floats. Écris le point quand tu veux un float.",
+    explanation: "`3` n'a pas de point décimal : c'est un int. `3.0`, `.5` (0.5) et `0.0` sont des floats. Tu peux quand même écrire `float s = 3;` : le VEX transforme le 3 en 3.0 tout seul.",
     choices: ['3', '3.0', '.5', '0.0'],
   },
   'flt-2': {
@@ -1205,11 +1211,6 @@ export const FR_EXERCISES: Record<string, ExTranslation> = {
     hints: ['La première composante', 'Rouge à fond'],
     explanation: "`@Cd.x` (ou `@Cd.r`, la même composante) est le rouge de la couleur. Écrire dans une composante laisse les deux autres tranquilles.",
     altNotes: ["`@Cd[0]` écrit la même composante par son numéro. `.x` (ou `.r`) est l'écriture habituelle."],
-  },
-  'flt-5': {
-    title: 'Que stocke `float half = 1 / 2;` ?',
-    explanation: "`1` et `2` sont deux int, la division est donc entière : 0. La ranger dans un float ne ramène pas les décimales. Écris `1.0 / 2` pour obtenir 0.5.",
-    choices: ['0', '0.5', '1', 'Une erreur : il faut un point décimal'],
   },
   'flt-6': {
     title: 'Écraser la sphère',
@@ -1536,9 +1537,8 @@ export const FR_CODE_COMMENTS: Record<string, string> = {
   '// Set @Cd to red': '// Mets @Cd en rouge',
   '// Hint: pure red = full red, no green, no blue': '// Indice : rouge pur = rouge à fond, pas de vert, pas de bleu',
   '// Add to the Y position': '// Ajoute à la position Y',
-  '// The sphere is BLACK — the height value never reaches @height.': "// La sphère est NOIRE : la hauteur n'arrive jamais dans @height.",
-  '// float height (local) and @height (attribute) are NOT the same.': '// float height (locale) et @height (attribut) ne sont PAS la même chose.',
-  '// Change ONE token on the line below so they line up.': '// Change UN SEUL mot sur la ligne du dessous pour les relier.',
+  '// 0 at the bottom, 1 at the top': '// 0 en bas, 1 en haut',
+  '// All black: @height is not the variable above.': "// Toute noire : @height n'est pas la variable du dessus.",
   '// Writing chf() with a name of your own makes the slider.': '// Écrire chf() avec un nom à toi fait apparaître le slider.',
   '// @P.y is the height of each point.': '// @P.y est la hauteur de chaque point.',
   '// The spot is at {-0.5, 0, 0.5}.': '// La tache est en {-0.5, 0, 0.5}.',

@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 import { useLang } from '../i18n/LanguageContext'
 import type { Lesson, Module } from '../exercises/types'
-import { isLessonComplete, isModuleLocked, isLessonLocked } from '../exercises/locks'
+import { isBossOpen, isLessonComplete, isModuleLocked, isLessonLocked } from '../exercises/locks'
+import { BOSSES, type Boss } from '../challenge/bosses'
+import { formatTime, loadBossRecords, type BossRecord } from '../challenge/records'
 import { CODEX } from '../codex/entries'
 import { RECIPES } from '../playground/recipes'
 import { LessonGlyph } from './LessonGlyph'
@@ -35,6 +37,34 @@ const Lock = () => (
   </svg>
 )
 
+const BossGlyph = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z" fill="currentColor" /></svg>
+)
+
+/** A boss in the path: same line as a lesson, but optional, so it shows a time instead of a count. */
+function BossRow({ boss, open, record, onSelect }: { boss: Boss; open: boolean; record?: BossRecord; onSelect: (b: Boss) => void }) {
+  const { t, lang } = useLang()
+  const inner = (
+    <>
+      <span className={`w-12 h-12 rounded flex items-center justify-center flex-shrink-0 ${open ? 'bg-[#2A2627] text-vex-orange' : 'bg-vex-panel text-vex-muted-4'}`}>
+        <BossGlyph />
+      </span>
+      <span className="flex-1 min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <span className={`text-[17px] 2xl:text-[18px] ${open ? 'font-semibold' : 'font-medium text-vex-muted-2'}`}>{boss.title[lang]}</span>
+        <span className="text-[14px] text-vex-muted-2">{boss.final ? t('boss.final') : t('boss.label')} · {t('boss.optional')}</span>
+      </span>
+      {!open ? <span className="text-vex-muted-4"><Lock /></span>
+        : record ? <span className="text-[15px] text-vex-green whitespace-nowrap">{t('boss.beaten')} · <span className="font-mono">{formatTime(record.best)}</span></span>
+        : <Chevron className="text-vex-muted-2" />}
+    </>
+  )
+  return open ? (
+    <button onClick={() => onSelect(boss)} className="flex items-center gap-5 px-4 py-3.5 rounded text-left transition-colors hover:bg-vex-panel-2">{inner}</button>
+  ) : (
+    <div className="flex items-center gap-5 px-4 py-3.5">{inner}</div>
+  )
+}
+
 /**
  * Home. One number is allowed to be big, and it is your progress. Under it,
  * the one lesson to pick up, then every lesson as a line — glyph, name,
@@ -45,6 +75,7 @@ export function LessonPath({
   modules,
   completedIds,
   onSelectLesson,
+  onSelectBoss,
   onOpenPlayground,
   onOpenCodex,
   onStartReview,
@@ -54,13 +85,18 @@ export function LessonPath({
   modules: Module[]
   completedIds: Set<string>
   onSelectLesson: (lesson: Lesson, moduleId: string) => void
+  onSelectBoss: (boss: Boss) => void
   onOpenPlayground: () => void
   onOpenCodex: () => void
   onStartReview: () => void
   dueCount: number
   dueConcepts: string[]
 }) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
+  const bossRecords = loadBossRecords()
+  const openBosses = useMemo(() => new Set(BOSSES.filter(b => isBossOpen(modules, b, completedIds)).map(b => b.id)), [modules, completedIds])
+  // The furthest boss reached and not beaten yet: the only one worth pointing at.
+  const nextBoss = [...BOSSES].reverse().find(b => openBosses.has(b.id) && !bossRecords[b.id])
 
   const { sections, doneAll, totalAll, current } = useMemo(() => {
     const sections: Section[] = []
@@ -146,6 +182,19 @@ export function LessonPath({
           <div className="bg-vex-surface rounded px-8 py-6 mb-3 text-[16px] text-vex-muted">{t('home.allDone')}</div>
         )}
 
+        {nextBoss && (
+          <button
+            onClick={() => onSelectBoss(nextBoss)}
+            className="w-full flex flex-wrap items-center gap-x-4 gap-y-2 px-7 sm:px-9 py-5 rounded bg-vex-surface hover:bg-vex-panel-2 transition-colors text-left mb-3"
+          >
+            <span className="text-vex-orange -ml-1"><BossGlyph /></span>
+            <span className="text-[17px] font-bold">{nextBoss.title[lang]}</span>
+            <span className="text-[15px] text-vex-muted-2">{t('boss.open')} · {t('boss.optional')}</span>
+            <span className="flex-grow" />
+            <Chevron className="text-vex-muted-2" />
+          </button>
+        )}
+
         {dueCount > 0 ? (
           <button
             onClick={onStartReview}
@@ -177,7 +226,7 @@ export function LessonPath({
                 className={`flex flex-col gap-1.5 -mx-4 ${ahead ? 'blur-[3px] opacity-50 select-none pointer-events-none' : ''}`}
                 aria-hidden={ahead || undefined}
               >
-                {sec.rows.map(row => {
+                {sec.rows.map((row, rowIdx) => {
                   const locked = ahead || row.state === 'locked'
                   const live = row.state === 'started'
                   const inner = (
@@ -201,16 +250,25 @@ export function LessonPath({
                       )}
                     </>
                   )
-                  return locked ? (
-                    <div key={row.lesson.id} className="flex items-center gap-5 px-4 py-3.5">{inner}</div>
+                  const isLast = rowIdx === sec.rows.length - 1
+                  const bosses = BOSSES.filter(b => b.moduleId === sec.id && (b.afterLesson ? b.afterLesson === row.lesson.id : isLast))
+                  const line = locked ? (
+                    <div className="flex items-center gap-5 px-4 py-3.5">{inner}</div>
                   ) : (
                     <button
-                      key={row.lesson.id}
                       onClick={() => onSelectLesson(row.lesson, row.moduleId)}
                       className={`flex items-center gap-5 px-4 py-3.5 rounded text-left transition-colors hover:bg-vex-panel-2 ${live ? 'bg-vex-surface' : ''}`}
                     >
                       {inner}
                     </button>
+                  )
+                  return (
+                    <Fragment key={row.lesson.id}>
+                      {line}
+                      {bosses.map(b => (
+                        <BossRow key={b.id} boss={b} open={!ahead && openBosses.has(b.id)} record={bossRecords[b.id]} onSelect={onSelectBoss} />
+                      ))}
+                    </Fragment>
                   )
                 })}
               </div>

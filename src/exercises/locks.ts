@@ -32,3 +32,17 @@ export function isModuleLocked(tierModules: Module[], modIdx: number, completedI
   if (anyDone(tierModules.slice(modIdx).flatMap(m => m.lessons), completedIds)) return false
   return !isModuleComplete(tierModules[modIdx - 1], completedIds)
 }
+
+/**
+ * A boss sits right after a lesson: the one it names, or the last of its
+ * section. It opens when that lesson is done, or once the learner is past it.
+ * It never locks anything itself.
+ */
+export function isBossOpen(modules: Module[], boss: { moduleId: string; afterLesson?: string }, completedIds: Set<string>): boolean {
+  const mod = modules.find(m => m.id === boss.moduleId)
+  if (!mod) return false
+  const lessons = modules.filter(m => m.tier === mod.tier).flatMap(m => m.lessons)
+  const anchor = boss.afterLesson ?? mod.lessons[mod.lessons.length - 1].id
+  const at = lessons.findIndex(l => l.id === anchor)
+  return isLessonComplete(lessons[at], completedIds) || anyDone(lessons.slice(at + 1), completedIds)
+}

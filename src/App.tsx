@@ -16,6 +16,9 @@ import { LanguageProvider, useLang } from './i18n/LanguageContext'
 import { Icon } from './components/Icon'
 import { Rail, type Destination } from './components/Rail'
 import { TopBar } from './components/TopBar'
+import { BossPlayer } from './challenge/BossPlayer'
+import { clearBossRecords } from './challenge/records'
+import type { Boss } from './challenge/bosses'
 
 // Fetched when first opened: the home page and lessons never need them.
 const Playground = lazy(() => import('./playground/Playground').then(m => ({ default: m.Playground })))
@@ -197,12 +200,19 @@ function AppInner() {
   // A review run in progress, frozen at the moment it was started.
   const [reviewLesson, setReviewLesson] = useState<Lesson | null>(null)
 
+  const [activeBoss, setActiveBoss] = useState<Boss | null>(null)
+
   const closeSidebar = () => { setSidebarOpen(false); setDesktopCollapsed(true) }
   const openSidebar = () => { setSidebarOpen(true); setDesktopCollapsed(false) }
   // Items whose review date has come round. Recomputed when progress changes —
   // finishing a review pushes those items out to a later box, so the badge
   // empties as you work through it.
-  const dueCount = useMemo(() => dueIds(state.records).length, [state.records])
+  // An exercise removed from the course keeps its record: it can never be
+  // reviewed again, so it must not be counted.
+  const dueCount = useMemo(() => {
+    const known = new Set(getLocalizedCurriculum('en').flatMap(m => m.lessons.flatMap(l => l.exercises.map(e => e.id))))
+    return dueIds(state.records).filter(id => known.has(id)).length
+  }, [state.records])
 
   // Which rail item is lit. A lesson or a review session still belongs to the
   // path, so the rail does not go blank while you work.
@@ -214,7 +224,7 @@ function AppInner() {
     else if (d === 'playground') handleOpenPlayground()
     else if (d === 'review') handleStartReview()
     else {
-      setActiveLesson(null); setReviewLesson(null)
+      setActiveLesson(null); setReviewLesson(null); setActiveBoss(null)
       setPlaygroundOpen(false); setCodexOpen(false); setSidebarOpen(false)
     }
   }
@@ -227,7 +237,7 @@ function AppInner() {
     dueCount > 0 &&
     !promptDismissed &&
     state.reviewPromptedOn !== new Date().toDateString() &&
-    !activeLesson && !reviewLesson && !playgroundOpen && !codexOpen
+    !activeLesson && !activeBoss && !reviewLesson && !playgroundOpen && !codexOpen
 
   const totalXP = useMemo(() => getTotalXP(), [])
   const curriculum = useMemo(() => getLocalizedCurriculum(lang), [lang])
@@ -252,6 +262,7 @@ function AppInner() {
 
   const handleSelectLesson = (lesson: Lesson, moduleId: string) => {
     setActiveLesson({ lesson, moduleId })
+    setActiveBoss(null)
     setPlaygroundOpen(false)
     setCodexOpen(false)
     setReviewLesson(null)
@@ -262,6 +273,7 @@ function AppInner() {
     setPlaygroundOpen(true)
     setCodexOpen(false)
     setActiveLesson(null)
+    setActiveBoss(null)
     setReviewLesson(null)
     setSidebarOpen(false)
   }
@@ -270,6 +282,7 @@ function AppInner() {
     setCodexOpen(true)
     setPlaygroundOpen(false)
     setActiveLesson(null)
+    setActiveBoss(null)
     setReviewLesson(null)
     setSidebarOpen(false)
   }
@@ -293,6 +306,7 @@ function AppInner() {
     if (!lesson) return
     setReviewLesson(lesson)
     setActiveLesson(null)
+    setActiveBoss(null)
     setPlaygroundOpen(false)
     setSidebarOpen(false)
   }
@@ -300,7 +314,9 @@ function AppInner() {
   const handleReset = () => {
     if (window.confirm(t('app.resetConfirm'))) {
       resetProgress()
+      clearBossRecords()
       setActiveLesson(null)
+      setActiveBoss(null)
       setSidebarOpen(false)
     }
   }
@@ -364,6 +380,14 @@ function AppInner() {
               onComplete={handleCompleteExercise}
               onBack={() => setActiveLesson(null)}
             />
+          ) : activeBoss ? (
+            <BossPlayer
+              key={activeBoss.id}
+              boss={activeBoss}
+              backLabel={t('app.back')}
+              continueLabel={t('boss.continue')}
+              onBack={() => setActiveBoss(null)}
+            />
           ) : codexOpen ? (
             <Suspense fallback={null}><Codex /></Suspense>
           ) : playgroundOpen ? (
@@ -373,6 +397,7 @@ function AppInner() {
               modules={curriculum}
               completedIds={state.completedExercises}
               onSelectLesson={handleSelectLesson}
+              onSelectBoss={setActiveBoss}
               onOpenPlayground={handleOpenPlayground}
               onOpenCodex={handleOpenCodex}
               onStartReview={handleStartReview}
@@ -386,7 +411,7 @@ function AppInner() {
   )
 }
 
-// Prototype, not linked anywhere yet: open the site with #defi to try it.
+// Every boss on one page, nothing locked: open the site with #defi.
 const FinalChallenge = lazy(() => import('./challenge/FinalChallenge').then(m => ({ default: m.FinalChallenge })))
 
 export default function App() {

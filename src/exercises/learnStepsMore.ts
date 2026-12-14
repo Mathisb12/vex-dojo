@@ -34,14 +34,6 @@ export const MORE_STEPS: Record<string, { en: LearnStep[]; fr: LearnStep[] }> = 
           { code: '@P.y += 0.25;', note: 'every point up by 0.25' },
           { code: '@P.y *= 0.5;', note: 'half as tall' },
         ],
-      },
-      {
-        title: 'Divide with a float',
-        lead: 'Two ints divide into a whole number, even when you store the result in a float.',
-        rules: [
-          { code: 'float half = 1 / 2;', ok: false, note: '0' },
-          { code: 'float half = 1.0 / 2;', ok: true, note: '0.5' },
-        ],
         prod: 'Scale a building’s height, dim a light, slow down time: each is one float multiplied by another.',
       },
     ],
@@ -70,14 +62,6 @@ export const MORE_STEPS: Record<string, { en: LearnStep[]; fr: LearnStep[] }> = 
           { code: '@P.y = 0.5;', note: 'tous les points à la hauteur 0.5 : à plat' },
           { code: '@P.y += 0.25;', note: 'tous les points montent de 0.25' },
           { code: '@P.y *= 0.5;', note: 'deux fois moins haut' },
-        ],
-      },
-      {
-        title: 'Diviser avec un float',
-        lead: 'Deux int donnent une division entière, même si tu ranges le résultat dans un float.',
-        rules: [
-          { code: 'float half = 1 / 2;', ok: false, note: '0' },
-          { code: 'float half = 1.0 / 2;', ok: true, note: '0.5' },
         ],
         prod: "Régler la hauteur d'un bâtiment, baisser une lumière, ralentir le temps : à chaque fois, un float multiplié par un autre.",
       },
